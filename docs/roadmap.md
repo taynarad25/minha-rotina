@@ -15,12 +15,19 @@ Tempo: pelo menos 5h por semana nos próximos 10 dias (férias). Depois, menos (
 - E1-F2 Cadastrar e marcar tarefas
 - E1-F3 Organizar por áreas
 - E1-F4 Facilitar o hábito [NOVA]: instalar na tela inicial e ver o progresso do dia ("2 de 5 feitas", sem pontos nem cobrança)
+- E1-F5 Cadastrar rotinas com data fixa [REQ, D12]: criar, editar e apagar
+
+Ordem de construção: base e guia de estilo, guardar dados, abas, criar tarefa, ver hoje e amanhã, marcar feita, editar/apagar, rotinas, áreas configuráveis, progresso do dia, instalar no celular. Tabela completa com dependências em `docs/backlog.md`.
+
+**Pronto da etapa 1:** todas as histórias aceitas, app publicado e instalado no celular, e ela usando por pelo menos 5 dias seguidos sem perder dados.
+
+**Estimativa (não é promessa):** cerca de 25 a 30h no total. Com 5h/semana: núcleo útil (esquecer prazos resolvido) em 2 a 3 semanas; etapa inteira em 5 a 6 semanas, mais 1 semana de uso real. Nos 10 dias de férias deve caber até "ver hoje e amanhã". Depois das férias depende do tempo semanal, ainda não informado.
 
 Visual: o protótipo da tela do dia (artefato Design) é o padrão visual do app.
 
 ## Depois (nesta ordem)
 
-- **E2 Registrar a terapia no aparelho** [REQ]: PIN, criptografia, humor, pauta da sessão, revisão da semana, aviso de que dados podem ser perdidos se o navegador for limpo. Inclui o lembrete "o que levar" na tela do dia, no dia da sessão [NOVA]. Dados sensíveis. Precisa de validação do `arquiteto` e do `seguranca` antes de começar.
+- **E2 Registrar a terapia no aparelho** [REQ]: PIN, criptografia, humor, pauta da sessão, revisão da semana, aviso de que dados podem ser perdidos se o navegador for limpo. Inclui o lembrete "o que levar" na tela do dia, no dia da sessão [NOVA]. Dados sensíveis. Precisa de validação do `arquiteto` e do `seguranca` antes de começar. Esboço de funcionalidades e histórias no `docs/backlog.md`; quatro perguntas de negócio abertas para a PO na seção "Decisões da PO".
 - **E3 Entrar com Google e guardar na nuvem** [REQ]: login, sincronizar entre aparelhos, regras de acesso. Os dados locais (inclusive a terapia) precisam migrar com segurança.
 - **E4 Repetir tarefas e rotinas** [REQ]: recorrência diária, semanal, a cada N dias; lista "o que levar / perguntar" da rotina.
 

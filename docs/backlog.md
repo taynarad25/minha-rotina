@@ -8,20 +8,61 @@
 - PR: "1 PR" cabe em um PR só; "parte X de Y" será entregue em partes.
 - Modelos: leve (tarefa simples), médio (tela e lógica comum), forte (arquitetura, segurança).
 - Visual: seguir o protótipo da tela do dia (artefato Design).
-- Ordem = prioridade, de cima para baixo.
+- Ordem = prioridade, de cima para baixo. Os códigos não mudam quando a ordem muda; a ordem de construção do E1 está na tabela logo abaixo.
 
 ## Épicos
 
 | Código | Nome | Status |
 |---|---|---|
 | E1 | Ter a tela do dia funcionando | a fazer |
-| E2 | Registrar a terapia no aparelho (dados sensíveis) | a fazer, detalhar depois |
+| E2 | Registrar a terapia no aparelho (dados sensíveis) | a fazer, esboçado (ver abaixo) |
 | E3 | Entrar com Google e guardar na nuvem | a fazer, detalhar depois |
 | E4 | Repetir tarefas e rotinas | a fazer, detalhar depois |
 | E5 | Usar sem internet (Talvez) | a fazer, detalhar depois |
 | E6 | Ver o dia no Kindle (Talvez) | a fazer, detalhar depois |
 
 ## E1 Ter a tela do dia funcionando
+
+### Ordem de construção do E1
+
+Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para começar depois daquela história).
+
+| Passo | História | Precisa de | Por que nesta posição |
+|---|---|---|---|
+| 1 | E1-F0-H2 Criar a base HTML, CSS, JS | nada | Tudo roda em cima disso. |
+| 2 | E1-F0-H3 Escrever o guia de estilo | nada (pode andar junto com o passo 1) | As telas seguem o guia. |
+| 3 | E1-F2-H4 Guardar tudo no navegador | passo 1 | Sem guardar, nada permanece. |
+| 4 | E1-F1-H3 Navegar entre as abas | passo 1 | Esqueleto das telas; é leve. |
+| 5 | E1-F2-H1 Criar tarefa com título, área e data | passos 3 e 4 | Primeiro valor: registrar um prazo. |
+| 6 | E1-F1-H1 Ver o que vence hoje e amanhã | passo 5 | Maior dor: esquecer prazos. |
+| 7 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. |
+| 8 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
+| 9 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 10 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 9 | Rotinas aparecem na tela do dia. |
+| 11 | E1-F5-H2 Editar rotina | passo 9 | Corrigir erros. |
+| 12 | E1-F5-H3 Apagar rotina | passo 9 | Limpar rotinas. |
+| 13 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 14 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 13 | Visão por área. |
+| 15 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 7 e 10 | Hábito; só faz sentido com o "feita" funcionando. |
+| 16 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+
+Núcleo útil (passos 1 a 8): já resolve "esquecer prazos". O resto refina.
+
+### Pronto da etapa 1 (critério de saída)
+
+A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
+- [ ] Todas as histórias do E1 estão "feitas" (aceite de negócio dado).
+- [ ] O app está publicado e instalado no celular da usuária.
+- [ ] Ela usou por pelo menos 5 dias seguidos, registrando e marcando tarefas reais, sem perder dados ao fechar e reabrir.
+- [ ] Ela não encontrou erro que a impeça de usar; o que sobrar vira item novo no backlog.
+- [ ] Nenhum segredo no repositório e aviso "dados só neste aparelho" visível.
+
+### Estimativa de tempo (é estimativa, não promessa)
+
+Base: 5h por semana nas férias (cerca de 10 dias). Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 16 histórias, ou cerca de 25 a 30h.
+- Núcleo útil (passos 1 a 8): cerca de 12 a 14h, ou 2 a 3 semanas.
+- Etapa 1 inteira: cerca de 5 a 6 semanas, mais 1 semana de uso real para o critério de saída.
+- Nas férias (5h/semana, ~10 dias) deve caber a base, guardar dados, abas, criar tarefa e ver hoje e amanhã (passos 1 a 6). O ritmo depois das férias depende do tempo semanal, ainda não informado.
 
 ### E1-F0 Montar a base do projeto
 
@@ -37,39 +78,19 @@ Critérios de aceite:
 - [ ] Abrir a página mostra uma tela em branco com o estilo base (cores, fontes, espaçamentos do protótipo).
 - [ ] Guia de estilo lista cores, tamanhos de toque e etiquetas/ícones por área.
 
-### E1-F1 Ver o dia
-
-| Código | Nome | PR | Agente / modelo | Status |
-|---|---|---|---|---|
-| E1-F1-H1 | Ver o que vence hoje e amanhã | 1 PR | frontend / médio | a fazer |
-| E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer |
-| E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | a fazer |
-
-História H1: Como usuária, quero ver o que vence hoje e amanhã de todas as áreas, para não esquecer prazos.
-- [ ] Hoje e amanhã aparecem em blocos separados.
-- [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e data.
-- [ ] Tarefas feitas aparecem marcadas.
-- [ ] Sem tarefas, aparece uma mensagem simples ("Nada para hoje").
-- [ ] Funciona no celular, sem rolagem lateral.
-
-História H2: Como usuária, quero ver minhas rotinas do dia e tocar em "Fui", para registrar que cumpri.
-- [ ] Rotinas do dia aparecem com título e o botão "Fui".
-- [ ] Tocar em "Fui" muda o estado e permanece após recarregar a página.
-- [ ] Nesta etapa a rotina é cadastrada com data fixa (sem repetição automática; ver E4).
-
-História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
-- [ ] Abas Dia, Áreas, Terapia e Nova visíveis e tocáveis com o polegar.
-- [ ] A aba Terapia mostra só um aviso "em breve" (a terapia é a E2).
-- [ ] O app abre na aba Dia.
-
 ### E1-F2 Cadastrar e marcar tarefas
 
-| Código | Nome | PR | Agente / modelo | Status |
-|---|---|---|---|---|
-| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | a fazer |
-| E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | a fazer |
-| E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | a fazer |
-| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | a fazer |
+| Código | Nome | PR | Agente / modelo | Status | Precisa de |
+|---|---|---|---|---|---|
+| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | a fazer | E1-F0-H2 |
+| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | a fazer | E1-F2-H4, E1-F1-H3 |
+| E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | a fazer | E1-F1-H1 |
+| E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | a fazer | E1-F2-H1 |
+
+História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
+- [ ] Dados permanecem após fechar e reabrir.
+- [ ] Aviso curto na tela: os dados ficam só neste aparelho nesta etapa.
+- [ ] Datas calculadas pelo dia local (conferir virada de dia).
 
 História H1: Como usuária, quero criar uma tarefa em poucos toques, para registrar um prazo na hora.
 - [ ] Campos: título, área, data e observação opcional.
@@ -84,17 +105,62 @@ História H3:
 - [ ] Dá para mudar qualquer campo e apagar.
 - [ ] Apagar pede confirmação.
 
-História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
-- [ ] Dados permanecem após fechar e reabrir.
-- [ ] Aviso curto na tela: os dados ficam só neste aparelho nesta etapa.
-- [ ] Datas calculadas pelo dia local (conferir virada de dia).
+### E1-F1 Ver o dia
+
+| Código | Nome | PR | Agente / modelo | Status | Precisa de |
+|---|---|---|---|---|---|
+| E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | a fazer | E1-F0-H2 |
+| E1-F1-H1 | Ver o que vence hoje e amanhã | 1 PR | frontend / médio | a fazer | E1-F2-H1 |
+| E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 |
+
+História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
+- [ ] Abas Dia, Áreas, Terapia e Nova visíveis e tocáveis com o polegar.
+- [ ] A aba Terapia mostra só um aviso "em breve" (a terapia é a E2).
+- [ ] O app abre na aba Dia.
+
+História H1: Como usuária, quero ver o que vence hoje e amanhã de todas as áreas, para não esquecer prazos.
+- [ ] Hoje e amanhã aparecem em blocos separados.
+- [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e data.
+- [ ] Tarefas feitas aparecem marcadas.
+- [ ] Sem tarefas, aparece uma mensagem simples ("Nada para hoje").
+- [ ] Funciona no celular, sem rolagem lateral.
+
+História H2: Como usuária, quero ver minhas rotinas do dia e tocar em "Fui", para registrar que cumpri.
+- [ ] Rotinas do dia aparecem com título e o botão "Fui".
+- [ ] Tocar em "Fui" muda o estado e permanece após recarregar a página.
+- [ ] Nesta etapa a rotina é cadastrada com data fixa (sem repetição automática; ver E4 e D12).
+- [ ] Rotinas cadastradas em E1-F5 aparecem aqui no dia certo.
+
+### E1-F5 Cadastrar rotinas com data fixa (D12)
+
+| Código | Nome | PR | Agente / modelo | Status | Precisa de |
+|---|---|---|---|---|---|
+| E1-F5-H1 | Criar rotina com título e data | 1 PR | frontend / médio | a fazer | E1-F2-H4, E1-F1-H3 |
+| E1-F5-H2 | Editar rotina | 1 PR | frontend / leve | a fazer | E1-F5-H1 |
+| E1-F5-H3 | Apagar rotina | 1 PR | frontend / leve | a fazer | E1-F5-H1 |
+
+História H1: Como usuária, quero criar uma rotina para um dia específico, para vê-la na tela do dia e marcar "Fui".
+- [ ] Campos: título e data (obrigatórios); a rotina não repete sozinha (D12).
+- [ ] Não salva sem título e sem data.
+- [ ] A rotina fica gravada e permanece após recarregar.
+- [ ] Rotina com a data de hoje aparece na tela do dia (ver E1-F1-H2).
+- [ ] Usa a mesma aba "Nova" das tarefas, com a escolha "Tarefa" ou "Rotina".
+
+História H2: Como usuária, quero editar uma rotina, para corrigir título ou data.
+- [ ] Dá para mudar título e data.
+- [ ] Se já estava marcada "Fui" e a data muda, a marca é zerada.
+- [ ] A mudança permanece após recarregar.
+
+História H3: Como usuária, quero apagar uma rotina, para tirar o que não vale mais.
+- [ ] Apagar pede confirmação.
+- [ ] A rotina some da tela do dia e não volta ao recarregar.
 
 ### E1-F3 Organizar por áreas
 
-| Código | Nome | PR | Agente / modelo | Status |
-|---|---|---|---|---|
-| E1-F3-H1 | Ver as tarefas de uma área | 1 PR | frontend / médio | a fazer |
-| E1-F3-H2 | Escolher e renomear as áreas | 1 PR | frontend / médio | a fazer |
+| Código | Nome | PR | Agente / modelo | Status | Precisa de |
+|---|---|---|---|---|---|
+| E1-F3-H2 | Escolher e renomear as áreas | 1 PR | frontend / médio | a fazer | E1-F2-H1 |
+| E1-F3-H1 | Ver as tarefas de uma área | 1 PR | frontend / médio | a fazer | E1-F2-H1, E1-F3-H2 |
 
 - [ ] Áreas iniciais (confirmado pela PO, D11): faculdade, trabalho, casa; todas configuráveis.
 - [ ] A aba Áreas lista tarefas por área, com pendentes primeiro.
@@ -103,10 +169,10 @@ História H4: Como usuária, quero que meus dados fiquem salvos, para não perde
 
 ### E1-F4 Facilitar o hábito (ideia nova aprovada)
 
-| Código | Nome | PR | Agente / modelo | Status |
-|---|---|---|---|---|
-| E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas") | 1 PR | frontend / leve | a fazer |
-| E1-F4-H2 | Instalar o app na tela inicial do celular | 1 PR | arquiteto (decide) e dev / médio | a fazer |
+| Código | Nome | PR | Agente / modelo | Status | Precisa de |
+|---|---|---|---|---|---|
+| E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas") | 1 PR | frontend / leve | a fazer | E1-F2-H2, E1-F1-H2 |
+| E1-F4-H2 | Instalar o app na tela inicial do celular | 1 PR | arquiteto (decide) e dev / médio | a fazer | E1-F0-H2 |
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
 - [ ] Topo da tela do dia mostra "X de Y feitas" e atualiza ao marcar.
@@ -121,6 +187,56 @@ História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para
 ### Depois do E1 (checagens do fluxo)
 - Cada PR passa por arquiteto, seguranca e qa antes do aceite do produto.
 - Publicação (Cloudflare Pages) fica com o `dev`; sem custo.
+
+## E2 Registrar a terapia no aparelho (esboço, sem critérios de aceite)
+
+Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5). Detalhar critérios só depois das decisões da PO abaixo. Não entra no E1.
+
+| Código | Nome | PR (previsão) | Agente / modelo |
+|---|---|---|---|
+| E2-F1 | Proteger a terapia com PIN | | |
+| E2-F1-H1 | Criar o PIN da terapia | 1 PR | seguranca (decide) e dev / forte |
+| E2-F1-H2 | Entrar na aba Terapia com o PIN | 1 PR | dev / forte |
+| E2-F1-H3 | Trocar o PIN | 1 PR | dev / forte |
+| E2-F1-H4 | Avisar o que acontece se esquecer o PIN | 1 PR | dev / médio |
+| E2-F2 | Registrar como foi o dia | | |
+| E2-F2-H1 | Registrar o humor do dia | 1 PR | frontend / médio |
+| E2-F2-H2 | Ver o registro de dias anteriores | 1 PR | frontend / médio |
+| E2-F3 | Preparar a sessão | | |
+| E2-F3-H1 | Anotar a pauta da próxima sessão | 1 PR | frontend / médio |
+| E2-F3-H2 | Marcar a data da próxima sessão | 1 PR | frontend / leve |
+| E2-F3-H3 | Ver "o que levar" na tela do dia, no dia da sessão (ideia nova aprovada, D3) | 1 PR | frontend / médio |
+| E2-F4 | Rever a semana | | |
+| E2-F4-H1 | Ver o resumo da semana | 1 PR | frontend / médio |
+| E2-F5 | Guardar a terapia com segurança | | |
+| E2-F5-H1 | Guardar a terapia criptografada no aparelho | 1 PR | arquiteto e seguranca / forte |
+| E2-F5-H2 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve |
+
+## Decisões da PO (perguntas de negócio abertas)
+
+Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falta ela decidir. Nada daqui entra no escopo sem o ok dela.
+
+1. **O que entra no registro do dia (E2-F2).**
+   - A) Só humor (uma escolha entre poucas) e uma frase opcional.
+   - B) Humor, frase e algumas perguntas fixas (sono, energia, o que pesou).
+   - C) Texto livre, sem campos.
+   - Recomendação: A. É rápido de preencher todo dia, e dá para ampliar depois sem perder dados. Registros longos tendem a ser abandonados.
+2. **Formato da pauta da sessão (E2-F3).**
+   - A) Lista de itens ("o que falar", "o que perguntar", "o que levar"), um toque para riscar.
+   - B) Um bloco de texto livre.
+   - C) Combinar com a terapeuta antes e usar o formato dela.
+   - Recomendação: A, que já alimenta o "o que levar" na tela do dia. Se a terapeuta preferir outro formato, ajustamos (pendência já registrada).
+3. **Revisão da semana (E2-F4).**
+   - A) Resumo automático: humor ao longo dos dias e itens da pauta ainda abertos.
+   - B) Pergunta guiada de fim de semana ("o que foi bom, o que pesou"), escrita por ela.
+   - C) Deixar fora na primeira versão da E2.
+   - Recomendação: A, pois não exige escrita extra e mostra algo útil com pouco esforço. B pode vir depois.
+4. **Aviso do PIN esquecido (E2-F1-H4).** Sem servidor, esquecer o PIN pode significar perder a terapia.
+   - A) Aviso claro ao criar o PIN, sem recuperação (mais seguro).
+   - B) Gerar um código de recuperação para ela anotar fora do app.
+   - C) Dica de PIN guardada em texto (menos seguro; não recomendado).
+   - Recomendação: B, com o aviso de A. Evita perder tudo e mantém os dados protegidos. Detalhe técnico fica com `seguranca`.
+5. **Já listado nas pendências:** tempo semanal depois das férias; formato com a terapeuta; modelo do Kindle. Ver `docs/decisoes.md`.
 
 ## Pendências
 
