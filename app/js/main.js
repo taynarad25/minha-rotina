@@ -7,3 +7,9 @@ if ('serviceWorker' in navigator) {
     .register('sw.js')
     .catch((erro) => console.error('Falha ao registrar o sw.js:', erro));
 }
+
+// Prepara os dados ao abrir: na primeira vez cria as áreas iniciais.
+// Se algo falhar, a página continua funcionando.
+import('./dados/repositorio.js')
+  .then((repo) => repo.listarAreas())
+  .catch((erro) => console.error('Falha ao preparar os dados:', erro));
