@@ -29,7 +29,7 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 
 - Fonte: `system-ui`.
 - Títulos: 24 / 20 / 18px.
-- Texto e observações: mínimo 16px.
+- Texto e observações: mínimo 16px. Exceções: etiqueta de área e rótulo das abas, 14px (como no protótipo aprovado), sempre acompanhados de ícone.
 - Etiqueta de área: 14px, caixa alta, negrito.
 
 ## Espaçamento e tamanhos
