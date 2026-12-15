@@ -1,6 +1,7 @@
 # Guia de estilo
 
-Baseado no protótipo aprovado da tela do dia (D7): https://claude.ai/artifact/ExJuG9Dpo9kGVsHq3RbV4u
+O artefato Design é o padrão visual de todas as telas (D7, D23): https://claude.ai/artifact/ExJuG9Dpo9kGVsHq3RbV4u
+Telas já no artefato: Dia (com "X de Y feitas"), Áreas, área, gerenciar áreas (nova e remover), Nova (tarefa e rotina), editar e apagar tarefa, Terapia ("em breve"). A tela completa de terapia entra antes da E2.
 Celular primeiro, notebook depois. Tom calmo: sem vermelho, sem contadores que gerem culpa.
 
 ## Cores
