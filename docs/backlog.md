@@ -44,16 +44,17 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 6 | E1-F1-H1 Ver o que vence hoje e amanhã | passo 5 | Maior dor: esquecer prazos. |
 | 7 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. |
 | 8 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
-| 9 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 10 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 9 | Rotinas aparecem na tela do dia. |
-| 11 | E1-F5-H2 Editar rotina | passo 9 | Corrigir erros. |
-| 12 | E1-F5-H3 Apagar rotina | passo 9 | Limpar rotinas. |
-| 13 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 14 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 13 | Visão por área. |
-| 15 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 7 e 10 | Hábito; só faz sentido com o "feita" funcionando. |
-| 16 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 9 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
+| 10 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 11 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 10 | Rotinas aparecem na tela do dia. |
+| 12 | E1-F5-H2 Editar rotina | passo 10 | Corrigir erros. |
+| 13 | E1-F5-H3 Apagar rotina | passo 10 | Limpar rotinas. |
+| 14 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 15 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 14 | Visão por área. |
+| 16 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 7 e 11 | Hábito; só faz sentido com o "feita" funcionando. |
+| 17 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
-Núcleo útil (passos 1 a 8): já resolve "esquecer prazos". O resto refina.
+Núcleo útil (passos 1 a 9): já resolve "esquecer prazos" e protege os dados. O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -66,10 +67,10 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 16 histórias, ou cerca de 25 a 30h.
-- Núcleo útil (passos 1 a 8): cerca de 12 a 14h, ou 2 a 3 dias de férias (6 a 7 dias de 2h).
-- Etapa 1 inteira: cerca de 25 a 30h, ou 5 a 6 dias de férias (13 a 15 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 16, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 17 histórias, ou cerca de 27 a 32h.
+- Núcleo útil (passos 1 a 9): cerca de 14 a 16h, ou 3 dias de férias (7 a 8 dias de 2h).
+- Etapa 1 inteira: cerca de 27 a 32h, ou 5 a 6 dias de férias (14 a 16 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 17, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
@@ -93,6 +94,7 @@ Critérios de aceite:
 | E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | a fazer | E1-F2-H4, E1-F1-H3 | completo | médio |
 | E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | a fazer | E1-F1-H1 | completo | baixo |
 | E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | a fazer | E1-F2-H1 | completo | médio |
+| E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | a fazer | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
 
 História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
 - [ ] Dados permanecem após fechar e reabrir.
@@ -111,6 +113,16 @@ História H2: Como usuária, quero marcar como feita direto na tela do dia, para
 História H3:
 - [ ] Dá para mudar qualquer campo e apagar.
 - [ ] Apagar pede confirmação.
+
+História H5: Como usuária, quero baixar uma cópia dos meus dados, para não perder tudo se o navegador for limpo.
+- [ ] Botão simples e acessível (alvo de toque de 48px) que baixa um arquivo.
+- [ ] O arquivo traz todas as áreas, tarefas e rotinas.
+- [ ] O nome do arquivo leva a data (ex.: `minha-rotina-2026-12-15.json`).
+- [ ] Nenhum dado de terapia nesta etapa.
+- [ ] Mensagem de confirmação após baixar.
+- [ ] Nada é enviado para a internet.
+- Ressalva para o `seguranca`: quando a E2 existir, a cópia que incluir terapia deve ser cifrada (nunca em texto aberto); revisar antes de incluir terapia.
+- Pergunta futura (sem história por ora): "importar cópia" para restaurar os dados num aparelho novo ou após limpeza. Faz sentido, mas só depois de a exportação existir e de a PO dizer se quer.
 
 ### E1-F1 Ver o dia
 
