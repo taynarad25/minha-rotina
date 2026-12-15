@@ -42,7 +42,7 @@ O agente `kindle` ainda não está ativo: fica em `extras/kindle.md` e só entra
 7. `qa` testa e confere os critérios de aceite.
 8. `produto` dá o aceite de negócio e fecha a tarefa.
 
-O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (linguagem simples, o que muda para a usuária) e "Detalhes técnicos". O título do PR leva o código e o nome do item do backlog (Épico, Funcionalidade ou História), indicando se a entrega é parcial. Veja `.claude/agents/dev.md`.
+O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (linguagem simples, o que muda para a usuária) e "Detalhes técnicos". O título do PR leva o código e o nome do item do backlog (Épico, Funcionalidade ou História), indicando se a entrega é parcial. PR que só define ou registra (backlog, roadmap, decisões) usa `[Definição] Nome`, sem o código da história, e PR de organização usa `[Infra]`. Veja `.claude/agents/dev.md`.
 
 **Fluxo enxuto (D20)**, só para histórias pequenas e de baixo risco, que não mexem em dados, login, terapia, PIN, segredos ou nuvem: `produto` define critérios, `design` só se houver tela, `frontend`/`dev` implementa, UMA passada de revisão (modelo médio, cobrindo técnica, segurança e testes contra os critérios) e aceite do `produto`. O `produto` classifica cada história no backlog como "fluxo enxuto" ou "fluxo completo"; na dúvida, completo. O fluxo completo (8 passos acima) é obrigatório na E2, na E3 e em qualquer coisa que toque em dados, PIN ou segredos. A usuária continua dando o aceite final de tudo.
 
