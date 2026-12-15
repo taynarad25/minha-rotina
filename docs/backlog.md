@@ -130,7 +130,7 @@ História H5: Como usuária, quero baixar uma cópia dos meus dados, para não p
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
 | E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | em revisão | E1-F0-H2 | enxuto | baixo |
-| E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | a fazer | E1-F2-H1 | enxuto | médio |
+| E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | em revisão | E1-F2-H1 | enxuto | médio |
 | E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | a fazer | E1-F1-H1 | enxuto (só lê dados) | médio |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
 
@@ -145,6 +145,8 @@ História H1: Como usuária, quero ver o que está atrasado, o que vence hoje e 
 - [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e data.
 - [ ] Tarefas feitas aparecem marcadas.
 - [ ] Sem tarefas, aparece uma mensagem simples ("Nada para hoje").
+- [ ] (Mudança de escopo da PO) Tarefas atrasadas (data antes de hoje e não feitas) aparecem num bloco "Atrasadas" no topo, antes de Hoje, só quando houver alguma (sem mensagem de vazio). Cada cartão mostra "Atrasada, ontem" ou "Atrasada, 12 de dezembro", em marrom #8A5A12 com ícone e texto (sem vermelho). A mais antiga vem primeiro. Atrasadas já feitas não aparecem.
+- Fora desta história: ver tarefas futuras além de amanhã (será outra história, com tela própria).
 - [ ] Funciona no celular, sem rolagem lateral.
 
 História H2: Como usuária, quero ver minhas rotinas do dia e tocar em "Fui", para registrar que cumpri.

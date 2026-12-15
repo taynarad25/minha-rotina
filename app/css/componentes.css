@@ -1,4 +1,4 @@
-/* Estilos de cartão, aba, botão e etiqueta de área entram aqui depois. */
+/* Estilos de componentes (abas, tela Nova, tela do Dia). */
 
 /* Aviso discreto de onde os dados ficam guardados */
 .aviso-dados {
@@ -102,3 +102,32 @@
   color: var(--feito); font-weight: bold; text-align: center; display: none;
 }
 .aviso-curto.visivel { display: block; }
+
+/* ---- Tela do Dia ---- */
+.data-topo { margin: -8px 0 16px; color: var(--texto-secundario); }
+.data-topo::first-letter { text-transform: uppercase; }
+.tela-dia h2 { margin: 24px 0 12px; }
+.lista-cartoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cartao-tarefa {
+  min-height: 72px; box-sizing: border-box; padding: 16px; border-radius: 12px;
+  background: var(--cartao); border: 1px solid var(--borda);
+  border-left: 6px solid var(--cor-area, var(--texto-secundario)); /* barra da área */
+  overflow-wrap: anywhere; /* títulos longos quebram em vez de gerar rolagem lateral */
+}
+.cartao-tarefa.feita { background: var(--cartao-feito); }
+.etiqueta-area {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 4px;
+  font-size: 14px; font-weight: bold; text-transform: uppercase; color: var(--cor-area);
+}
+.icone-area { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.titulo-tarefa { margin: 0 0 4px; font-size: 18px; display: flex; align-items: flex-start; gap: 8px; }
+.cartao-tarefa.feita .texto-titulo { text-decoration: line-through; color: var(--texto-secundario); }
+.marca-feita {
+  flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--feito);
+  color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.data-tarefa { margin: 0; color: var(--texto-secundario); }
+.dia-vazio { margin: 0; color: var(--texto-secundario); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Atrasadas: marrom do guia (#8A5A12), sem vermelho; sempre com texto e ícone */
+.data-atrasada { display: flex; align-items: center; gap: 6px; color: #8A5A12; font-weight: bold; }
