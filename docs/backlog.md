@@ -91,7 +91,7 @@ Critérios de aceite:
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
 | E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | em revisão | E1-F0-H2 | completo | médio |
-| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | a fazer | E1-F2-H4, E1-F1-H3 | completo | médio |
+| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | em revisão | E1-F2-H4, E1-F1-H3 | completo | médio |
 | E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | a fazer | E1-F1-H1 | completo | baixo |
 | E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | a fazer | E1-F2-H1 | completo | médio |
 | E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | a fazer | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |

@@ -9,7 +9,6 @@ import { hoje, amanha, dataValida } from '../dados/datas.js';
 
 const MAX_TITULO = 120;
 const MAX_OBSERVACAO = 500;
-const COR_ERRO = '#8A5A12'; // marrom do guia de estilo (nunca vermelho)
 
 // Ícones fixos (nossos, não vêm do usuário). Áreas novas usam o ícone "etiqueta".
 const ICONES_AREA = {
@@ -49,6 +48,13 @@ export function criarTela({ avisar, irParaDia } = {}) {
   const titulo = document.createElement('h1');
   titulo.textContent = 'Nova';
 
+  // Aqui entrará o seletor Tarefa|Rotina (E1-F5-H1), escolhendo qual formulário mostrar.
+  secao.append(titulo, criarFormularioTarefa({ avisar, irParaDia }));
+  return secao;
+}
+
+// Formulário de TAREFA (devolve o <form> pronto).
+function criarFormularioTarefa({ avisar, irParaDia }) {
   const form = document.createElement('form');
   form.noValidate = true; // as mensagens são nossas (mais claras e acessíveis)
   form.setAttribute('aria-label', 'Nova tarefa');
@@ -62,42 +68,24 @@ export function criarTela({ avisar, irParaDia } = {}) {
   inTitulo.autocomplete = 'off';
   inTitulo.setAttribute('aria-required', 'true');
   const campoTitulo = criarCampo('Título', inTitulo, 'nova-titulo');
-  const erroTitulo = criarMensagemErro('erro-titulo', inTitulo);
+  const erroTitulo = criarMensagemErro('erro-titulo');
   campoTitulo.append(erroTitulo);
 
   // ---- Área (chips) ----
-  const grupoArea = document.createElement('div');
-  grupoArea.className = 'chips';
-  grupoArea.setAttribute('role', 'group');
-  grupoArea.setAttribute('aria-labelledby', 'nova-area-rotulo');
-  const campoArea = document.createElement('div');
-  campoArea.className = 'campo';
-  const rotuloArea = document.createElement('span');
-  rotuloArea.id = 'nova-area-rotulo';
-  rotuloArea.className = 'rotulo';
-  rotuloArea.textContent = 'Área';
-  campoArea.append(rotuloArea, grupoArea);
+  const { campo: campoArea, grupo: grupoArea } = criarGrupoChips('nova-area-rotulo', 'Área');
+  const erroAreas = criarMensagemErro('erro-areas');
+  campoArea.append(erroAreas);
   let areaId = null; // id da área selecionada
 
   // ---- Data (atalhos + outra data) ----
-  const grupoData = document.createElement('div');
-  grupoData.className = 'chips';
-  grupoData.setAttribute('role', 'group');
-  grupoData.setAttribute('aria-labelledby', 'nova-data-rotulo');
-  const campoData = document.createElement('div');
-  campoData.className = 'campo';
-  const rotuloData = document.createElement('span');
-  rotuloData.id = 'nova-data-rotulo';
-  rotuloData.className = 'rotulo';
-  rotuloData.textContent = 'Data';
-  campoData.append(rotuloData, grupoData);
+  const { campo: campoData, grupo: grupoData } = criarGrupoChips('nova-data-rotulo', 'Data');
 
   const inData = document.createElement('input');
   inData.type = 'date';
   inData.id = 'nova-data';
   inData.setAttribute('aria-label', 'Escolher outra data');
   inData.hidden = true;
-  const erroData = criarMensagemErro('erro-data', null);
+  const erroData = criarMensagemErro('erro-data');
   let modoData = 'hoje'; // 'hoje' | 'amanha' | 'outra'
 
   const botoesData = {};
@@ -141,7 +129,6 @@ export function criarTela({ avisar, irParaDia } = {}) {
   barra.append(erroGeral, salvar);
 
   form.append(campoTitulo, campoArea, campoData, campoObs, barra);
-  secao.append(titulo, form);
 
   // ---- Áreas vindas do repositório ----
   async function carregarAreas() {
@@ -149,20 +136,26 @@ export function criarTela({ avisar, irParaDia } = {}) {
     grupoArea.replaceChildren();
     areas.forEach((area, i) => {
       const nome = String(area.nome || '');
-      const chip = criarChip(nome, ICONES_AREA[nome.toLowerCase()] || ICONES_AREA.padrao);
+      // Prefere area.icone; o nome é só plano B. Object.hasOwn evita chaves como "constructor".
+      const chave = typeof area.icone === 'string' ? area.icone : nome.toLowerCase();
+      const desenho = Object.hasOwn(ICONES_AREA, chave) ? ICONES_AREA[chave] : ICONES_AREA.padrao;
+      const chip = criarChip(nome, desenho);
       chip.dataset.id = area.id;
       chip.classList.add('chip-area');
       chip.addEventListener('click', () => escolherArea(area.id));
       grupoArea.append(chip);
       if (i === 0) areaId = area.id; // a primeira já vem selecionada
     });
-    escolherArea(areaId);
+    if (areas.length > 0) escolherArea(areaId); // lista vazia: salva com areaId null
   }
   function escolherArea(id) {
     areaId = id;
     for (const chip of grupoArea.children) chip.setAttribute('aria-pressed', String(chip.dataset.id === id));
   }
-  carregarAreas().catch(() => console.error('Falha ao carregar as áreas.'));
+  carregarAreas().catch(() => {
+    console.error('Falha ao carregar as áreas.');
+    mostrarErro(erroAreas, 'Não foi possível carregar as áreas. Você ainda pode salvar sem área.', grupoArea);
+  });
 
   // ---- Erros ----
   function mostrarErro(msg, texto, campo) {
@@ -216,6 +209,7 @@ export function criarTela({ avisar, irParaDia } = {}) {
     }
     if (primeiro) {
       primeiro.focus();
+      primeiro.scrollIntoView({ block: 'center' }); // não deixa o erro atrás do botão Salvar
       atualizarAparenciaSalvar();
       return;
     }
@@ -230,30 +224,45 @@ export function criarTela({ avisar, irParaDia } = {}) {
         feita: false,
         observacao: inObs.value.trim().slice(0, MAX_OBSERVACAO),
       });
+      // Sucesso: limpa, vai para o Dia e avisa.
+      inTitulo.value = '';
+      inObs.value = '';
+      inData.value = '';
+      escolherModoData('hoje', false);
+      if (grupoArea.firstChild) escolherArea(grupoArea.firstChild.dataset.id);
+      atualizarAparenciaSalvar();
+      if (irParaDia) irParaDia();
+      if (avisar) avisar('Tarefa salva.');
     } catch (erro) {
       // Mantém o que foi digitado para ela tentar de novo.
       erroGeral.textContent = 'Não foi possível salvar neste aparelho.';
       erroGeral.hidden = false;
+    } finally {
+      // Único ponto que reabilita o botão.
       salvando = false;
       salvar.disabled = false;
-      return;
     }
-    // Sucesso: limpa, vai para o Dia e avisa.
-    inTitulo.value = '';
-    inObs.value = '';
-    inData.value = '';
-    escolherModoData('hoje', false);
-    if (grupoArea.firstChild) escolherArea(grupoArea.firstChild.dataset.id);
-    atualizarAparenciaSalvar();
-    if (irParaDia) irParaDia();
-    if (avisar) avisar('Tarefa salva.');
-    salvando = false;
-    salvar.disabled = false;
   });
 
   atualizarAparenciaSalvar();
   escolherModoData('hoje', false);
-  return secao;
+  return form;
+}
+
+// Bloco com rótulo + grupo de botões (chips). Usado em Área e Data.
+function criarGrupoChips(idRotulo, texto) {
+  const campo = document.createElement('div');
+  campo.className = 'campo';
+  const rotulo = document.createElement('span');
+  rotulo.id = idRotulo;
+  rotulo.className = 'rotulo';
+  rotulo.textContent = texto;
+  const grupo = document.createElement('div');
+  grupo.className = 'chips';
+  grupo.setAttribute('role', 'group');
+  grupo.setAttribute('aria-labelledby', idRotulo);
+  campo.append(rotulo, grupo);
+  return { campo, grupo };
 }
 
 // Botão em formato de chip (aria-pressed marca o selecionado; não depende só de cor).
@@ -270,13 +279,12 @@ function criarChip(texto, icone) {
 }
 
 // Mensagem de erro: ícone + texto, anunciada por leitor de tela (aria-live).
-function criarMensagemErro(id) {
+function criarMensagemErro(id) { // a cor marrom vem da classe .erro (CSS)
   const p = document.createElement('p');
   p.className = 'erro';
   p.id = id;
   p.hidden = true;
   p.setAttribute('aria-live', 'polite');
-  p.style.color = COR_ERRO;
   p.append(criarIcone(ICONE_ERRO));
   p.append(document.createElement('span'));
   return p;

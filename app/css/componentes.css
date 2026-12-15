@@ -64,7 +64,8 @@
   background: var(--cartao); border: 1px solid #7B8794; border-radius: 12px;
 }
 .campo input[type="date"] { margin-top: 8px; }
-.campo input[aria-invalid="true"] { border: 2px solid #8A5A12; }
+.campo input[aria-invalid="true"] { border: 2px solid var(--casa); }
+.campo input, .chip { scroll-margin-bottom: 140px; }
 .campo input:focus-visible, .campo textarea:focus-visible, .chip:focus-visible, .botao-salvar:focus-visible {
   outline: 3px solid var(--texto); outline-offset: 2px;
 }
@@ -78,9 +79,9 @@
 /* Selecionado: fundo azul + texto branco + negrito (não depende só da cor) */
 .chip[aria-pressed="true"] { background: var(--acao); color: #fff; border-color: var(--acao); font-weight: bold; }
 .icone { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.erro { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-weight: bold; }
+.erro { color: var(--casa); display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-weight: bold; }
 .erro[hidden], .erro-geral[hidden] { display: none; }
-.erro-geral { color: #8A5A12; font-weight: bold; margin: 0 0 8px; }
+.erro-geral { color: var(--casa); font-weight: bold; margin: 0 0 8px; }
 /* Botão Salvar fixo logo acima da barra de abas */
 .barra-salvar {
   position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom));
