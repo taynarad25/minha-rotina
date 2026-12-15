@@ -13,6 +13,52 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D7 | O protótipo da tela do dia (artefato Design) é o padrão visual do app. | PO | Aprovado por ela. |
 | D8 | Níveis do backlog: Épico (E1), Funcionalidade (E1-F2), História (E1-F2-H3). Todo item tem nome curto com verbo e indica se cabe em 1 PR ou se é "parte X de Y". | PO | Para o PR citar o item e ela entender o que muda. |
 | D9 | O PR traz as seções "Para o negócio" (linguagem simples) e "Detalhes técnicos". | PO | Ela precisa entender o que está sendo feito. |
+| D10 | O app é um site instalável (PWA), não APK/exe. Base técnica da etapa 1: HTML, CSS e JavaScript puros (sem npm, sem build), pasta `app/`, dados no `localStorage` atrás de uma camada trocável. Detalhes abaixo. | PO (site) e arquiteto (base técnica) | Mais simples de entender, custo zero, e a troca para a nuvem na E3 mexe em um arquivo só. |
+
+## D10: base técnica da etapa 1 (arquiteto)
+
+**1. Site instalável (PWA).** Um site que o celular deixa "instalar" na tela inicial. Precisa de um `manifest.webmanifest` (nome, ícone, tela cheia) e de um `sw.js` mínimo. Na etapa 1 o `sw.js` não guarda nada para uso offline (isso é a E5). Descartado: APK/exe, pois exigem loja ou instalador, e atualizar viraria trabalho extra.
+
+**2. Linguagem e ferramentas: HTML, CSS e JavaScript puros.** Sem npm, sem framework, sem etapa de "build". O código roda como está escrito, e abrir o arquivo no editor mostra exatamente o que o navegador usa. Usamos módulos nativos do navegador (`<script type="module">`) para dividir o código em arquivos pequenos. Descartado: React/Vue (muitos conceitos novos e ferramentas para quem está aprendendo; só valeria com telas muito complexas). Quando entrar o Firebase (E3), carregamos o SDK por módulo, sem criar um build.
+
+**3. Hospedagem: Cloudflare Pages (plano gratuito).** Já combinado nas regras do projeto. Publica a pasta `app/` direto do GitHub, sem servidor e sem "dormir". Descartado: Vercel e Netlify (também servem, mas não trazem vantagem para este caso). Sem build, a configuração é só apontar a pasta `app/`.
+
+**4. Estrutura de pastas.**
+```
+app/                      tudo que vai para o ar
+  index.html              página única; as abas trocam o conteúdo
+  manifest.webmanifest    nome, ícone e cores para instalar
+  sw.js                   service worker mínimo (sem offline na E1)
+  css/
+    base.css              cores, fontes, espaçamentos (vem do guia de estilo)
+    componentes.css       cartão, aba, botão, etiqueta de área
+  js/
+    main.js               ponto de entrada: abre a aba Dia e liga as abas
+    datas.js              funções de data (hoje, amanhã, dia local)
+    dados/
+      repositorio.js      as ÚNICAS funções que as telas usam para ler/gravar
+      armazenamento-local.js   implementação da etapa 1 (localStorage)
+    telas/
+      dia.js  areas.js  terapia.js  nova.js
+  icones/                 ícones do app (vários tamanhos)
+docs/                     decisões, backlog, guia de estilo
+prototipos/               só se o artefato Design não estiver disponível
+```
+Regra de ouro: as telas (`telas/`) nunca chamam `localStorage` diretamente. Elas só chamam o `repositorio.js`. Futuramente (E6) a versão leve para e-ink será uma página `app/dia.html` separada, só de leitura, sem JavaScript pesado, que reutiliza `datas.js` e o repositório.
+
+**5. Dados no navegador (etapa 1).** Ficam no `localStorage` (chave `rotina:v1`), como um único texto JSON. Descartado: IndexedDB (mais complexo e desnecessário para algumas centenas de itens). Formato:
+- `versao`: número do formato, para poder migrar depois.
+- `areas`: `{ id, nome, cor, icone }`
+- `tarefas`: `{ id, titulo, areaId, data, feita, observacao, atualizadaEm }`
+- `rotinas`: `{ id, titulo, data, fui, lista, atualizadaEm }` (na E4 ganha o campo `repete`; os existentes continuam valendo).
+- Datas são texto `AAAA-MM-DD` no dia local da usuária (nunca hora UTC), para a virada de dia não bagunçar "hoje" e "amanhã".
+- `id` é um texto único gerado no aparelho (`crypto.randomUUID()`), assim funciona igual na nuvem e dá para juntar dados de dois aparelhos.
+- `atualizadaEm` (data e hora) existe desde já, para a E3 saber qual versão é mais nova.
+- Terapia (E2) NÃO entra nesta chave: terá chave própria, guardada já criptografada.
+
+**6. Como trocar pela nuvem na E3 sem reescrever.** O `repositorio.js` expõe funções como `listarTarefas()`, `salvarTarefa(t)`, `apagarTarefa(id)`, `listarAreas()`, todas assíncronas (devolvem "promessa", mesmo que hoje a resposta seja imediata). Na E3 cria-se `armazenamento-firebase.js` com as mesmas funções e muda-se uma linha no repositório. As telas não mudam. Dificuldade de desfazer: média. Se o formato dos dados mudar, usa-se o campo `versao` e uma função de migração.
+
+**7. Limite conhecido.** Se a usuária limpar os dados do navegador, perde tudo (aviso previsto na E1-F2-H4). Segurança confere na revisão que não há segredo no código; nesta etapa não há nenhum, e as chaves públicas do Firebase (E3) entram por configuração, nunca senhas ou chaves de administrador.
 
 ## Pendências em aberto
 

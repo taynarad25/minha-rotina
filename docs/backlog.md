@@ -27,8 +27,8 @@
 
 | Código | Nome | PR | Agente / modelo | Status |
 |---|---|---|---|---|
-| E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada | arquiteto / forte | a fazer |
-| E1-F0-H2 | Criar a base HTML, CSS, JS e o `.gitignore` | 1 PR | dev / leve | a fazer |
+| E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita |
+| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | a fazer |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | a fazer |
 
 Critérios de aceite:
@@ -69,7 +69,7 @@ História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao 
 | E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | a fazer |
 | E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | a fazer |
 | E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | a fazer |
-| E1-F2-H4 | Guardar tudo no navegador | 1 PR | dev / médio | a fazer |
+| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | a fazer |
 
 História H1: Como usuária, quero criar uma tarefa em poucos toques, para registrar um prazo na hora.
 - [ ] Campos: título, área, data e observação opcional.
