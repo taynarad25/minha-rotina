@@ -46,6 +46,25 @@ O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (ling
 
 Se uma etapa reprovar, a tarefa volta a quem implementou. Só repita a revisão técnica se a mudança for grande.
 
+## Fluxo no GitHub (handoff)
+
+Cada item do backlog vira um issue (modelo "História do backlog"). Quem tem a vez aparece no rótulo `agente:...`; a etapa aparece em `status:...` (lista em `.github/LABELS.md`).
+
+| Passo | Onde acontece | Quem passa a bola |
+|---|---|---|
+| 1. Escolher e detalhar o item | Issue | `produto` abre o issue com critérios de aceite |
+| 2. Solução (só se for grande) | Comentário no issue | `arquiteto` |
+| 3. Visual (só se tiver tela) | Comentário no issue | `design` |
+| 4. Implementar | Branch e PR | `frontend`, `backend` e `dev`; o `dev` abre o PR |
+| 5. Revisão técnica | Revisão no PR | `arquiteto` |
+| 6. Segurança e privacidade | Revisão no PR | `seguranca` |
+| 7. Testes e critérios de aceite | Comentário no PR | `qa` |
+| 8. Aceite de negócio | Comentário no PR, depois merge | `produto` recomenda; **a usuária decide e faz o merge** |
+
+- Cada passo atualiza os rótulos `agente:` e `status:` ao terminar e diz quem é o próximo.
+- Nenhum agente aprova ou faz merge. O merge é sempre da usuária.
+- Segredos e credenciais do GitHub são criados pela usuária; nunca são escritos no código.
+
 ## Primeira conversa
 
 Na primeira sessão, comece pelo agente `produto`: ele faz poucas perguntas e propõe o roadmap (Agora, Depois, Talvez), com opções e recomendação. Só depois que a usuária escolher, ele grava `docs/roadmap.md` e `docs/backlog.md`.
