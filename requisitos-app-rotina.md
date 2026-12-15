@@ -65,18 +65,23 @@ Os exemplos são ilustrativos; as áreas devem ser configuráveis.
 
 ## 6. Etapas sugeridas
 
-1. **Protótipo**: áreas, tarefas e tela do dia, dados só no navegador.
-2. **Login e sincronização**: Google + Firebase, com regras de acesso.
-3. **Recorrência** e rotinas fixas.
-4. **Terapia**: registro, humor, pauta, PIN e criptografia.
-5. **Versão para Kindle**: página só de leitura (e depois um app de KUAL, se fizer sentido).
+Ordem definida pela usuária (ver `docs/roadmap.md` e `docs/decisoes.md`):
+
+1. **Protótipo**: áreas, tarefas e tela do dia, dados só no navegador. Inclui instalar na tela inicial e o progresso do dia ("X de Y feitas").
+2. **Terapia no aparelho**: registro, humor, pauta, PIN e criptografia, com aviso de que os dados podem ser perdidos se o navegador for limpo. Precisa de validação do arquiteto e do seguranca.
+3. **Login e sincronização**: Google + Firebase, com regras de acesso.
+4. **Recorrência** e rotinas fixas.
+5. **Versão para Kindle**: página só de leitura (e depois um app de KUAL, se fizer sentido). Funcionar offline e lista de compras também ficam para depois.
+
+Notificações e lembretes push estão fora por enquanto. O protótipo da tela do dia (artefato Design) é o padrão visual.
 
 ## 7. Pendências e dúvidas
 
 - Modelo e versão de firmware do Kindle (define se o jailbreak é possível e por qual método). Não deixar o aparelho atualizar antes de descobrir.
 - Qual área é prioridade no início?
-- Notificações ou lembretes são necessários? (Pode exigir servidor; avaliar depois.)
-- Funcionar offline é importante?
+- Notificações ou lembretes: decidido, ficam fora por enquanto (exigem servidor).
+- Funcionar offline: pode esperar.
+- Tempo semanal depois das férias (hoje: pelo menos 5h/semana nos próximos 10 dias).
 - Combinar com a terapeuta o formato do registro.
 
 ## 8. Fora do escopo (por enquanto)
