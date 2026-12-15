@@ -25,21 +25,42 @@ export function iniciarAbas(main, nav) {
   const botoes = {};
   const telas = {};
 
-  // Aviso curto ("Tarefa salva.") acima das abas, some em 3 segundos.
+  // Aviso curto ("Tarefa salva.") acima das abas. Some sozinho (3 s, ou o tempo pedido).
   // role=status faz o leitor de tela anunciar o texto.
+  // Opcionalmente leva um botão de ação (ex.: "Desfazer"):
+  //   avisar('Marcado como feito.', { acao: 'Desfazer', aoAcionar: () => ..., duracao: 5000 })
   const aviso = document.createElement('div');
   aviso.className = 'aviso-curto';
   aviso.setAttribute('role', 'status');
+  const textoAviso = document.createElement('span');
+  const botaoAviso = document.createElement('button');
+  botaoAviso.type = 'button';
+  botaoAviso.className = 'botao-aviso';
+  botaoAviso.hidden = true;
+  aviso.append(textoAviso, botaoAviso);
   document.body.append(aviso);
   let relogio = null;
-  function avisar(texto) {
-    aviso.textContent = texto;
+  let acaoAtual = null;
+  function esconderAviso() {
+    aviso.classList.remove('visivel');
+    textoAviso.textContent = '';
+    botaoAviso.hidden = true;
+    acaoAtual = null;
+  }
+  botaoAviso.addEventListener('click', () => {
+    const fazer = acaoAtual;
+    clearTimeout(relogio);
+    esconderAviso();
+    if (fazer) fazer();
+  });
+  function avisar(texto, { acao = null, aoAcionar = null, duracao = 3000 } = {}) {
+    textoAviso.textContent = texto;
+    acaoAtual = acao && aoAcionar ? aoAcionar : null;
+    botaoAviso.hidden = !acaoAtual;
+    if (acaoAtual) botaoAviso.textContent = acao;
     aviso.classList.add('visivel');
     clearTimeout(relogio);
-    relogio = setTimeout(() => {
-      aviso.classList.remove('visivel');
-      aviso.textContent = '';
-    }, 3000);
+    relogio = setTimeout(esconderAviso, duracao);
   }
 
   for (const aba of ABAS) {
