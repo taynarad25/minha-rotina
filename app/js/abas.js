@@ -25,9 +25,26 @@ export function iniciarAbas(main, nav) {
   const botoes = {};
   const telas = {};
 
+  // Aviso curto ("Tarefa salva.") acima das abas, some em 3 segundos.
+  // role=status faz o leitor de tela anunciar o texto.
+  const aviso = document.createElement('div');
+  aviso.className = 'aviso-curto';
+  aviso.setAttribute('role', 'status');
+  document.body.append(aviso);
+  let relogio = null;
+  function avisar(texto) {
+    aviso.textContent = texto;
+    aviso.classList.add('visivel');
+    clearTimeout(relogio);
+    relogio = setTimeout(() => {
+      aviso.classList.remove('visivel');
+      aviso.textContent = '';
+    }, 3000);
+  }
+
   for (const aba of ABAS) {
     // Tela: fica escondida (atributo hidden) até a aba ser tocada.
-    const tela = aba.criar();
+    const tela = aba.criar({ avisar, irParaDia: () => abrir('dia') });
     tela.hidden = true;
     main.append(tela);
     telas[aba.id] = tela;
