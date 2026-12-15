@@ -1,0 +1,163 @@
+// Guarda os dados no localStorage do navegador (etapa 1: tudo só neste aparelho).
+// Só o repositorio.js deve usar este arquivo. Na etapa 3 ele será trocado
+// por outro que fala com a nuvem, sem mudar as telas.
+//
+// Tudo fica em UM texto JSON na chave abaixo, com este formato:
+// { versao: 1, areas: [...], tarefas: [...], rotinas: [...] }
+// (Terapia NÃO entra aqui: no futuro terá chave própria, protegida por PIN.)
+
+const CHAVE = 'minhaRotina:dados';
+const CHAVE_BACKUP = 'minhaRotina:dados-corrompidos'; // cópia do texto quebrado
+const VERSAO = 1;
+const COLECOES = ['areas', 'tarefas', 'rotinas'];
+
+// Áreas que existem na primeira execução (D11). Ela pode mudar depois.
+function areasIniciais() {
+  const agora = new Date().toISOString();
+  return ['faculdade', 'trabalho', 'casa'].map((nome) => ({
+    id: gerarId(),
+    nome,
+    atualizadaEm: agora,
+  }));
+}
+
+// Cria um id único no próprio aparelho (sem servidor).
+function gerarId() {
+  if (globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+// Dados novos, para a primeira execução ou quando o que estava salvo quebrou.
+function dadosIniciais() {
+  return { versao: VERSAO, areas: areasIniciais(), tarefas: [], rotinas: [] };
+}
+
+// Confere se o objeto lido tem a forma esperada.
+// Obs.: hoje só existe a versao 1. Um JSON com versao maior é tratado como
+// corrompido (o backup preserva o texto). Quando a versao mudar, a migração
+// por versão entra aqui.
+function formatoValido(dados) {
+  return (
+    dados !== null &&
+    typeof dados === 'object' &&
+    dados.versao === VERSAO &&
+    COLECOES.every((nome) => Array.isArray(dados[nome]))
+  );
+}
+
+// Descarta itens que não sejam objetos (null, números, textos...) dentro das listas.
+function limparItens(dados) {
+  for (const nome of COLECOES) {
+    dados[nome] = dados[nome].filter(
+      (item) => item !== null && typeof item === 'object' && !Array.isArray(item)
+    );
+  }
+  return dados;
+}
+
+// Tenta gravar sem lançar erro (armazenamento cheio ou bloqueado).
+function tentarGravar(dados) {
+  try {
+    gravarTudo(dados);
+  } catch (_) {
+    console.error('Não foi possível salvar os dados iniciais.');
+  }
+}
+
+// Lê tudo e não lança erro: mesmo com armazenamento cheio ou bloqueado devolve
+// dados iniciais. Se o JSON estiver corrompido, guarda uma cópia
+// do texto quebrado (para não perder de vez) e recomeça com dados iniciais.
+function lerTudo() {
+  let texto;
+  try {
+    texto = localStorage.getItem(CHAVE);
+  } catch (erro) {
+    console.error('Não foi possível acessar o armazenamento.');
+    return dadosIniciais(); // ex.: navegador bloqueou o localStorage
+  }
+
+  if (texto === null) {
+    // Primeira execução: cria as áreas iniciais e já salva.
+    const novos = dadosIniciais();
+    tentarGravar(novos);
+    return novos;
+  }
+
+  try {
+    const dados = JSON.parse(texto);
+    if (!formatoValido(dados)) throw new Error('formato inesperado');
+    return limparItens(dados);
+  } catch (erro) {
+    console.error('Dados salvos estavam corrompidos; recomeçando.');
+    // Atenção: este backup é SOBRESCRITO se houver uma segunda corrupção.
+    // NÃO reaproveitar este mecanismo para a terapia: lá tudo é cifrado,
+    // inclusive qualquer cópia (aqui o texto é guardado sem cifra).
+    try {
+      localStorage.setItem(CHAVE_BACKUP, texto);
+    } catch (_) {
+      // sem espaço para o backup: segue assim mesmo
+    }
+    const novos = dadosIniciais();
+    tentarGravar(novos);
+    return novos;
+  }
+}
+
+// Grava tudo de uma vez.
+function gravarTudo(dados) {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(dados));
+  } catch (erro) {
+    // Pode acontecer se o armazenamento estiver cheio ou bloqueado.
+    throw new Error('Não foi possível salvar os dados neste aparelho.');
+  }
+}
+
+// Valida o nome da coleção para evitar erro de digitação.
+function conferirColecao(colecao) {
+  if (!COLECOES.includes(colecao)) throw new Error(`Coleção desconhecida: ${colecao}`);
+}
+
+// ---- Operações genéricas (as mesmas para áreas, tarefas e rotinas) ----
+
+export function listar(colecao) {
+  conferirColecao(colecao);
+  return lerTudo()[colecao];
+}
+
+export function criar(colecao, item) {
+  conferirColecao(colecao);
+  const dados = lerTudo();
+  const novo = { ...item, id: gerarId(), atualizadaEm: new Date().toISOString() };
+  dados[colecao].push(novo);
+  gravarTudo(dados);
+  return novo;
+}
+
+// Muda só os campos informados. Devolve o item atualizado (ou null se não existir).
+export function atualizar(colecao, id, mudancas) {
+  conferirColecao(colecao);
+  const dados = lerTudo();
+  const posicao = dados[colecao].findIndex((item) => item.id === id);
+  if (posicao === -1) return null;
+  const atualizado = {
+    ...dados[colecao][posicao],
+    ...mudancas,
+    id, // o id nunca muda
+    atualizadaEm: new Date().toISOString(),
+  };
+  dados[colecao][posicao] = atualizado;
+  gravarTudo(dados);
+  return atualizado;
+}
+
+// Apaga o item. Devolve true se existia.
+export function apagar(colecao, id) {
+  conferirColecao(colecao);
+  const dados = lerTudo();
+  const restantes = dados[colecao].filter((item) => item.id !== id);
+  if (restantes.length === dados[colecao].length) return false;
+  dados[colecao] = restantes;
+  gravarTudo(dados);
+  return true;
+}

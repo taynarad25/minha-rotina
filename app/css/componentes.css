@@ -1,1 +1,7 @@
 /* Estilos de cartão, aba, botão e etiqueta de área entram aqui depois. */
+
+/* Aviso discreto de onde os dados ficam guardados */
+.aviso-dados {
+  color: #52606D; /* texto secundário do guia de estilo; sem transparência, para manter o contraste */
+  margin-top: 2rem;
+}

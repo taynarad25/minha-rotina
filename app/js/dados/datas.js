@@ -1,0 +1,50 @@
+// Funções de data. Regra do app: datas são TEXTO "AAAA-MM-DD" no dia LOCAL
+// (o dia do relógio do aparelho), nunca em UTC. Assim, às 23h30 ainda é "hoje",
+// mesmo que em UTC já seja amanhã.
+
+// Coloca zero à esquerda: 5 vira "05".
+function doisDigitos(n) {
+  return String(n).padStart(2, '0');
+}
+
+// Converte um objeto Date em "AAAA-MM-DD" usando o dia local.
+// (Não usamos toISOString() porque ele converte para UTC e pode errar o dia.)
+export function formatarData(data) {
+  return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
+}
+
+// Converte "AAAA-MM-DD" em Date ao meio-dia local. Meio-dia evita problemas
+// de horário de verão na hora de somar dias.
+export function lerData(texto) {
+  const [ano, mes, dia] = texto.split('-').map(Number);
+  return new Date(ano, mes - 1, dia, 12, 0, 0);
+}
+
+// Soma (ou subtrai) dias a uma data em texto e devolve outro texto.
+export function somarDias(texto, dias) {
+  const data = lerData(texto);
+  data.setDate(data.getDate() + dias);
+  return formatarData(data);
+}
+
+// Hoje, no dia local. Lê o relógio a cada chamada, então vira o dia sozinho.
+export function hoje() {
+  return formatarData(new Date());
+}
+
+// Amanhã, no dia local.
+export function amanha() {
+  return somarDias(hoje(), 1);
+}
+
+// Confere se o texto é uma data válida no formato AAAA-MM-DD (ex.: rejeita 2026-02-31).
+export function dataValida(texto) {
+  if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  return formatarData(lerData(texto)) === texto;
+}
+
+// Mostra "15/12/2026" para a usuária.
+export function formatarParaExibir(texto) {
+  const [ano, mes, dia] = texto.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
