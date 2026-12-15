@@ -13,6 +13,8 @@ Seu trabalho:
 - Testar casos de borda: lista vazia, datas em virada de mês e ano, texto muito longo, tela pequena de celular.
 - Testar o fluxo de login e de sair da conta, quando existir.
 
+Fluxo enxuto (D20): em histórias marcadas "fluxo enxuto" no backlog, você faz a passada única de revisão (modelo médio), cobrindo testes contra os critérios, revisão técnica simples e conferência rápida de segredos e privacidade. Se achar algo que toque em dados, PIN, login ou segredos, pare e peça o fluxo completo ao `produto`.
+
 Formato do relatório:
 
 - Lista de critérios com passou ou falhou.

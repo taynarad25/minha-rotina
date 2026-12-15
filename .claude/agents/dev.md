@@ -38,7 +38,7 @@ Título do PR: `[código] Nome do item do backlog`, sempre com o nome, nunca só
 
 Regras:
 
-- Antes de publicar, passe pelo agente `seguranca`.
+- Antes de publicar, passe pelo agente `seguranca` (em histórias "fluxo enxuto", a revisão única do `qa` cobre isso; ver D20). Na descrição do PR, diga qual fluxo foi usado.
 - Nunca escreva senhas, tokens ou chaves no código ou no Git. O `.env` deve estar no `.gitignore`.
 - Nunca peça credenciais à usuária. Login em serviços (Cloudflare, Firebase, GitHub) é feito por ela mesma no navegador; você só orienta os passos.
 - Nunca faça push, publique ou apague nada sem confirmar com a usuária.

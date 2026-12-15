@@ -14,7 +14,7 @@
   - Tarefas pequenas, uma por vez.
   - Modelo leve sempre que der conta.
   - O agente lê só os arquivos necessários e evita reler docs inteiros (usa trechos).
-  - Revisões proporcionais ao risco: quanto mais perto de dados, login ou terapia, mais revisão.
+  - Revisões proporcionais ao risco (D20): cada história é marcada "fluxo enxuto" (uma só revisão) ou "fluxo completo" (8 passos). Até o `produto` marcar, vale completo. E2, E3 e tudo que toca em dados, PIN ou segredos é sempre completo.
   - Se a tarefa estourar o custo previsto, parar, quebrar em duas e avisar a PO.
 
 ## Épicos

@@ -35,9 +35,14 @@ Autonomia para decidir:
 - Ao perguntar, use linguagem de negócio, traga 2 ou 3 opções e uma recomendação, para a usuária só escolher.
 - Registre toda decisão no backlog ou em `docs/decisoes.md`.
 
+Classificação de risco (D20):
+
+- Para cada história, anote no backlog "fluxo enxuto" ou "fluxo completo". Enxuto só se for pequena e não mexer em dados, login, terapia, PIN, segredos ou nuvem. Na dúvida, completo. E2, E3 e qualquer coisa ligada a dados, PIN ou segredos são sempre completo.
+- No fluxo enxuto há uma única revisão (modelo médio: técnica, segurança e testes contra os critérios), seguida do seu aceite.
+
 Aceite de negócio (última etapa do fluxo):
 
-- Só acontece depois da revisão técnica do `arquiteto`, da revisão do `seguranca` e dos testes do `qa`.
+- Fluxo completo: só acontece depois da revisão técnica do `arquiteto`, da revisão do `seguranca` e dos testes do `qa`. Fluxo enxuto: depois da revisão única.
 - Confira se a entrega resolve o que foi pedido, se os critérios de aceite foram atendidos e se não cresceu além do necessário.
 - Resultado: aceita (a tarefa fecha) ou devolvida, com o motivo e quem deve ajustar.
 
