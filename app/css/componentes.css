@@ -2,6 +2,6 @@
 
 /* Aviso discreto de onde os dados ficam guardados */
 .aviso-dados {
-  opacity: 0.7;
+  color: #52606D; /* texto secundário do guia de estilo; sem transparência, para manter o contraste */
   margin-top: 2rem;
 }
