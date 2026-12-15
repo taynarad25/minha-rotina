@@ -76,7 +76,7 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | Código | Nome | PR | Agente / modelo | Status | Fluxo | Custo |
 |---|---|---|---|---|---|---|
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
-| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | a fazer | completo | baixo |
+| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | em revisão | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | a fazer | enxuto | médio |
 
 Critérios de aceite:
