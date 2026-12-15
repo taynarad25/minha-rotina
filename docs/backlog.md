@@ -218,27 +218,12 @@ Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes
 
 Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falta ela decidir. Nada daqui entra no escopo sem o ok dela.
 
-1. **O que entra no registro do dia (E2-F2).**
-   - A) Só humor (uma escolha entre poucas) e uma frase opcional.
-   - B) Humor, frase e algumas perguntas fixas (sono, energia, o que pesou).
-   - C) Texto livre, sem campos.
-   - Recomendação: A. É rápido de preencher todo dia, e dá para ampliar depois sem perder dados. Registros longos tendem a ser abandonados.
-2. **Formato da pauta da sessão (E2-F3).**
-   - A) Lista de itens ("o que falar", "o que perguntar", "o que levar"), um toque para riscar.
-   - B) Um bloco de texto livre.
-   - C) Combinar com a terapeuta antes e usar o formato dela.
-   - Recomendação: A, que já alimenta o "o que levar" na tela do dia. Se a terapeuta preferir outro formato, ajustamos (pendência já registrada).
-3. **Revisão da semana (E2-F4).**
-   - A) Resumo automático: humor ao longo dos dias e itens da pauta ainda abertos.
-   - B) Pergunta guiada de fim de semana ("o que foi bom, o que pesou"), escrita por ela.
-   - C) Deixar fora na primeira versão da E2.
-   - Recomendação: A, pois não exige escrita extra e mostra algo útil com pouco esforço. B pode vir depois.
-4. **Aviso do PIN esquecido (E2-F1-H4).** Sem servidor, esquecer o PIN pode significar perder a terapia.
-   - A) Aviso claro ao criar o PIN, sem recuperação (mais seguro).
-   - B) Gerar um código de recuperação para ela anotar fora do app.
-   - C) Dica de PIN guardada em texto (menos seguro; não recomendado).
-   - Recomendação: B, com o aviso de A. Evita perder tudo e mantém os dados protegidos. Detalhe técnico fica com `seguranca`.
-5. **Já listado nas pendências:** tempo semanal depois das férias; formato com a terapeuta; modelo do Kindle. Ver `docs/decisoes.md`.
+Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já estão em D13 a D16.
+
+Ainda abertas:
+- Tempo semanal depois das férias.
+- Formato do registro com a terapeuta (pode ajustar D13 e D14).
+- Modelo e firmware do Kindle.
 
 ## Pendências
 
