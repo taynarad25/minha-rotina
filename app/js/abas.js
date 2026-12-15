@@ -25,27 +25,40 @@ export function iniciarAbas(main, nav) {
   const botoes = {};
   const telas = {};
 
-  // Aviso curto ("Tarefa salva.") acima das abas. Some sozinho (3 s, ou o tempo pedido).
-  // role=status faz o leitor de tela anunciar o texto.
-  // Opcionalmente leva um botão de ação (ex.: "Desfazer"):
+  // Aviso curto ("Tarefa salva.") logo antes da barra de abas. Some sozinho (3 s, ou o tempo pedido).
+  // O <span role="status"> fica SEMPRE no DOM (só o texto muda): assim o leitor de tela
+  // anuncia as mudanças. Escondido, o aviso só fica invisível (classe so-leitor), sem display:none.
+  // Pode levar um botão de ação, separado do texto (ex.: "Desfazer"):
   //   avisar('Marcado como feito.', { acao: 'Desfazer', aoAcionar: () => ..., duracao: 5000 })
+  // Só existe UM aviso por vez: um aviso novo troca o anterior (por isso o "Desfazer"
+  // só vale para a última ação; não há pilha de avisos).
   const aviso = document.createElement('div');
-  aviso.className = 'aviso-curto';
-  aviso.setAttribute('role', 'status');
+  aviso.className = 'aviso-curto so-leitor';
   const textoAviso = document.createElement('span');
+  textoAviso.setAttribute('role', 'status');
   const botaoAviso = document.createElement('button');
   botaoAviso.type = 'button';
   botaoAviso.className = 'botao-aviso';
   botaoAviso.hidden = true;
   aviso.append(textoAviso, botaoAviso);
-  document.body.append(aviso);
+  // Na ordem do DOM fica depois das telas e antes da barra de abas (Tab chega nele logo depois dos cartões).
+  nav.before(aviso);
   let relogio = null;
   let acaoAtual = null;
   function esconderAviso() {
-    aviso.classList.remove('visivel');
+    aviso.classList.add('so-leitor');
     textoAviso.textContent = '';
+    botaoAviso.textContent = '';
     botaoAviso.hidden = true;
     acaoAtual = null;
+  }
+  // Agenda o sumiço. Se o foco estiver dentro do aviso, espera e tenta de novo.
+  function agendarSumico(duracao) {
+    clearTimeout(relogio);
+    relogio = setTimeout(() => {
+      if (aviso.contains(document.activeElement)) agendarSumico(1000);
+      else esconderAviso();
+    }, duracao);
   }
   botaoAviso.addEventListener('click', () => {
     const fazer = acaoAtual;
@@ -57,10 +70,9 @@ export function iniciarAbas(main, nav) {
     textoAviso.textContent = texto;
     acaoAtual = acao && aoAcionar ? aoAcionar : null;
     botaoAviso.hidden = !acaoAtual;
-    if (acaoAtual) botaoAviso.textContent = acao;
-    aviso.classList.add('visivel');
-    clearTimeout(relogio);
-    relogio = setTimeout(esconderAviso, duracao);
+    botaoAviso.textContent = acaoAtual ? acao : '';
+    aviso.classList.remove('so-leitor');
+    agendarSumico(duracao);
   }
 
   for (const aba of ABAS) {

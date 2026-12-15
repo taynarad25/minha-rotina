@@ -70,9 +70,6 @@ function dataAtrasada(texto) {
 // Texto de erro quando o navegador não deixa gravar (mesmo texto da tela Nova).
 const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 
-// Contador para dar um id único a cada título (liga o botão ao título para o leitor de tela).
-let proximoIdTitulo = 0;
-
 // Monta um cartão (<li>) de tarefa. "aoMarcar(tarefa, botao)" é chamada quando o botão é tocado.
 function criarCartao(tarefa, areasPorId, aoMarcar, atrasada = false) {
   const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
@@ -92,19 +89,19 @@ function criarCartao(tarefa, areasPorId, aoMarcar, atrasada = false) {
   // Título (sempre textContent). Feita: risco no título (feito pelo CSS).
   const titulo = document.createElement('p');
   titulo.className = 'titulo-tarefa';
-  titulo.id = `titulo-tarefa-${++proximoIdTitulo}`;
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
   titulo.append(textoTitulo);
 
   // Botão de marcar: alvo de 48x48 com a caixa de 32px dentro.
-  // aria-pressed diz ao leitor de tela se está marcada; aria-describedby lê o título junto.
+  // Rótulo FIXO "Feita: título" + aria-pressed: o leitor diz "Feita: título, botão alternado,
+  // pressionado/não pressionado". O rótulo nunca muda, só o aria-pressed.
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'botao-feita';
   botao.dataset.id = String(tarefa.id);
-  botao.setAttribute('aria-describedby', titulo.id);
+  botao.setAttribute('aria-label', `Feita: ${String(tarefa.titulo || '')}`);
   const caixa = document.createElement('span');
   caixa.className = 'caixa-feita';
   caixa.setAttribute('aria-hidden', 'true');
@@ -136,10 +133,9 @@ function criarCartao(tarefa, areasPorId, aoMarcar, atrasada = false) {
   return li;
 }
 
-// Ajusta o botão (e o cartão) ao estado: texto para o leitor, aria-pressed e ✓.
+// Ajusta o botão (e o cartão) ao estado: aria-pressed e ✓.
 function mostrarEstadoBotao(botao, feita) {
   botao.setAttribute('aria-pressed', String(feita));
-  botao.setAttribute('aria-label', feita ? 'Desmarcar' : 'Marcar como feito');
   botao.firstChild.textContent = feita ? '✓' : '';
   botao.classList.toggle('marcada', feita);
   const cartao = botao.closest('li');
@@ -258,12 +254,14 @@ export function criarTela({ avisar } = {}) {
     if (!avisar) return;
     if (depois) {
       // O Desfazer dura ~5 s e volta ao estado anterior.
+      // Ele só vale para a ÚLTIMA ação: um aviso novo troca este (não há pilha de avisos).
       avisar('Marcado como feito.', {
         acao: 'Desfazer',
         duracao: 5000,
         aoAcionar: async () => {
           const r = await gravarFeita(id, antes);
           if (r === 'erro') avisar(ERRO_SALVAR);
+          if (r === 'sumiu') avisar('Esta tarefa não existe mais.');
           await atualizar({ manterRolagem: true, idFoco: String(id) });
         },
       });

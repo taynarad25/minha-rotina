@@ -99,12 +99,14 @@
 .aviso-curto {
   position: fixed; left: 16px; right: 16px; bottom: calc(56px + 16px + env(safe-area-inset-bottom));
   padding: 12px 16px; background: var(--cartao); border: 2px solid var(--feito); border-radius: 12px;
-  color: var(--feito); font-weight: bold; text-align: center; display: none;
+  color: var(--feito); font-weight: bold; text-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
 }
-.aviso-curto.visivel { display: block; }
+/* Escondido só visualmente (a região role=status continua no DOM para o leitor de tela) */
+.aviso-curto.so-leitor { border: 0; padding: 0; }
 /* Botão dentro do aviso (ex.: Desfazer): alvo de 48px */
 .botao-aviso {
-  min-height: 48px; min-width: 48px; margin-left: 12px; padding: 0 16px; font: inherit; font-weight: bold;
+  min-height: 48px; min-width: 48px; padding: 0 16px; font: inherit; font-weight: bold;
   color: var(--acao); background: none; border: 2px solid var(--acao); border-radius: 12px; cursor: pointer;
 }
 .botao-aviso[hidden] { display: none; }
