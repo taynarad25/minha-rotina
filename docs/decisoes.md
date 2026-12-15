@@ -16,6 +16,10 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D10 | O app é um site instalável (PWA), não APK/exe. Base técnica da etapa 1: HTML, CSS e JavaScript puros (sem npm, sem build), pasta `app/`, dados no `localStorage` atrás de uma camada trocável. Detalhes abaixo. | PO (site) e arquiteto (base técnica) | Mais simples de entender, custo zero, e a troca para a nuvem na E3 mexe em um arquivo só. |
 | D11 | As áreas são configuráveis (criar, renomear, remover). Começam com faculdade, trabalho e casa, e ela pode ficar só com as que quiser. | PO | Cada pessoa organiza a vida de um jeito; evita app engessado. |
 | D12 | Na etapa 1, rotinas têm data fixa, sem repetição automática. A repetição chega na E4. | PO | Mantém a etapa 1 pequena; a recorrência é uma etapa própria. |
+| D13 | Registro do dia (E2): humor de 1 a 5 como base, mais perguntas fixas opcionais e texto livre opcional. Ela pode preencher só o humor, ou também as perguntas, ou também escrever livremente. | PO | Meio-termo entre rapidez e liberdade: o dia comum é rápido, e em um dia específico ela registra o que quiser. |
+| D14 | Pauta da sessão (E2): lista de itens (falar, perguntar, levar), com um toque para riscar. | PO | Simples de usar e alimenta o "o que levar" na tela do dia. |
+| D15 | Revisão da semana (E2): resumo automático, com humor ao longo dos dias e itens da pauta ainda abertos. | PO | Não exige escrita extra e mostra algo útil com pouco esforço. |
+| D16 | PIN esquecido (E2): código de recuperação para ela anotar fora do app, junto com aviso claro ao criar o PIN. Detalhe técnico fica com `seguranca`. | PO | Evita perder a terapia se esquecer o PIN, sem enfraquecer a proteção. |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 

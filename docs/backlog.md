@@ -190,7 +190,7 @@ História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para
 
 ## E2 Registrar a terapia no aparelho (esboço, sem critérios de aceite)
 
-Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5). Detalhar critérios só depois das decisões da PO abaixo. Não entra no E1.
+Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5). Decisões da PO sobre a E2 já tomadas: D13 a D16 em `docs/decisoes.md`. Critérios de aceite ainda a detalhar. Não entra no E1.
 
 | Código | Nome | PR (previsão) | Agente / modelo |
 |---|---|---|---|
@@ -198,16 +198,18 @@ Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes
 | E2-F1-H1 | Criar o PIN da terapia | 1 PR | seguranca (decide) e dev / forte |
 | E2-F1-H2 | Entrar na aba Terapia com o PIN | 1 PR | dev / forte |
 | E2-F1-H3 | Trocar o PIN | 1 PR | dev / forte |
-| E2-F1-H4 | Avisar o que acontece se esquecer o PIN | 1 PR | dev / médio |
-| E2-F2 | Registrar como foi o dia | | |
-| E2-F2-H1 | Registrar o humor do dia | 1 PR | frontend / médio |
-| E2-F2-H2 | Ver o registro de dias anteriores | 1 PR | frontend / médio |
+| E2-F1-H4 | Gerar o código de recuperação e avisar o que acontece se esquecer o PIN (D16) | 1 PR | seguranca (decide) e dev / forte |
+| E2-F2 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | |
+| E2-F2-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio |
+| E2-F2-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio |
+| E2-F2-H3 | Escrever um texto livre no dia (opcional) | 1 PR | frontend / leve |
+| E2-F2-H4 | Ver o registro de dias anteriores | 1 PR | frontend / médio |
 | E2-F3 | Preparar a sessão | | |
-| E2-F3-H1 | Anotar a pauta da próxima sessão | 1 PR | frontend / médio |
+| E2-F3-H1 | Anotar a pauta da próxima sessão como lista de itens e riscar com um toque (D14) | 1 PR | frontend / médio |
 | E2-F3-H2 | Marcar a data da próxima sessão | 1 PR | frontend / leve |
 | E2-F3-H3 | Ver "o que levar" na tela do dia, no dia da sessão (ideia nova aprovada, D3) | 1 PR | frontend / médio |
 | E2-F4 | Rever a semana | | |
-| E2-F4-H1 | Ver o resumo da semana | 1 PR | frontend / médio |
+| E2-F4-H1 | Ver o resumo automático da semana: humor e pauta aberta (D15) | 1 PR | frontend / médio |
 | E2-F5 | Guardar a terapia com segurança | | |
 | E2-F5-H1 | Guardar a terapia criptografada no aparelho | 1 PR | arquiteto e seguranca / forte |
 | E2-F5-H2 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve |
