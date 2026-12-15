@@ -27,6 +27,7 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D21 | A E2 começa depois da etapa 1 inteira; a PO deixou a decisão a critério do `produto`. Reavaliar quando a E1 estiver perto de terminar. | PO / `produto` | Ela não sabe quando a terapia começa; terminar a E1 primeiro mantém o hábito diário e poupa tokens. Ajusta o D18 (que previa começar a E2 "se sobrarem dias"). |
 | D22 | Contra o risco de perder dados guardados só no navegador: reforçar o aviso (já feito no PR 6) E TAMBÉM criar um botão "exportar cópia", como história própria (E1-F2-H5). "Importar cópia" fica como pergunta futura, sem história por ora. | PO (usuária) | O aviso sozinho não devolve dados perdidos; uma cópia em arquivo dá uma saída real, sem custo e sem nuvem. |
 | D23 | O artefato Design é o padrão visual de TODAS as telas (não só dia e terapia). O `design` desenha em texto e a tela entra no artefato antes da história com tela, só as da próxima história (economia de tokens, D19). Já estão lá as telas da etapa 1; a tela completa de terapia entra antes da E2. | PO | Ter um único lugar com todas as telas, para ela aprovar o visual antes de construir. |
+| D24 | Ao remover uma área que tem tarefas, o app pergunta na hora: remover a área e manter as tarefas (ficam em "Sem área") ou remover a área e apagar as tarefas (não dá para desfazer). | PO | Ela decide caso a caso, sem risco de perder tarefas sem querer. |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 
