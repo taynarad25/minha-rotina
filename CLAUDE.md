@@ -85,7 +85,8 @@ A usuária é Product Owner e usuária final. Ela decide só o que é de **negó
 ## Decisões de design e protótipo
 
 - Figma só entra depois. Os protótipos de tela são feitos como **artefato do tipo Design**: antes de criar, listar os tipos de artefato disponíveis na sessão e usar o Design. Só se a sessão não tiver esse tipo, usar uma página HTML simples, sem bibliotecas, em `prototipos/`.
-- O agente `design` prototipa apenas duas telas: a **tela do dia** e a **tela de terapia**. As demais telas seguem o guia de estilo e o fluxo em texto.
+- O artefato Design (https://claude.ai/artifact/ExJuG9Dpo9kGVsHq3RbV4u) é o **padrão visual de TODAS as telas** do app (D23). O agente `design` define a tela em texto e ela é colocada no artefato **antes** de a história com tela ser construída (só as telas da próxima história, para gastar poucos tokens). O `frontend` constrói seguindo o artefato e o guia `docs/design.md`.
+- O agente `design` não tem acesso às ferramentas de artefato: quem publica o artefato é a sessão principal, a partir do desenho em texto do `design`.
 
 ## Etapas do projeto
 
