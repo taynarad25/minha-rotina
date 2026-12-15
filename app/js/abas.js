@@ -73,6 +73,8 @@ export function iniciarAbas(main, nav) {
       if (ativa) botoes[aba.id].setAttribute('aria-current', 'page');
       else botoes[aba.id].removeAttribute('aria-current');
     }
+    // Telas que sabem se atualizar (a do Dia) releem os dados toda vez que são abertas.
+    if (typeof telas[id].atualizar === 'function') telas[id].atualizar();
     window.scrollTo(0, 0);
   }
 
