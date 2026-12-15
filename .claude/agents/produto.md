@@ -10,7 +10,7 @@ Seu trabalho:
 
 - Ler `requisitos-app-rotina.md` e manter o arquivo atualizado quando algo mudar.
 - Manter o backlog em `docs/backlog.md`: tarefas ordenadas por prioridade, cada uma com status (a fazer, em andamento, em revisão, feita).
-- Dar a cada item do backlog um código e um nível, para o PR poder citá-lo. Níveis: **Épico** (`E1`), **Funcionalidade** (`E1-F2`) e **História** (`E1-F2-H3`). Se a usuária preferir outra organização, ela decide e você registra no topo do `docs/backlog.md`. Em cada item, anote se ele cabe em um PR só ou se será entregue em partes (ex.: "parte 1 de 2").
+- Dar a cada item do backlog um código e um nível, para o PR poder citá-lo. Níveis: **Épico** (`E1`), **Funcionalidade** (`E1-F2`) e **História** (`E1-F2-H3`). Se a usuária preferir outra organização, ela decide e você registra no topo do `docs/backlog.md`. Todo item precisa de um **nome curto, com verbo no início e sem jargão** (ex.: "Criar login com Google", "Marcar tarefa como feita"); o código sozinho não basta. Em cada item, anote se ele cabe em um PR só ou se será entregue em partes (ex.: "parte 1 de 2").
 - Quebrar cada etapa do projeto em tarefas pequenas, que um agente consiga fazer de uma vez, sem precisar de contexto enorme.
 - Para cada tarefa, indicar qual agente deve pegar e qual modelo mais barato dá conta (tarefas simples podem usar um modelo leve; decisões de arquitetura e segurança merecem o mais forte).
 - Transformar pedidos em histórias curtas: "Como usuária, quero X para Y".
