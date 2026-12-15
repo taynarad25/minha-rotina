@@ -5,7 +5,7 @@
 // Regras de segurança: texto digitado pela usuária só entra na tela com
 // textContent/value (nunca innerHTML). innerHTML é usado só para os ícones SVG fixos.
 import { listarAreas, criarTarefa } from '../dados/repositorio.js';
-import { hoje, amanha, dataValida } from '../dados/datas.js';
+import { hoje, amanha, dataDentroDoLimite, dataMaxima, DATA_MINIMA } from '../dados/datas.js';
 
 const MAX_TITULO = 120;
 const MAX_OBSERVACAO = 500;
@@ -84,6 +84,8 @@ function criarFormularioTarefa({ avisar, irParaDia }) {
   inData.type = 'date';
   inData.id = 'nova-data';
   inData.setAttribute('aria-label', 'Escolher outra data');
+  inData.min = DATA_MINIMA; // limites também no seletor (a validação real é ao salvar)
+  inData.max = dataMaxima();
   inData.hidden = true;
   const erroData = criarMensagemErro('erro-data');
   let modoData = 'hoje'; // 'hoje' | 'amanha' | 'outra'
@@ -101,6 +103,7 @@ function criarFormularioTarefa({ avisar, irParaDia }) {
     modoData = modo;
     for (const [m, b] of Object.entries(botoesData)) b.setAttribute('aria-pressed', String(m === modo));
     inData.hidden = modo !== 'outra';
+    inData.max = dataMaxima(); // atualiza se o app ficou aberto na virada do ano
     if (modo === 'outra' && focar) inData.focus();
     limparErro(erroData, inData);
   }
@@ -175,12 +178,20 @@ function criarFormularioTarefa({ avisar, irParaDia }) {
   function dataEscolhida() {
     if (modoData === 'hoje') return hoje();
     if (modoData === 'amanha') return amanha();
-    return dataValida(inData.value) ? inData.value : '';
+    // Devolve o texto como está (ex.: "0021-05-01"); mensagemData diz se está fora do limite.
+    return inData.value;
+  }
+
+  // Mensagem do campo de data: vazia, ou fora do limite (2020 até hoje + 10 anos).
+  function mensagemData(data) {
+    if (!data) return 'Escolha uma data.';
+    if (!dataDentroDoLimite(data)) return `Escolha uma data entre 2020 e ${dataMaxima().slice(0, 4)}.`;
+    return '';
   }
 
   // Aparência de "desativado" enquanto falta título ou data (mas o botão continua tocável).
   function atualizarAparenciaSalvar() {
-    const incompleto = !inTitulo.value.trim() || !dataEscolhida();
+    const incompleto = !inTitulo.value.trim() || mensagemData(dataEscolhida()) !== '';
     salvar.classList.toggle('incompleto', incompleto);
   }
   form.addEventListener('input', atualizarAparenciaSalvar);
@@ -202,9 +213,10 @@ function criarFormularioTarefa({ avisar, irParaDia }) {
       mostrarErro(erroTitulo, 'Escreva um título.', inTitulo);
       primeiro = inTitulo;
     }
-    if (!data) {
+    const msgData = mensagemData(data);
+    if (msgData) {
       // Dica: com "Escolher outra data" sem valor o foco vai ao input de data.
-      mostrarErro(erroData, 'Escolha uma data.', inData.hidden ? botoesData[modoData] : inData);
+      mostrarErro(erroData, msgData, inData.hidden ? botoesData[modoData] : inData);
       if (!primeiro) primeiro = inData.hidden ? botoesData[modoData] : inData;
     }
     if (primeiro) {
