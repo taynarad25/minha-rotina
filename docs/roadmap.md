@@ -27,7 +27,7 @@ Visual: o protótipo da tela do dia (artefato Design) é o padrão visual do app
 
 ## Depois (nesta ordem)
 
-- **E2 Registrar a terapia no aparelho** [REQ]: PIN, criptografia, humor, pauta da sessão, revisão da semana, aviso de que dados podem ser perdidos se o navegador for limpo. Inclui o lembrete "o que levar" na tela do dia, no dia da sessão [NOVA]. Dados sensíveis. Precisa de validação do `arquiteto` e do `seguranca` antes de começar. Esboço de funcionalidades e histórias no `docs/backlog.md`; quatro perguntas de negócio abertas para a PO na seção "Decisões da PO".
+- **E2 Registrar a terapia no aparelho** [REQ]: PIN, criptografia, humor, pauta da sessão, revisão da semana, aviso de que dados podem ser perdidos se o navegador for limpo. Inclui o lembrete "o que levar" na tela do dia, no dia da sessão [NOVA]. Dados sensíveis. Precisa de validação do `arquiteto` e do `seguranca` antes de começar. Esboço de funcionalidades e histórias no `docs/backlog.md`; decisões da PO em D13 a D16 (`docs/decisoes.md`).
 - **E3 Entrar com Google e guardar na nuvem** [REQ]: login, sincronizar entre aparelhos, regras de acesso. Os dados locais (inclusive a terapia) precisam migrar com segurança.
 - **E4 Repetir tarefas e rotinas** [REQ]: recorrência diária, semanal, a cada N dias; lista "o que levar / perguntar" da rotina.
 
