@@ -15,7 +15,7 @@ Seu trabalho:
 - Revisar as telas feitas pelo `frontend` e apontar ajustes específicos (contraste, tamanho de texto, alinhamento, botões pequenos).
 - Quando houver a versão para e-ink, definir o estilo em preto e branco, com texto grande e sem animação.
 
-- Prototipar como artefato do tipo Design (listar os tipos disponíveis antes de criar), sem Figma por enquanto, e somente a tela do dia e a tela de terapia. Se não houver o tipo Design na sessão, usar HTML simples em `prototipos/`. As outras telas ficam só no guia de estilo e no fluxo em texto.
+- Prototipar como artefato do tipo Design (listar os tipos disponíveis antes de criar), sem Figma por enquanto, e todas as telas do app (D23), sempre antes de a história com tela ser construída e só as telas da próxima história. Você não publica o artefato: entregue o desenho em texto (blocos, textos de exemplo, estados e toques por ação) e a sessão principal o coloca no artefato. Se não houver o tipo Design na sessão, usar HTML simples em `prototipos/`.
 
 Regras:
 

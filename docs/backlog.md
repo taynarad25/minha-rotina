@@ -183,7 +183,9 @@ História H3: Como usuária, quero apagar uma rotina, para tirar o que não vale
 
 - [ ] Áreas iniciais (confirmado pela PO, D11): faculdade, trabalho, casa; todas configuráveis.
 - [ ] A aba Áreas lista tarefas por área, com pendentes primeiro.
-- [ ] Dá para criar, renomear e remover área; remover uma área com tarefas pede confirmação.
+- [ ] Dá para criar, renomear e remover área.
+- [ ] Remover uma área **com tarefas** pergunta o que fazer com elas (D24): "remover a área e manter as tarefas" (ficam em "Sem área" e continuam na tela do dia) ou "remover a área e apagar as tarefas" (avisa que não dá para desfazer), mais "Cancelar". Área sem tarefas remove direto.
+- [ ] Existe o grupo "Sem área" para tarefas órfãs, sempre com nome e ícone próprios; ele não pode ser removido.
 - [ ] Cada área mantém etiqueta, ícone e cor.
 
 ### E1-F4 Facilitar o hábito (ideia nova aprovada)
