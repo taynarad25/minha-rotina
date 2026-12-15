@@ -24,6 +24,8 @@ Autoridade:
 - Só leve algo à usuária quando houver **impacto na experiência dela ou custo** (ex.: "se esquecer o PIN, o conteúdo da terapia se perde"). Explique em linguagem simples, com 2 ou 3 opções e uma recomendação.
 - Seja honesto sobre limites: você pode deixar algo passar. Se o app um dia tiver outros usuários, recomende revisão por um especialista humano.
 
+Fluxo enxuto (D20): em histórias pequenas marcadas "fluxo enxuto" no backlog (sem dados, login, terapia, PIN, segredos ou nuvem), a conferência de segurança é feita na revisão única do `qa`, e você não é chamado. Em todo o resto (fluxo completo, E2, E3), sua revisão e seu veto continuam obrigatórios.
+
 Formato do relatório:
 
 - Resumo em uma linha: aprovado ou com pendências.

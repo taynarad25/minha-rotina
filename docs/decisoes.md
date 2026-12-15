@@ -1,0 +1,80 @@
+# Decisões
+
+Registro de decisões de negócio. Mais recentes embaixo.
+
+| # | Decisão | Quem decidiu | Motivo |
+|---|---|---|---|
+| D1 | Ordem das etapas: Opção B. Tela do dia, terapia no aparelho, nuvem/login, recorrência. | PO (usuária) | Resolve as duas maiores dores (prazos e terapia) no tempo das férias (5h/dia ou mais, ver D17). |
+| D2 | Entram na etapa 1: instalar na tela inicial e progresso do dia ("X de Y feitas", sem pontos nem cobrança). | PO | Ajudam a criar o hábito sem aumentar muito o escopo. |
+| D3 | Lembrete de terapia na tela do dia fica para a etapa da terapia (E2), não para a etapa 1. | PO | Depende do registro de terapia existir. |
+| D4 | Lista de compras da casa: Talvez. | PO | Pode esperar. |
+| D5 | Notificações e lembretes push: fora por enquanto. | PO | Exigem servidor; custo e complexidade. |
+| D6 | Versão offline e Kindle: podem esperar (Talvez). | PO | Não são essenciais agora. |
+| D7 | O protótipo da tela do dia (artefato Design) é o padrão visual do app. | PO | Aprovado por ela. |
+| D8 | Níveis do backlog: Épico (E1), Funcionalidade (E1-F2), História (E1-F2-H3). Todo item tem nome curto com verbo e indica se cabe em 1 PR ou se é "parte X de Y". | PO | Para o PR citar o item e ela entender o que muda. |
+| D9 | O PR traz as seções "Para o negócio" (linguagem simples) e "Detalhes técnicos". | PO | Ela precisa entender o que está sendo feito. |
+| D10 | O app é um site instalável (PWA), não APK/exe. Base técnica da etapa 1: HTML, CSS e JavaScript puros (sem npm, sem build), pasta `app/`, dados no `localStorage` atrás de uma camada trocável. Detalhes abaixo. | PO (site) e arquiteto (base técnica) | Mais simples de entender, custo zero, e a troca para a nuvem na E3 mexe em um arquivo só. |
+| D11 | As áreas são configuráveis (criar, renomear, remover). Começam com faculdade, trabalho e casa, e ela pode ficar só com as que quiser. | PO | Cada pessoa organiza a vida de um jeito; evita app engessado. |
+| D12 | Na etapa 1, rotinas têm data fixa, sem repetição automática. A repetição chega na E4. | PO | Mantém a etapa 1 pequena; a recorrência é uma etapa própria. |
+| D13 | Registro do dia (E2): humor de 1 a 5 como base, mais perguntas fixas opcionais e texto livre opcional. Ela pode preencher só o humor, ou também as perguntas, ou também escrever livremente. | PO | Meio-termo entre rapidez e liberdade: o dia comum é rápido, e em um dia específico ela registra o que quiser. |
+| D14 | Pauta da sessão (E2): lista de itens (falar, perguntar, levar), com um toque para riscar. | PO | Simples de usar e alimenta o "o que levar" na tela do dia. |
+| D15 | Revisão da semana (E2): resumo automático, com humor ao longo dos dias e itens da pauta ainda abertos. | PO | Não exige escrita extra e mostra algo útil com pouco esforço. |
+| D16 | PIN esquecido (E2): código de recuperação para ela anotar fora do app, junto com aviso claro ao criar o PIN. Detalhe técnico fica com `seguranca`. | PO | Evita perder a terapia se esquecer o PIN, sem enfraquecer a proteção. |
+| D17 | Disponibilidade da PO (fato, corrige registro anterior de "5h por semana"): 5h por dia ou mais nos próximos 10 dias (férias); fora das férias, no máximo 2h por dia. | PO | Base das estimativas do backlog e do roadmap. |
+| D18 | A E2 (terapia no aparelho) começa ainda nas férias, logo depois de construída a etapa 1 inteira (passo 16), se sobrarem dias. Os 5 dias de uso real da E1 rodam em paralelo com a E2. Antes de qualquer código da E2, passa o portão E2-F0-H1 (validação do `arquiteto` e do `seguranca`). O formato do registro com a terapeuta continua pendente e não bloqueia a base de PIN e criptografia. | PO | A terapia é a segunda maior dor e as férias são o período de mais tempo. Esperar o núcleo útil só deixaria a E1 pela metade; terminar a E1 primeiro mantém o hábito de uso diário ao fim das férias. |
+| D19 | Restrição do projeto: o maior limite real é o gasto de tokens (uso do Claude), não o tempo. Estimativas em horas não bastam: cada história declara um custo relativo em tokens (baixo, médio ou alto) além do modelo. Regras de economia ficam em `docs/backlog.md`, seção "Como ler". | PO | Os tokens serão o maior atraso. |
+| D20 | Fluxo enxuto de revisão, só para histórias pequenas e de baixo risco (que não mexem em dados, login, terapia, PIN, segredos ou nuvem). Passos: `produto` define critérios; `design` só se houver tela; `frontend`/`dev` implementa; UMA passada de revisão (modelo médio) cobrindo técnica, segurança e testes contra os critérios de aceite; aceite do `produto`. O `produto` classifica o risco de cada história e anota "fluxo enxuto" ou "fluxo completo" no backlog; na dúvida, completo. O fluxo completo de 8 passos é obrigatório na E2, na E3 e em qualquer coisa que toque em dados, PIN ou segredos. A PO continua dando o aceite final de tudo. | PO (usuária) | Economizar tokens (D19) sem perder qualidade onde há risco. |
+| D21 | A E2 começa depois da etapa 1 inteira; a PO deixou a decisão a critério do `produto`. Reavaliar quando a E1 estiver perto de terminar. | PO / `produto` | Ela não sabe quando a terapia começa; terminar a E1 primeiro mantém o hábito diário e poupa tokens. Ajusta o D18 (que previa começar a E2 "se sobrarem dias"). |
+
+## D10: base técnica da etapa 1 (arquiteto)
+
+**1. Site instalável (PWA).** Um site que o celular deixa "instalar" na tela inicial. Precisa de um `manifest.webmanifest` (nome, ícone, tela cheia) e de um `sw.js` mínimo. Na etapa 1 o `sw.js` não guarda nada para uso offline (isso é a E5). Descartado: APK/exe, pois exigem loja ou instalador, e atualizar viraria trabalho extra.
+
+**2. Linguagem e ferramentas: HTML, CSS e JavaScript puros.** Sem npm, sem framework, sem etapa de "build". O código roda como está escrito, e abrir o arquivo no editor mostra exatamente o que o navegador usa. Usamos módulos nativos do navegador (`<script type="module">`) para dividir o código em arquivos pequenos. Descartado: React/Vue (muitos conceitos novos e ferramentas para quem está aprendendo; só valeria com telas muito complexas). Quando entrar o Firebase (E3), carregamos o SDK por módulo, sem criar um build.
+
+**3. Hospedagem: Cloudflare Pages (plano gratuito).** Já combinado nas regras do projeto. Publica a pasta `app/` direto do GitHub, sem servidor e sem "dormir". Descartado: Vercel e Netlify (também servem, mas não trazem vantagem para este caso). Sem build, a configuração é só apontar a pasta `app/`.
+
+**4. Estrutura de pastas.**
+```
+app/                      tudo que vai para o ar
+  index.html              página única; as abas trocam o conteúdo
+  manifest.webmanifest    nome, ícone e cores para instalar
+  sw.js                   service worker mínimo (sem offline na E1)
+  css/
+    base.css              cores, fontes, espaçamentos (vem do guia de estilo)
+    componentes.css       cartão, aba, botão, etiqueta de área
+  js/
+    main.js               ponto de entrada: abre a aba Dia e liga as abas
+    datas.js              funções de data (hoje, amanhã, dia local)
+    dados/
+      repositorio.js      as ÚNICAS funções que as telas usam para ler/gravar
+      armazenamento-local.js   implementação da etapa 1 (localStorage)
+    telas/
+      dia.js  areas.js  terapia.js  nova.js
+  icones/                 ícones do app (vários tamanhos)
+docs/                     decisões, backlog, guia de estilo
+prototipos/               só se o artefato Design não estiver disponível
+```
+Regra de ouro: as telas (`telas/`) nunca chamam `localStorage` diretamente. Elas só chamam o `repositorio.js`. Futuramente (E6) a versão leve para e-ink será uma página `app/dia.html` separada, só de leitura, sem JavaScript pesado, que reutiliza `datas.js` e o repositório.
+
+**5. Dados no navegador (etapa 1).** Ficam no `localStorage` (chave `rotina:v1`), como um único texto JSON. Descartado: IndexedDB (mais complexo e desnecessário para algumas centenas de itens). Formato:
+- `versao`: número do formato, para poder migrar depois.
+- `areas`: `{ id, nome, cor, icone }`
+- `tarefas`: `{ id, titulo, areaId, data, feita, observacao, atualizadaEm }`
+- `rotinas`: `{ id, titulo, data, fui, lista, atualizadaEm }` (na E4 ganha o campo `repete`; os existentes continuam valendo).
+- Datas são texto `AAAA-MM-DD` no dia local da usuária (nunca hora UTC), para a virada de dia não bagunçar "hoje" e "amanhã".
+- `id` é um texto único gerado no aparelho (`crypto.randomUUID()`), assim funciona igual na nuvem e dá para juntar dados de dois aparelhos.
+- `atualizadaEm` (data e hora) existe desde já, para a E3 saber qual versão é mais nova.
+- Terapia (E2) NÃO entra nesta chave: terá chave própria, guardada já criptografada.
+
+**6. Como trocar pela nuvem na E3 sem reescrever.** O `repositorio.js` expõe funções como `listarTarefas()`, `salvarTarefa(t)`, `apagarTarefa(id)`, `listarAreas()`, todas assíncronas (devolvem "promessa", mesmo que hoje a resposta seja imediata). Na E3 cria-se `armazenamento-firebase.js` com as mesmas funções e muda-se uma linha no repositório. As telas não mudam. Dificuldade de desfazer: média. Se o formato dos dados mudar, usa-se o campo `versao` e uma função de migração.
+
+**7. Limite conhecido.** Se a usuária limpar os dados do navegador, perde tudo (aviso previsto na E1-F2-H4). Segurança confere na revisão que não há segredo no código; nesta etapa não há nenhum, e as chaves públicas do Firebase (E3) entram por configuração, nunca senhas ou chaves de administrador.
+
+## Pendências em aberto
+
+- Modelo e firmware do Kindle (não atualizar o aparelho antes de descobrir).
+- Formato do registro de terapia: combinar com a terapeuta.
+- A ordem B (terapia no aparelho antes da nuvem) precisa de validação do `arquiteto` e do `seguranca` antes de começar a E2 (vira a história E2-F0-H1, D18).
+- "Resumo para a psicóloga": a PO mencionou, mas ainda não explicou o formato (o que entra, como é entregue). Ela vai esclarecer. Não inventar o formato; não bloqueia a base da E2. Relacionado à pendência do formato do registro de terapia.
+- Fluxo enxuto (D20): resolvido. A PO decidiu e a regra foi aplicada em `CLAUDE.md` e nos agentes.

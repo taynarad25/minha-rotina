@@ -20,7 +20,7 @@ Revisão técnica (depois da implementação, antes da segurança e do QA):
 - Procurar complexidade desnecessária, código repetido, dependências sem necessidade e nomes confusos.
 - Conferir se o código é simples de entender, já que a usuária está aprendendo.
 - Resultado: aprovado ou com ajustes, listando o que mudar e qual agente deve mudar.
-- Esta revisão não substitui a do `seguranca` nem os testes do `qa`.
+- Esta revisão não substitui a do `seguranca` nem os testes do `qa`, exceto em histórias marcadas "fluxo enxuto" (D20), em que o `qa` faz uma revisão única. Você só entra nelas se o `qa` ou o `produto` pedir.
 
 Autonomia para decidir:
 
