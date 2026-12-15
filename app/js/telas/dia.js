@@ -1,9 +1,9 @@
 // Tela "Dia": mostra as tarefas que vencem hoje e amanhã, em dois blocos.
-// Nesta história o cartão é SÓ LEITURA (marcar como feita e editar vêm depois).
+// Cada cartão tem um botão redondo para marcar/desmarcar como feita (editar vem depois).
 //
 // Segurança: título e nome de área vêm da usuária, então entram na tela só com
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
-import { listarTarefas, listarAreas } from '../dados/repositorio.js';
+import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { hoje, amanha, somarDias, lerData, formatarParaExibir } from '../dados/datas.js';
 
 // Ícones fixos das áreas (mesmos da tela Nova). "padrao" serve para áreas novas ou sem área.
@@ -67,8 +67,11 @@ function dataAtrasada(texto) {
   return lerData(texto).toLocaleDateString('pt-BR', opcoes);
 }
 
-// Monta um cartão (<li>) de tarefa.
-function criarCartao(tarefa, areasPorId, atrasada = false) {
+// Texto de erro quando o navegador não deixa gravar (mesmo texto da tela Nova).
+const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
+
+// Monta um cartão (<li>) de tarefa. "aoMarcar(tarefa, botao)" é chamada quando o botão é tocado.
+function criarCartao(tarefa, areasPorId, aoMarcar, atrasada = false) {
   const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
   const feita = tarefa.feita === true;
 
@@ -83,23 +86,29 @@ function criarCartao(tarefa, areasPorId, atrasada = false) {
   textoArea.textContent = nome;
   etiqueta.append(criarIcone(desenho, 'icone-area'), textoArea);
 
-  // Título (sempre textContent). Feita: risco no título + marca verde com ✓.
+  // Título (sempre textContent). Feita: risco no título (feito pelo CSS).
   const titulo = document.createElement('p');
   titulo.className = 'titulo-tarefa';
-  if (feita) {
-    const marca = document.createElement('span');
-    marca.className = 'marca-feita';
-    marca.setAttribute('aria-hidden', 'true');
-    marca.textContent = '✓';
-    const aviso = document.createElement('span');
-    aviso.className = 'so-leitor'; // texto só para leitor de tela (não depende de cor)
-    aviso.textContent = 'Feita: ';
-    titulo.append(marca, aviso);
-  }
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
   titulo.append(textoTitulo);
+
+  // Botão de marcar: alvo de 48x48 com a caixa de 32px dentro.
+  // Rótulo FIXO "Feita: título" + aria-pressed: o leitor diz "Feita: título, botão alternado,
+  // pressionado/não pressionado". O rótulo nunca muda, só o aria-pressed.
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'botao-feita';
+  botao.dataset.id = String(tarefa.id);
+  botao.setAttribute('aria-label', `Feita: ${String(tarefa.titulo || '')}`);
+  const caixa = document.createElement('span');
+  caixa.className = 'caixa-feita';
+  caixa.setAttribute('aria-hidden', 'true');
+  botao.append(caixa);
+  li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
+  mostrarEstadoBotao(botao, feita);
+  botao.addEventListener('click', () => aoMarcar(tarefa, botao));
 
   const data = document.createElement('p');
   data.className = 'data-tarefa';
@@ -115,13 +124,27 @@ function criarCartao(tarefa, areasPorId, atrasada = false) {
     data.textContent = formatarParaExibir(tarefa.data);
   }
 
-  li.append(etiqueta, titulo, data);
+  // Corpo do cartão: o texto fica à direita do botão.
+  const corpo = document.createElement('div');
+  corpo.className = 'corpo-cartao';
+  corpo.append(etiqueta, titulo, data);
+
+  li.append(corpo);
   return li;
+}
+
+// Ajusta o botão (e o cartão) ao estado: aria-pressed e ✓.
+function mostrarEstadoBotao(botao, feita) {
+  botao.setAttribute('aria-pressed', String(feita));
+  botao.firstChild.textContent = feita ? '✓' : '';
+  botao.classList.toggle('marcada', feita);
+  const cartao = botao.closest('li');
+  if (cartao) cartao.classList.toggle('feita', feita);
 }
 
 // Bloco "Atrasadas": tarefas NÃO feitas com data antes de hoje, a mais antiga primeiro.
 // Sem tarefas o bloco nem aparece (devolve null), e não há mensagem de vazio.
-function criarBlocoAtrasadas(tarefas, areasPorId) {
+function criarBlocoAtrasadas(tarefas, areasPorId, aoMarcar) {
   if (tarefas.length === 0) return null;
   const bloco = document.createElement('section');
   bloco.className = 'bloco-dia bloco-atrasadas';
@@ -131,14 +154,14 @@ function criarBlocoAtrasadas(tarefas, areasPorId) {
   lista.className = 'lista-cartoes';
   // Datas "AAAA-MM-DD" ordenam certo como texto. sort estável mantém a ordem de criação nos empates.
   for (const t of [...tarefas].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0))) {
-    lista.append(criarCartao(t, areasPorId, true));
+    lista.append(criarCartao(t, areasPorId, aoMarcar, true));
   }
   bloco.append(h2, lista);
   return bloco;
 }
 
 // Monta um bloco ("Hoje" ou "Amanhã") com seus cartões ou a mensagem de vazio.
-function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia) {
+function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia, aoMarcar) {
   const bloco = document.createElement('section');
   bloco.className = 'bloco-dia';
   const h2 = document.createElement('h2');
@@ -157,14 +180,15 @@ function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia) {
   const ordenadas = [...tarefas].sort((a, b) => Number(a.feita === true) - Number(b.feita === true));
   const lista = document.createElement('ul');
   lista.className = 'lista-cartoes';
-  for (const t of ordenadas) lista.append(criarCartao(t, areasPorId));
+  for (const t of ordenadas) lista.append(criarCartao(t, areasPorId, aoMarcar));
   bloco.append(lista);
   return bloco;
 }
 
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
-export function criarTela() {
+// avisar vem do abas.js (aviso curto na parte de baixo da tela).
+export function criarTela({ avisar } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-dia';
 
@@ -177,6 +201,8 @@ export function criarTela() {
 
   // Área onde ficam os blocos (é esvaziada e refeita a cada atualização).
   const conteudo = document.createElement('div');
+  conteudo.tabIndex = -1; // permite receber o foco por código quando um cartão some
+  conteudo.className = 'conteudo-dia';
 
   // Aviso discreto: nesta etapa nada vai para a nuvem (continua visível na tela do Dia).
   const aviso = document.createElement('p');
@@ -185,9 +211,71 @@ export function criarTela() {
 
   secao.append(cabecalho, conteudo, aviso);
 
+  // ---- Marcar / desmarcar ----
+  // Ids que estão sendo gravados agora: um segundo toque nesse meio-tempo é ignorado.
+  const gravando = new Set();
+
+  // Grava "feita" no repositório. Devolve 'ok', 'sumiu' (tarefa apagada em outra aba) ou 'erro'.
+  async function gravarFeita(id, feita) {
+    try {
+      const resultado = await atualizarTarefa(id, { feita });
+      return resultado ? 'ok' : 'sumiu';
+    } catch (erro) {
+      console.error('Falha ao gravar a tarefa.');
+      return 'erro';
+    }
+  }
+
+  // Chamada a cada toque no botão redondo do cartão.
+  async function aoMarcar(tarefa, botao) {
+    const id = tarefa.id;
+    if (gravando.has(id)) return; // trava contra duplo toque
+    gravando.add(id);
+    // O estado "de antes" vem do botão (é a verdade da tela naquele instante).
+    const antes = botao.getAttribute('aria-pressed') === 'true';
+    const depois = !antes;
+    mostrarEstadoBotao(botao, depois); // resposta imediata, antes de gravar
+    const resultado = await gravarFeita(id, depois);
+    gravando.delete(id);
+
+    if (resultado === 'erro') {
+      mostrarEstadoBotao(botao, antes); // volta ao que era
+      if (avisar) avisar(ERRO_SALVAR);
+      return;
+    }
+    if (resultado === 'sumiu') {
+      // A tarefa foi apagada em outra aba: só recarrega a lista.
+      if (avisar) avisar('Esta tarefa não existe mais.');
+      atualizar({ manterRolagem: true });
+      return;
+    }
+    // Deu certo: redesenha (a tarefa pode mudar de lugar ou sair de Atrasadas).
+    await atualizar({ manterRolagem: true, idFoco: String(id) });
+    if (!avisar) return;
+    if (depois) {
+      // O Desfazer dura ~5 s e volta ao estado anterior.
+      // Ele só vale para a ÚLTIMA ação: um aviso novo troca este (não há pilha de avisos).
+      avisar('Marcado como feito.', {
+        acao: 'Desfazer',
+        duracao: 5000,
+        aoAcionar: async () => {
+          const r = await gravarFeita(id, antes);
+          if (r === 'erro') avisar(ERRO_SALVAR);
+          if (r === 'sumiu') avisar('Esta tarefa não existe mais.');
+          await atualizar({ manterRolagem: true, idFoco: String(id) });
+        },
+      });
+    } else {
+      avisar('Desmarcada.');
+    }
+  }
+
   // Evita que uma leitura antiga (mais lenta) sobrescreva a mais nova.
   let contador = 0;
-  async function atualizar() {
+  // opcoes.idFoco: depois de desenhar, devolve o foco ao botão dessa tarefa.
+  // opcoes.manterRolagem: volta à posição de rolagem que a tela tinha antes.
+  async function atualizar(opcoes = {}) {
+    const rolagem = window.scrollY;
     const minha = ++contador;
     titulo.textContent = saudacao();
     dataTopo.textContent = dataPorExtenso();
@@ -207,10 +295,20 @@ export function criarTela() {
       const atrasadas = validas.filter((t) => t.data < dataHoje && t.feita !== true);
 
       conteudo.replaceChildren(
-        ...[criarBlocoAtrasadas(atrasadas, areasPorId)].filter(Boolean),
-        criarBloco('Hoje', validas.filter((t) => t.data === dataHoje), areasPorId, 'Nada para hoje.'),
-        criarBloco('Amanhã', validas.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.'),
+        ...[criarBlocoAtrasadas(atrasadas, areasPorId, aoMarcar)].filter(Boolean),
+        criarBloco('Hoje', validas.filter((t) => t.data === dataHoje), areasPorId, 'Nada para hoje.', aoMarcar),
+        criarBloco('Amanhã', validas.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.', aoMarcar),
       );
+
+      // Sem piscar: a rolagem e o foco voltam ao que eram.
+      if (opcoes.manterRolagem) window.scrollTo(0, rolagem);
+      if (opcoes.idFoco) {
+        const botoes = [...conteudo.querySelectorAll('.botao-feita')];
+        // Compara pelo dataset (sem montar seletor com o id).
+        const alvo = botoes.find((b) => b.dataset.id === opcoes.idFoco);
+        // Se o cartão saiu da tela (ex.: atrasada marcada), o foco vai para a área dos blocos.
+        (alvo || conteudo).focus({ preventScroll: true });
+      }
     } catch (erro) {
       if (minha !== contador) return;
       console.error('Falha ao carregar a tela do dia.');
