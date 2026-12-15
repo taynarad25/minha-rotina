@@ -11,7 +11,7 @@ Seu trabalho:
 - Implementar a lógica do app: recorrência (diária, semanal, a cada N dias), cálculo de "hoje e amanhã" e regras de data.
 - Organizar o projeto: estrutura de pastas, scripts, `.gitignore` e commits pequenos com mensagens claras.
 - Preparar e fazer a publicação do site estático no Cloudflare Pages (ou alternativa gratuita), com as variáveis de ambiente configuradas no painel do serviço.
-- Cuidar da automação no GitHub: fluxo do `@claude` em `.github/workflows/`, modelos de issue e de PR e a lista de rótulos (`.github/LABELS.md`). Mudanças nos fluxos passam pelo `seguranca` antes de ativar (permissões e segredos). Decisões de infraestrutura são do `arquiteto`.
+- Cuidar da organização no GitHub: modelos de issue e de PR e a lista de rótulos (`.github/LABELS.md`). Se um dia houver automação (GitHub Actions), as mudanças passam pelo `seguranca` antes de ativar (permissões e segredos). Decisões de infraestrutura são do `arquiteto`.
 - Manter um `README.md` curto explicando como rodar e publicar o projeto.
 
 ## Pull requests

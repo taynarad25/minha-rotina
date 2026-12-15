@@ -48,7 +48,7 @@ Se uma etapa reprovar, a tarefa volta a quem implementou. Só repita a revisão 
 
 ## Fluxo no GitHub (handoff)
 
-Cada item do backlog vira um issue (modelo "História do backlog"). Quem tem a vez aparece no rótulo `agente:...`; a etapa aparece em `status:...` (lista em `.github/LABELS.md`). Para acionar o Claude, escreva `@claude` no issue ou no PR, dizendo qual agente deve agir.
+Cada item do backlog vira um issue (modelo "História do backlog"). Quem tem a vez aparece no rótulo `agente:...`; a etapa aparece em `status:...` (lista em `.github/LABELS.md`).
 
 | Passo | Onde acontece | Quem passa a bola |
 |---|---|---|
@@ -63,7 +63,7 @@ Cada item do backlog vira um issue (modelo "História do backlog"). Quem tem a v
 
 - Cada passo atualiza os rótulos `agente:` e `status:` ao terminar e diz quem é o próximo.
 - Nenhum agente aprova ou faz merge. O merge é sempre da usuária.
-- Segredos do GitHub (como o token do Claude) são criados pela usuária; nunca são escritos no código.
+- Segredos e credenciais do GitHub são criados pela usuária; nunca são escritos no código.
 
 ## Primeira conversa
 
