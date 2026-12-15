@@ -48,3 +48,20 @@ export function formatarParaExibir(texto) {
   const [ano, mes, dia] = texto.split('-');
   return `${dia}/${mes}/${ano}`;
 }
+
+// Limites de data da tarefa (decisão D25): de 01/01/2020 até hoje + 10 anos.
+export const DATA_MINIMA = '2020-01-01';
+
+// Último dia aceito: o mesmo dia e mês de hoje, 10 anos à frente (calculado a cada chamada).
+// Caso especial: 29/02 vira 28/02 se o ano limite não for bissexto.
+export function dataMaxima(base = hoje()) {
+  const [ano, mes, dia] = base.split('-').map(Number);
+  const limite = formatarData(new Date(ano + 10, mes - 1, dia, 12, 0, 0));
+  // Se o dia "transbordou" para março (29/02), volta para 28/02.
+  return limite.slice(5, 7) === String(mes).padStart(2, '0') ? limite : `${ano + 10}-02-28`;
+}
+
+// true se o texto é uma data válida entre DATA_MINIMA e dataMaxima().
+export function dataDentroDoLimite(texto) {
+  return dataValida(texto) && texto >= DATA_MINIMA && texto <= dataMaxima();
+}
