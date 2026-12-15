@@ -1,0 +1,10 @@
+/* Estilo base. Cores e fontes definitivas virão do guia de estilo (E1-F0-H3). */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #ffffff;
+  color: #222222;
+}
+main {
+  padding: 16px;
+}
