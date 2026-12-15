@@ -4,18 +4,12 @@
 // Regras de segurança: texto digitado pela usuária só entra na tela com
 // textContent/value (nunca innerHTML). innerHTML é usado só para os ícones SVG fixos.
 import { listarAreas } from '../dados/repositorio.js';
+import { ICONES_AREA } from './areas-visual.js';
 import { hoje, amanha, dataDentroDoLimite, dataMaxima, DATA_MINIMA } from '../dados/datas.js';
 
 export const MAX_TITULO = 120;
 export const MAX_OBSERVACAO = 500;
 
-// Ícones fixos (nossos, não vêm do usuário). Áreas novas usam o ícone "etiqueta".
-const ICONES_AREA = {
-  faculdade: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v16"/>',
-  trabalho: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
-  casa: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-  padrao: '<path d="M4 4h8l8 8-8 8-8-8z"/>',
-};
 const ICONE_ERRO = '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>';
 
 // Cria um <svg> decorativo a partir de um desenho fixo.
@@ -137,6 +131,9 @@ export function criarCamposTarefa(prefixo) {
   inData.hidden = true;
   const erroData = criarMensagemErro(`${prefixo}-erro-data`);
   let modoData = 'hoje'; // 'hoje' | 'amanha' | 'outra'
+  // Edição: data que a tarefa já tinha. Vale até a usuária tocar num chip de data; assim, se o dia
+  // virar com a folha aberta, salvar só o título não muda a data.
+  let dataOriginal = null;
 
   const botoesData = {};
   for (const [modo, texto] of [['hoje', 'Hoje'], ['amanha', 'Amanhã'], ['outra', 'Escolher outra data']]) {
@@ -149,6 +146,7 @@ export function criarCamposTarefa(prefixo) {
 
   function escolherModoData(modo, focar) {
     modoData = modo;
+    dataOriginal = null; // a usuária escolheu: vale o que ela escolheu
     for (const [m, b] of Object.entries(botoesData)) b.setAttribute('aria-pressed', String(m === modo));
     inData.hidden = modo !== 'outra';
     inData.max = dataMaxima(); // atualiza se o app ficou aberto na virada do ano
@@ -197,6 +195,7 @@ export function criarCamposTarefa(prefixo) {
 
   // Data escolhida em texto AAAA-MM-DD (ou '' se faltar/for inválida).
   function dataEscolhida() {
+    if (dataOriginal) return dataOriginal;
     if (modoData === 'hoje') return hoje();
     if (modoData === 'amanha') return amanha();
     // Devolve o texto como está (ex.: "0021-05-01"); mensagemData diz se está fora do limite.
@@ -217,9 +216,10 @@ export function criarCamposTarefa(prefixo) {
       inObs.value = String(observacao || '');
       areaDefinida = true;
       escolherArea(typeof area === 'string' ? area : null);
-      if (data === hoje()) escolherModoData('hoje', false);
-      else if (data === amanha()) escolherModoData('amanha', false);
-      else {
+      if (data === hoje() || data === amanha()) {
+        escolherModoData(data === hoje() ? 'hoje' : 'amanha', false);
+        dataOriginal = data; // só o chip fica marcado; a data guardada não muda sozinha
+      } else {
         escolherModoData('outra', false);
         inData.value = typeof data === 'string' ? data : '';
       }

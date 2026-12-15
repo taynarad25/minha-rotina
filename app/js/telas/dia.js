@@ -5,16 +5,10 @@
 // Segurança: título e nome de área vêm da usuária, então entram na tela só com
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
+import { ICONES_AREA } from './areas-visual.js';
 import { abrirFolhaEditar } from './editar.js';
 import { hoje, amanha, somarDias, lerData, formatarParaExibir } from '../dados/datas.js';
 
-// Ícones fixos das áreas (mesmos da tela Nova). "padrao" serve para áreas novas ou sem área.
-const ICONES_AREA = {
-  faculdade: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v16"/>',
-  trabalho: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
-  casa: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-  padrao: '<path d="M4 4h8l8 8-8 8-8-8z"/>',
-};
 // Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
 const CORES_AREA = {
   faculdade: 'var(--faculdade)',

@@ -30,6 +30,8 @@ function criarErroGeral() {
   return p;
 }
 
+// Nota: a mecânica da folha (fundo escurecido, inert, Tab preso, Esc, foco de volta) será extraída
+// para componentes-folha.js quando as rotinas (E1-F5) precisarem dela. Ainda não: só há uma folha.
 export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
   const campos = criarCamposTarefa('editar');
   let ocupado = false; // true enquanto grava ou apaga (trava contra duplo toque)
@@ -89,8 +91,8 @@ export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
   campos.definir(tarefa);
 
   // ---- Abrir: trava a tela de trás ----
-  const fundoDaPagina = [document.getElementById('telas'), document.getElementById('abas')].filter(Boolean);
-  for (const el of fundoDaPagina) el.inert = true; // nada fundoDaPagina recebe foco ou toque
+  const telasDeTras = [document.getElementById('telas'), document.getElementById('abas')].filter(Boolean);
+  for (const el of telasDeTras) el.inert = true; // as telas de trás (conteúdo e abas) não recebem foco nem toque
   document.body.classList.add('folha-aberta'); // fundo não rola
   document.body.append(fundo);
   campos.inTitulo.focus();
@@ -102,7 +104,7 @@ export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
     fechada = true;
     document.removeEventListener('keydown', aoTeclar);
     fundo.remove();
-    for (const el of fundoDaPagina) el.inert = false;
+    for (const el of telasDeTras) el.inert = false;
     document.body.classList.remove('folha-aberta');
     // Por padrão o foco volta a quem abriu; o dia.js pode mandar para outro lugar em aoFechar.
     if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus({ preventScroll: true });
@@ -113,6 +115,7 @@ export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
   function aoTeclar(e) {
     if (e.key === 'Escape') {
       e.preventDefault();
+      if (ocupado) return; // gravando ou apagando: espera terminar
       if (!confirmacao.hidden) voltarParaEdicao();
       else if (!ocupado) fechar('cancelou');
       return;
