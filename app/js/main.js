@@ -1,7 +1,8 @@
 import { listarAreas } from './dados/repositorio.js';
+import { iniciarAbas } from './abas.js';
 
-// Ponto de entrada do app. Por enquanto só registra o service worker.
-// (Depois: abrir a aba Dia e ligar as abas.)
+// Ponto de entrada do app: liga as abas (abre na Dia) e registra o service worker.
+iniciarAbas(document.getElementById('telas'), document.getElementById('abas'));
 
 // Service worker é o que permite ao navegador tratar o site como app instalável.
 if ('serviceWorker' in navigator) {
