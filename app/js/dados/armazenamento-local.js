@@ -33,45 +33,72 @@ function dadosIniciais() {
 }
 
 // Confere se o objeto lido tem a forma esperada.
+// Obs.: hoje só existe a versao 1. Um JSON com versao maior é tratado como
+// corrompido (o backup preserva o texto). Quando a versao mudar, a migração
+// por versão entra aqui.
 function formatoValido(dados) {
   return (
     dados !== null &&
     typeof dados === 'object' &&
+    dados.versao === VERSAO &&
     COLECOES.every((nome) => Array.isArray(dados[nome]))
   );
 }
 
-// Lê tudo. Nunca lança erro: se o JSON estiver corrompido, guarda uma cópia
+// Descarta itens que não sejam objetos (null, números, textos...) dentro das listas.
+function limparItens(dados) {
+  for (const nome of COLECOES) {
+    dados[nome] = dados[nome].filter(
+      (item) => item !== null && typeof item === 'object' && !Array.isArray(item)
+    );
+  }
+  return dados;
+}
+
+// Tenta gravar sem lançar erro (armazenamento cheio ou bloqueado).
+function tentarGravar(dados) {
+  try {
+    gravarTudo(dados);
+  } catch (_) {
+    console.error('Não foi possível salvar os dados iniciais.');
+  }
+}
+
+// Lê tudo e não lança erro: mesmo com armazenamento cheio ou bloqueado devolve
+// dados iniciais. Se o JSON estiver corrompido, guarda uma cópia
 // do texto quebrado (para não perder de vez) e recomeça com dados iniciais.
 function lerTudo() {
   let texto;
   try {
     texto = localStorage.getItem(CHAVE);
   } catch (erro) {
-    console.error('Não foi possível acessar o armazenamento:', erro);
+    console.error('Não foi possível acessar o armazenamento.');
     return dadosIniciais(); // ex.: navegador bloqueou o localStorage
   }
 
   if (texto === null) {
     // Primeira execução: cria as áreas iniciais e já salva.
     const novos = dadosIniciais();
-    gravarTudo(novos);
+    tentarGravar(novos);
     return novos;
   }
 
   try {
     const dados = JSON.parse(texto);
     if (!formatoValido(dados)) throw new Error('formato inesperado');
-    return dados;
+    return limparItens(dados);
   } catch (erro) {
-    console.error('Dados salvos estavam corrompidos; recomeçando:', erro);
+    console.error('Dados salvos estavam corrompidos; recomeçando.');
+    // Atenção: este backup é SOBRESCRITO se houver uma segunda corrupção.
+    // NÃO reaproveitar este mecanismo para a terapia: lá tudo é cifrado,
+    // inclusive qualquer cópia (aqui o texto é guardado sem cifra).
     try {
       localStorage.setItem(CHAVE_BACKUP, texto);
     } catch (_) {
       // sem espaço para o backup: segue assim mesmo
     }
     const novos = dadosIniciais();
-    gravarTudo(novos);
+    tentarGravar(novos);
     return novos;
   }
 }

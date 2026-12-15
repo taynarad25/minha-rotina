@@ -1,3 +1,5 @@
+import { listarAreas } from './dados/repositorio.js';
+
 // Ponto de entrada do app. Por enquanto só registra o service worker.
 // (Depois: abrir a aba Dia e ligar as abas.)
 
@@ -10,6 +12,4 @@ if ('serviceWorker' in navigator) {
 
 // Prepara os dados ao abrir: na primeira vez cria as áreas iniciais.
 // Se algo falhar, a página continua funcionando.
-import('./dados/repositorio.js')
-  .then((repo) => repo.listarAreas())
-  .catch((erro) => console.error('Falha ao preparar os dados:', erro));
+listarAreas().catch(() => console.error('Falha ao preparar os dados.'));
