@@ -9,6 +9,13 @@
 - Modelos: leve (tarefa simples), médio (tela e lógica comum), forte (arquitetura, segurança).
 - Visual: seguir o protótipo da tela do dia (artefato Design).
 - Ordem = prioridade, de cima para baixo. Os códigos não mudam quando a ordem muda; a ordem de construção do E1 está na tabela logo abaixo.
+- **Custo em tokens (D19):** o limite real do projeto são os tokens, não as horas. Além do modelo, cada história declara custo relativo: baixo, médio ou alto. O `produto` preenche antes de a história começar (as tabelas ainda não têm a coluna; a regra vale desde já). Padrão até preencher: modelo leve = baixo, médio = médio, forte = alto.
+- **Regras para economizar tokens:**
+  - Tarefas pequenas, uma por vez.
+  - Modelo leve sempre que der conta.
+  - O agente lê só os arquivos necessários e evita reler docs inteiros (usa trechos).
+  - Revisões proporcionais ao risco: quanto mais perto de dados, login ou terapia, mais revisão.
+  - Se a tarefa estourar o custo previsto, parar, quebrar em duas e avisar a PO.
 
 ## Épicos
 
@@ -62,7 +69,7 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 16 histórias, ou cerca de 25 a 30h.
 - Núcleo útil (passos 1 a 8): cerca de 12 a 14h, ou 2 a 3 dias de férias (6 a 7 dias de 2h).
 - Etapa 1 inteira: cerca de 25 a 30h, ou 5 a 6 dias de férias (13 a 15 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que pode adiantar o início da E2 (só se a PO decidir; ver `docs/decisoes.md`).
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 16, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
@@ -190,10 +197,12 @@ História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para
 
 ## E2 Registrar a terapia no aparelho (esboço, sem critérios de aceite)
 
-Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5). Decisões da PO sobre a E2 já tomadas: D13 a D16 em `docs/decisoes.md`. Critérios de aceite ainda a detalhar. Não entra no E1.
+Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5): é o portão E2-F0-H1 abaixo. Decisões da PO sobre a E2 já tomadas: D13 a D16, e D18 (começa nas férias, depois do passo 16 do E1). Critérios de aceite ainda a detalhar. Não entra no E1. O formato do registro com a terapeuta segue pendente e não bloqueia a base de PIN e criptografia.
 
 | Código | Nome | PR (previsão) | Agente / modelo |
 |---|---|---|---|
+| E2-F0 | Abrir o caminho da terapia | | |
+| E2-F0-H1 | Validar a terapia no aparelho com arquiteto e seguranca (portão: nenhuma outra história da E2 começa antes; sem código, resultado vira decisão registrada; custo em tokens: alto) | sem código | arquiteto e seguranca / forte |
 | E2-F1 | Proteger a terapia com PIN | | |
 | E2-F1-H1 | Criar o PIN da terapia | 1 PR | seguranca (decide) e dev / forte |
 | E2-F1-H2 | Entrar na aba Terapia com o PIN | 1 PR | dev / forte |

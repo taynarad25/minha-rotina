@@ -23,11 +23,15 @@ Ordem de construção: base e guia de estilo, guardar dados, abas, criar tarefa,
 
 **Estimativa (não é promessa):** cerca de 25 a 30h no total. Nas férias (5h/dia): núcleo útil (esquecer prazos resolvido) em 2 a 3 dias; etapa inteira em 5 a 6 dias, mais 5 dias de uso real. Em dias de 2h: núcleo em 6 a 7 dias; etapa inteira em 13 a 15 dias. Nos 10 dias de férias deve caber a etapa 1 inteira, ou quase.
 
+**Antecipação da E2 (D18):** se sobrarem dias de férias depois de construir a etapa 1 inteira (passo 16), a E2 começa nelas, após o portão de validação E2-F0-H1. Os 5 dias de uso real da E1 correm em paralelo.
+
+**Limite real (D19):** o maior atraso previsto são os tokens, não as horas. Cada história declara custo em tokens (baixo, médio, alto); as horas acima são só referência. Regras de economia em `docs/backlog.md`.
+
 Visual: o protótipo da tela do dia (artefato Design) é o padrão visual do app.
 
 ## Depois (nesta ordem)
 
-- **E2 Registrar a terapia no aparelho** [REQ]: PIN, criptografia, humor, pauta da sessão, revisão da semana, aviso de que dados podem ser perdidos se o navegador for limpo. Inclui o lembrete "o que levar" na tela do dia, no dia da sessão [NOVA]. Dados sensíveis. Precisa de validação do `arquiteto` e do `seguranca` antes de começar. Esboço de funcionalidades e histórias no `docs/backlog.md`; decisões da PO em D13 a D16 (`docs/decisoes.md`).
+- **E2 Registrar a terapia no aparelho** [REQ] (antecipada para as férias, D18; começa pelo portão E2-F0-H1): PIN, criptografia, humor, pauta da sessão, revisão da semana, aviso de que dados podem ser perdidos se o navegador for limpo. Inclui o lembrete "o que levar" na tela do dia, no dia da sessão [NOVA]. Dados sensíveis. Precisa de validação do `arquiteto` e do `seguranca` antes de começar. Esboço de funcionalidades e histórias no `docs/backlog.md`; decisões da PO em D13 a D16 (`docs/decisoes.md`).
 - **E3 Entrar com Google e guardar na nuvem** [REQ]: login, sincronizar entre aparelhos, regras de acesso. Os dados locais (inclusive a terapia) precisam migrar com segurança.
 - **E4 Repetir tarefas e rotinas** [REQ]: recorrência diária, semanal, a cada N dias; lista "o que levar / perguntar" da rotina.
 

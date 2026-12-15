@@ -21,6 +21,8 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D15 | Revisão da semana (E2): resumo automático, com humor ao longo dos dias e itens da pauta ainda abertos. | PO | Não exige escrita extra e mostra algo útil com pouco esforço. |
 | D16 | PIN esquecido (E2): código de recuperação para ela anotar fora do app, junto com aviso claro ao criar o PIN. Detalhe técnico fica com `seguranca`. | PO | Evita perder a terapia se esquecer o PIN, sem enfraquecer a proteção. |
 | D17 | Disponibilidade da PO (fato, corrige registro anterior de "5h por semana"): 5h por dia ou mais nos próximos 10 dias (férias); fora das férias, no máximo 2h por dia. | PO | Base das estimativas do backlog e do roadmap. |
+| D18 | A E2 (terapia no aparelho) começa ainda nas férias, logo depois de construída a etapa 1 inteira (passo 16), se sobrarem dias. Os 5 dias de uso real da E1 rodam em paralelo com a E2. Antes de qualquer código da E2, passa o portão E2-F0-H1 (validação do `arquiteto` e do `seguranca`). O formato do registro com a terapeuta continua pendente e não bloqueia a base de PIN e criptografia. | PO | A terapia é a segunda maior dor e as férias são o período de mais tempo. Esperar o núcleo útil só deixaria a E1 pela metade; terminar a E1 primeiro mantém o hábito de uso diário ao fim das férias. |
+| D19 | Restrição do projeto: o maior limite real é o gasto de tokens (uso do Claude), não o tempo. Estimativas em horas não bastam: cada história declara um custo relativo em tokens (baixo, médio ou alto) além do modelo. Regras de economia ficam em `docs/backlog.md`, seção "Como ler". | PO | Os tokens serão o maior atraso. |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 
@@ -71,4 +73,5 @@ Regra de ouro: as telas (`telas/`) nunca chamam `localStorage` diretamente. Elas
 
 - Modelo e firmware do Kindle (não atualizar o aparelho antes de descobrir).
 - Formato do registro de terapia: combinar com a terapeuta.
-- A ordem B (terapia no aparelho antes da nuvem) precisa de validação do `arquiteto` e do `seguranca` antes de começar a E2.
+- A ordem B (terapia no aparelho antes da nuvem) precisa de validação do `arquiteto` e do `seguranca` antes de começar a E2 (vira a história E2-F0-H1, D18).
+- Fluxo enxuto de revisão para histórias pequenas e de baixo risco (D19): proposta apresentada à PO, ainda não aplicada. Depende da decisão dela; só então muda `CLAUDE.md` e os agentes.
