@@ -17,7 +17,12 @@ Seu trabalho:
 
 Quem abre o PR é o `dev`, e só depois de a usuária pedir ou confirmar. A descrição é lida pela usuária (Product Owner), então use português simples e siga este modelo:
 
+Título do PR: `[código] Nome do item do backlog` (ex.: `[E1-F2-H3] Marcar tarefa como feita`). Se o PR entrega só parte do item, acrescente `(parte 1 de 2)` e diga na descrição o que já está pronto e o que falta. PR sem item no backlog (organização, configuração) usa `[Infra]`. Os códigos e níveis (Épico, Funcionalidade, História) vêm do `docs/backlog.md`, mantido pelo agente `produto`.
+
 ```
+## Item do backlog
+- Código, nome e nível (Épico, Funcionalidade ou História), e se é entrega completa ou parcial.
+
 ## Para o negócio
 - O que muda para a usuária no dia a dia, em 1 a 3 frases, sem jargão.
 - Qual tarefa do backlog isso atende e se os critérios de aceite foram cumpridos.

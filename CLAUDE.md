@@ -42,7 +42,7 @@ O agente `kindle` ainda não está ativo: fica em `extras/kindle.md` e só entra
 7. `qa` testa e confere os critérios de aceite.
 8. `produto` dá o aceite de negócio e fecha a tarefa.
 
-O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (linguagem simples, o que muda para a usuária) e "Detalhes técnicos". Veja `.claude/agents/dev.md`.
+O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (linguagem simples, o que muda para a usuária) e "Detalhes técnicos". O título do PR leva o código e o nome do item do backlog (Épico, Funcionalidade ou História), indicando se a entrega é parcial. Veja `.claude/agents/dev.md`.
 
 Se uma etapa reprovar, a tarefa volta a quem implementou. Só repita a revisão técnica se a mudança for grande.
 
