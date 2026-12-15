@@ -1,10 +1,30 @@
-/* Estilo base. Cores e fontes definitivas virão do guia de estilo (E1-F0-H3). */
+/* Estilo base, seguindo o guia de estilo (docs/design.md).
+   As cores ficam em variáveis para as telas reaproveitarem. */
+:root {
+  --fundo: #FAF7F2;
+  --cartao: #FFFFFF;
+  --borda: #D9D2C7;
+  --texto: #1F2933;
+  --texto-secundario: #52606D;
+  --acao: #2F5D8A;
+  --feito: #3B6B4F;
+  --cartao-feito: #F1F4F0;
+  --faculdade: #2F5D8A;
+  --trabalho: #1F6B6B;
+  --casa: #8A5A12;
+  --rotina: #6B4A8C;
+}
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #ffffff;
-  color: #222222;
+  font-size: 16px;
+  line-height: 1.4;
+  background: var(--fundo);
+  color: var(--texto);
 }
 main {
   padding: 16px;
 }
+h1 { font-size: 24px; }
+h2 { font-size: 20px; }
+h3 { font-size: 18px; }

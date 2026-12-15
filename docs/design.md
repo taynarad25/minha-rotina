@@ -1,0 +1,70 @@
+# Guia de estilo
+
+Baseado no protótipo aprovado da tela do dia (D7): https://claude.ai/artifact/ExJuG9Dpo9kGVsHq3RbV4u
+Celular primeiro, notebook depois. Tom calmo: sem vermelho, sem contadores que gerem culpa.
+
+## Cores
+
+| Uso | Valor |
+|---|---|
+| Fundo da página | #FAF7F2 |
+| Cartão | #FFFFFF, borda 1px #D9D2C7 |
+| Texto | #1F2933 |
+| Texto secundário | #52606D |
+| Ação principal (botão, texto branco) | #2F5D8A |
+| Feito | #3B6B4F, cartão #F1F4F0 |
+
+## Áreas
+
+A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lateral.
+
+| Área | Cor | Ícone |
+|---|---|---|
+| Faculdade | #2F5D8A | livro |
+| Trabalho | #1F6B6B | maleta |
+| Casa | #8A5A12 | casinha |
+| Rotina | #6B4A8C | seta circular |
+
+## Tipografia
+
+- Fonte: `system-ui`.
+- Títulos: 24 / 20 / 18px.
+- Texto e observações: mínimo 16px.
+- Etiqueta de área: 14px, caixa alta, negrito.
+
+## Espaçamento e tamanhos
+
+- Cartão: altura mínima 72px, padding 16px, cantos 12px.
+- Espaço entre cartões: 12px. Margem lateral da tela: 16px.
+- Alvos de toque: mínimo 48x48px.
+- Barra lateral do cartão: 6px, contínua nas tarefas e pontilhada nas rotinas.
+
+## Componentes
+
+- Estado feito: caixa com ✓, título riscado, cartão mais claro (#F1F4F0). Nunca só a cor.
+- Botão principal: fundo #2F5D8A, texto branco, mínimo 48px de altura.
+- Rotinas têm o botão "Fui" (em vez da caixa de marcar).
+- Abas fixas embaixo, 56px de altura: Dia, Áreas, Terapia, Nova.
+
+## Tom
+
+- Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
+- Sem sequências, pontos ou contadores de culpa. Terapia: calma, sem pressão, sem cores fortes.
+
+## Fluxo da tela do dia (em texto)
+
+O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e rotinas de hoje, depois as de amanhã.
+
+| Ação | Toques |
+|---|---|
+| Ver o que vence hoje | 0 (já é a tela inicial) |
+| Marcar tarefa como feita | 1 (caixa do cartão) |
+| Marcar rotina com "Fui" | 1 |
+| Desfazer o feito | 1 |
+| Criar tarefa (aba Nova, título, salvar) | 3 |
+| Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
+| Abrir a terapia | 1 (aba Terapia; PIN depois) |
+
+## Versão e-ink (futura)
+
+Preto e branco, texto de 20px ou mais, sem animação. A área se distingue por etiqueta, ícone e padrão da barra (contínua ou pontilhada), nunca por cor.
