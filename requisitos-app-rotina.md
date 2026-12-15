@@ -81,7 +81,7 @@ Notificações e lembretes push estão fora por enquanto. O protótipo da tela d
 - Qual área é prioridade no início?
 - Notificações ou lembretes: decidido, ficam fora por enquanto (exigem servidor).
 - Funcionar offline: pode esperar.
-- Tempo semanal depois das férias (hoje: pelo menos 5h/semana nos próximos 10 dias).
+- Tempo disponível (decidido, D17): 5h por dia ou mais nos próximos 10 dias (férias); fora das férias, no máximo 2h por dia.
 - Combinar com a terapeuta o formato do registro.
 
 ## 8. Fora do escopo (por enquanto)

@@ -59,10 +59,10 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base: 5h por semana nas férias (cerca de 10 dias). Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 16 histórias, ou cerca de 25 a 30h.
-- Núcleo útil (passos 1 a 8): cerca de 12 a 14h, ou 2 a 3 semanas.
-- Etapa 1 inteira: cerca de 5 a 6 semanas, mais 1 semana de uso real para o critério de saída.
-- Nas férias (5h/semana, ~10 dias) deve caber a base, guardar dados, abas, criar tarefa e ver hoje e amanhã (passos 1 a 6). O ritmo depois das férias depende do tempo semanal, ainda não informado.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 16 histórias, ou cerca de 25 a 30h.
+- Núcleo útil (passos 1 a 8): cerca de 12 a 14h, ou 2 a 3 dias de férias (6 a 7 dias de 2h).
+- Etapa 1 inteira: cerca de 25 a 30h, ou 5 a 6 dias de férias (13 a 15 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que pode adiantar o início da E2 (só se a PO decidir; ver `docs/decisoes.md`).
 
 ### E1-F0 Montar a base do projeto
 
@@ -221,7 +221,6 @@ Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falt
 Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já estão em D13 a D16.
 
 Ainda abertas:
-- Tempo semanal depois das férias.
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
 

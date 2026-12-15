@@ -4,7 +4,7 @@ Registro de decisões de negócio. Mais recentes embaixo.
 
 | # | Decisão | Quem decidiu | Motivo |
 |---|---|---|---|
-| D1 | Ordem das etapas: Opção B. Tela do dia, terapia no aparelho, nuvem/login, recorrência. | PO (usuária) | Resolve as duas maiores dores (prazos e terapia) nas 5h/semana das férias. |
+| D1 | Ordem das etapas: Opção B. Tela do dia, terapia no aparelho, nuvem/login, recorrência. | PO (usuária) | Resolve as duas maiores dores (prazos e terapia) no tempo das férias (5h/dia ou mais, ver D17). |
 | D2 | Entram na etapa 1: instalar na tela inicial e progresso do dia ("X de Y feitas", sem pontos nem cobrança). | PO | Ajudam a criar o hábito sem aumentar muito o escopo. |
 | D3 | Lembrete de terapia na tela do dia fica para a etapa da terapia (E2), não para a etapa 1. | PO | Depende do registro de terapia existir. |
 | D4 | Lista de compras da casa: Talvez. | PO | Pode esperar. |
@@ -20,6 +20,7 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D14 | Pauta da sessão (E2): lista de itens (falar, perguntar, levar), com um toque para riscar. | PO | Simples de usar e alimenta o "o que levar" na tela do dia. |
 | D15 | Revisão da semana (E2): resumo automático, com humor ao longo dos dias e itens da pauta ainda abertos. | PO | Não exige escrita extra e mostra algo útil com pouco esforço. |
 | D16 | PIN esquecido (E2): código de recuperação para ela anotar fora do app, junto com aviso claro ao criar o PIN. Detalhe técnico fica com `seguranca`. | PO | Evita perder a terapia se esquecer o PIN, sem enfraquecer a proteção. |
+| D17 | Disponibilidade da PO (fato, corrige registro anterior de "5h por semana"): 5h por dia ou mais nos próximos 10 dias (férias); fora das férias, no máximo 2h por dia. | PO | Base das estimativas do backlog e do roadmap. |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 
@@ -70,5 +71,4 @@ Regra de ouro: as telas (`telas/`) nunca chamam `localStorage` diretamente. Elas
 
 - Modelo e firmware do Kindle (não atualizar o aparelho antes de descobrir).
 - Formato do registro de terapia: combinar com a terapeuta.
-- Tempo semanal depois das férias.
 - A ordem B (terapia no aparelho antes da nuvem) precisa de validação do `arquiteto` e do `seguranca` antes de começar a E2.

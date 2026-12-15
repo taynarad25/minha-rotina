@@ -5,7 +5,7 @@ Ordem escolhida pela usuária (PO): **Opção B**. Primeiro a tela do dia, depoi
 Legenda: [REQ] está nos requisitos. [NOVA] ideia nova, aprovada pela PO.
 
 Maior dor: esquecer prazos e não lembrar o que levar para a terapia.
-Tempo: pelo menos 5h por semana nos próximos 10 dias (férias). Depois, menos (valor ainda não informado).
+Tempo: 5h por dia ou mais nos próximos 10 dias (férias); fora das férias, no máximo 2h por dia (D17).
 
 ## Agora
 
@@ -21,7 +21,7 @@ Ordem de construção: base e guia de estilo, guardar dados, abas, criar tarefa,
 
 **Pronto da etapa 1:** todas as histórias aceitas, app publicado e instalado no celular, e ela usando por pelo menos 5 dias seguidos sem perder dados.
 
-**Estimativa (não é promessa):** cerca de 25 a 30h no total. Com 5h/semana: núcleo útil (esquecer prazos resolvido) em 2 a 3 semanas; etapa inteira em 5 a 6 semanas, mais 1 semana de uso real. Nos 10 dias de férias deve caber até "ver hoje e amanhã". Depois das férias depende do tempo semanal, ainda não informado.
+**Estimativa (não é promessa):** cerca de 25 a 30h no total. Nas férias (5h/dia): núcleo útil (esquecer prazos resolvido) em 2 a 3 dias; etapa inteira em 5 a 6 dias, mais 5 dias de uso real. Em dias de 2h: núcleo em 6 a 7 dias; etapa inteira em 13 a 15 dias. Nos 10 dias de férias deve caber a etapa 1 inteira, ou quase.
 
 Visual: o protótipo da tela do dia (artefato Design) é o padrão visual do app.
 
