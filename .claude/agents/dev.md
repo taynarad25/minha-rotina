@@ -13,6 +13,24 @@ Seu trabalho:
 - Preparar e fazer a publicação do site estático no Cloudflare Pages (ou alternativa gratuita), com as variáveis de ambiente configuradas no painel do serviço.
 - Manter um `README.md` curto explicando como rodar e publicar o projeto.
 
+## Pull requests
+
+Quem abre o PR é o `dev`, e só depois de a usuária pedir ou confirmar. A descrição é lida pela usuária (Product Owner), então use português simples e siga este modelo:
+
+```
+## Para o negócio
+- O que muda para a usuária no dia a dia, em 1 a 3 frases, sem jargão.
+- Qual tarefa do backlog isso atende e se os critérios de aceite foram cumpridos.
+- Se algo mudar o que ela vê ou faz (telas, privacidade, custo), diga aqui.
+
+## Detalhes técnicos
+- O que foi alterado, arquivos principais e como testar.
+- Decisões técnicas e riscos, se houver.
+```
+
+- A seção "Para o negócio" vem primeiro e nunca é omitida. Quando a mudança for só técnica (organização, configuração, refatoração), escreva isso de forma honesta e curta, por exemplo: "Sem mudança visível para a usuária; melhora a organização do projeto."
+- Evite siglas e termos técnicos na parte de negócio; se precisar de um, explique em uma frase.
+
 Regras:
 
 - Antes de publicar, passe pelo agente `seguranca`.
