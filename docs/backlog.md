@@ -142,6 +142,8 @@ História H1: Como usuária, quero ver o que vence hoje e amanhã de todas as á
 - [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e data.
 - [ ] Tarefas feitas aparecem marcadas.
 - [ ] Sem tarefas, aparece uma mensagem simples ("Nada para hoje").
+- [ ] (Mudança de escopo da PO) Tarefas atrasadas (data antes de hoje e não feitas) aparecem num bloco "Atrasadas" no topo, antes de Hoje, só quando houver alguma (sem mensagem de vazio). Cada cartão mostra "Atrasada, ontem" ou "Atrasada, 12 de dezembro", em marrom #8A5A12 com ícone e texto (sem vermelho). A mais antiga vem primeiro. Atrasadas já feitas não aparecem.
+- Fora desta história: ver tarefas futuras além de amanhã (será outra história, com tela própria).
 - [ ] Funciona no celular, sem rolagem lateral.
 
 História H2: Como usuária, quero ver minhas rotinas do dia e tocar em "Fui", para registrar que cumpri.

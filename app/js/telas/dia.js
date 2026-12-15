@@ -4,7 +4,7 @@
 // Segurança: título e nome de área vêm da usuária, então entram na tela só com
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
 import { listarTarefas, listarAreas } from '../dados/repositorio.js';
-import { hoje, amanha, lerData, formatarParaExibir } from '../dados/datas.js';
+import { hoje, amanha, somarDias, lerData, formatarParaExibir } from '../dados/datas.js';
 
 // Ícones fixos das áreas (mesmos da tela Nova). "padrao" serve para áreas novas ou sem área.
 const ICONES_AREA = {
@@ -59,8 +59,16 @@ function descreverArea(areaId, areasPorId) {
   };
 }
 
+// "ontem" ou "12 de dezembro" (com o ano se não for o ano atual).
+function dataAtrasada(texto) {
+  if (texto === somarDias(hoje(), -1)) return 'ontem';
+  const mesmoAno = texto.slice(0, 4) === hoje().slice(0, 4);
+  const opcoes = mesmoAno ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' };
+  return lerData(texto).toLocaleDateString('pt-BR', opcoes);
+}
+
 // Monta um cartão (<li>) de tarefa.
-function criarCartao(tarefa, areasPorId) {
+function criarCartao(tarefa, areasPorId, atrasada = false) {
   const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
   const feita = tarefa.feita === true;
 
@@ -95,10 +103,38 @@ function criarCartao(tarefa, areasPorId) {
 
   const data = document.createElement('p');
   data.className = 'data-tarefa';
-  data.textContent = formatarParaExibir(tarefa.data);
+  if (atrasada) {
+    // Atrasada: texto "Atrasada" + data (ontem ou dia e mês), em marrom do guia.
+    // O texto e o ícone garantem que a cor não é a única pista.
+    data.classList.add('data-atrasada');
+    data.append(criarIcone('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'icone-area'));
+    const t = document.createElement('span');
+    t.textContent = `Atrasada, ${dataAtrasada(tarefa.data)}`;
+    data.append(t);
+  } else {
+    data.textContent = formatarParaExibir(tarefa.data);
+  }
 
   li.append(etiqueta, titulo, data);
   return li;
+}
+
+// Bloco "Atrasadas": tarefas NÃO feitas com data antes de hoje, a mais antiga primeiro.
+// Sem tarefas o bloco nem aparece (devolve null), e não há mensagem de vazio.
+function criarBlocoAtrasadas(tarefas, areasPorId) {
+  if (tarefas.length === 0) return null;
+  const bloco = document.createElement('section');
+  bloco.className = 'bloco-dia bloco-atrasadas';
+  const h2 = document.createElement('h2');
+  h2.textContent = 'Atrasadas';
+  const lista = document.createElement('ul');
+  lista.className = 'lista-cartoes';
+  // Datas "AAAA-MM-DD" ordenam certo como texto. sort estável mantém a ordem de criação nos empates.
+  for (const t of [...tarefas].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0))) {
+    lista.append(criarCartao(t, areasPorId, true));
+  }
+  bloco.append(h2, lista);
+  return bloco;
 }
 
 // Monta um bloco ("Hoje" ou "Amanhã") com seus cartões ou a mensagem de vazio.
@@ -168,7 +204,10 @@ export function criarTela() {
       const dataAmanha = amanha();
       const validas = tarefas.filter((t) => typeof t.data === 'string');
 
+      const atrasadas = validas.filter((t) => t.data < dataHoje && t.feita !== true);
+
       conteudo.replaceChildren(
+        ...[criarBlocoAtrasadas(atrasadas, areasPorId)].filter(Boolean),
         criarBloco('Hoje', validas.filter((t) => t.data === dataHoje), areasPorId, 'Nada para hoje.'),
         criarBloco('Amanhã', validas.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.'),
       );
