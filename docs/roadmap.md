@@ -44,3 +44,4 @@ Visual: o protótipo da tela do dia (artefato Design) é o padrão visual do app
 - Notificações e lembretes por push [REQ nas pendências]: fora por enquanto (exigem servidor).
 - Resumo semanal de prazos [NOVA, não decidida].
 - Prazos da semana em calendário [NOVA, não decidida].
+- Modo noturno (tema escuro, botão para alternar) [NOVA, pedida pela PO em 15/12; fica para depois, D26].

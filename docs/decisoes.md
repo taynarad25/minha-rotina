@@ -29,6 +29,7 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D23 | O artefato Design é o padrão visual de TODAS as telas (não só dia e terapia). O `design` desenha em texto e a tela entra no artefato antes da história com tela, só as da próxima história (economia de tokens, D19). Já estão lá as telas da etapa 1; a tela completa de terapia entra antes da E2. | PO | Ter um único lugar com todas as telas, para ela aprovar o visual antes de construir. |
 | D24 | Ao remover uma área que tem tarefas, o app pergunta na hora: remover a área e manter as tarefas (ficam em "Sem área") ou remover a área e apagar as tarefas (não dá para desfazer). | PO | Ela decide caso a caso, sem risco de perder tarefas sem querer. |
 | D25 | Limite de datas da tarefa: de 01/01/2020 até hoje + 10 anos (calculado ao salvar, no dia local); fora disso não salva e mostra erro no campo de data. Decidido pela usuária. | PO (usuária) | Evita datas digitadas por engano (ex.: ano 0021 ou 2206). Regra em `datas.js` (`dataDentroDoLimite`). |
+| D26 | Ícone do canto da tela Dia vira uma engrenagem que abre "Gerenciar áreas" (o desenho anterior parecia um sol e sugeria modo noturno). Modo noturno fica no "Talvez" do roadmap, para decidir depois. | Decidido pela usuária (PO) em 15/12 |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 
