@@ -96,7 +96,7 @@ História H4: Como usuária, quero que meus dados fiquem salvos, para não perde
 | E1-F3-H1 | Ver as tarefas de uma área | 1 PR | frontend / médio | a fazer |
 | E1-F3-H2 | Escolher e renomear as áreas | 1 PR | frontend / médio | a fazer |
 
-- [ ] Áreas iniciais (a confirmar com a PO): faculdade, trabalho, casa.
+- [ ] Áreas iniciais (confirmado pela PO, D11): faculdade, trabalho, casa; todas configuráveis.
 - [ ] A aba Áreas lista tarefas por área, com pendentes primeiro.
 - [ ] Dá para criar, renomear e remover área; remover uma área com tarefas pede confirmação.
 - [ ] Cada área mantém etiqueta, ícone e cor.

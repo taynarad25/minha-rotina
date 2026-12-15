@@ -14,6 +14,8 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D8 | Níveis do backlog: Épico (E1), Funcionalidade (E1-F2), História (E1-F2-H3). Todo item tem nome curto com verbo e indica se cabe em 1 PR ou se é "parte X de Y". | PO | Para o PR citar o item e ela entender o que muda. |
 | D9 | O PR traz as seções "Para o negócio" (linguagem simples) e "Detalhes técnicos". | PO | Ela precisa entender o que está sendo feito. |
 | D10 | O app é um site instalável (PWA), não APK/exe. Base técnica da etapa 1: HTML, CSS e JavaScript puros (sem npm, sem build), pasta `app/`, dados no `localStorage` atrás de uma camada trocável. Detalhes abaixo. | PO (site) e arquiteto (base técnica) | Mais simples de entender, custo zero, e a troca para a nuvem na E3 mexe em um arquivo só. |
+| D11 | As áreas são configuráveis (criar, renomear, remover). Começam com faculdade, trabalho e casa, e ela pode ficar só com as que quiser. | PO | Cada pessoa organiza a vida de um jeito; evita app engessado. |
+| D12 | Na etapa 1, rotinas têm data fixa, sem repetição automática. A repetição chega na E4. | PO | Mantém a etapa 1 pequena; a recorrência é uma etapa própria. |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 
@@ -65,6 +67,4 @@ Regra de ouro: as telas (`telas/`) nunca chamam `localStorage` diretamente. Elas
 - Modelo e firmware do Kindle (não atualizar o aparelho antes de descobrir).
 - Formato do registro de terapia: combinar com a terapeuta.
 - Tempo semanal depois das férias.
-- Quais áreas começam? Proposta: faculdade, trabalho e casa, configuráveis. A PO ainda não confirmou.
-- Na etapa 1, rotinas aparecem sem repetição automática (a recorrência é a E4). Confirmar com a PO se isso basta.
 - A ordem B (terapia no aparelho antes da nuvem) precisa de validação do `arquiteto` e do `seguranca` antes de começar a E2.
