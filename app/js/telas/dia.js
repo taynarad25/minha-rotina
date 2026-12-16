@@ -7,7 +7,7 @@
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { ICONES_AREA } from './areas-visual.js';
 import { abrirFolhaEditar } from './editar.js';
-import { hoje, amanha, somarDias, formatarParaExibir } from '../dados/datas.js';
+import { hoje, amanha, somarDias, formatarParaExibir, dataValida } from '../dados/datas.js';
 
 // Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
 const CORES_AREA = {
@@ -127,9 +127,16 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
 
   const data = document.createElement('p');
   data.className = 'data-tarefa';
+  // Histórico (H7): mostra a data da tarefa por extenso numa linha própria e a linha extra embaixo.
+  let dataDaTarefa = null;
+  if (acoes.mostrarDataTarefa && dataValida(tarefa.data)) {
+    dataDaTarefa = document.createElement('p');
+    dataDaTarefa.className = 'data-tarefa';
+    dataDaTarefa.textContent = formatarParaExibir(tarefa.data);
+  }
   if (acoes.linhaExtra) {
     // Feitas hoje: no lugar da data, "Feita às HH:MM".
-    data.textContent = acoes.linhaExtra(tarefa);
+    data.textContent = acoes.linhaExtra(tarefa) || '';
   } else if (atrasada) {
     // Atrasada: texto "Atrasada" + data (ontem ou dia e mês), em marrom do guia.
     // O texto e o ícone garantem que a cor não é a única pista.
@@ -145,7 +152,10 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   // Corpo do cartão: o texto fica à direita do botão.
   const corpo = document.createElement('div');
   corpo.className = 'corpo-cartao';
-  corpo.append(etiqueta, titulo, data);
+  corpo.append(etiqueta, titulo);
+  if (dataDaTarefa) corpo.append(dataDaTarefa);
+  if (data.textContent) corpo.append(data); // sem texto (grupo sem hora), a linha nem entra
+
 
   li.append(corpo);
   return li;
@@ -205,7 +215,7 @@ function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia, acoes) {
 
 // ---- Feitas hoje (E1-F1-H6) ----
 // "HH:MM" de uma feitaEm ("AAAA-MM-DDTHH:MM:SS"); devolve null se o texto não tiver esse formato.
-function horaDaConclusao(feitaEm) {
+export function horaDaConclusao(feitaEm) {
   return typeof feitaEm === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(feitaEm) ? feitaEm.slice(11, 16) : null;
 }
 
@@ -244,7 +254,7 @@ function criarBlocoFeitasHoje(tarefas, areasPorId, acoes) {
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
 // avisar vem do abas.js (aviso curto na parte de baixo da tela).
-export function criarTela({ avisar, abrirProximas } = {}) {
+export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-dia';
 
@@ -279,8 +289,23 @@ export function criarTela({ avisar, abrirProximas } = {}) {
   );
   botaoProximas.addEventListener('click', () => { if (abrirProximas) abrirProximas(); });
 
-  secao.append(cabecalho, conteudo, botaoProximas, aviso);
-  secao.botaoProximas = botaoProximas; // o abas.js devolve o foco a ele ao voltar de Próximas
+  // Botão-linha "Ver tarefas feitas" (histórico), logo abaixo do de Próximas, no mesmo estilo.
+  const botaoFeitas = document.createElement('button');
+  botaoFeitas.type = 'button';
+  botaoFeitas.className = 'botao-proximas';
+  const textoFeitas = document.createElement('span');
+  textoFeitas.textContent = 'Ver tarefas feitas';
+  botaoFeitas.append(
+    criarIcone('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', 'icone-botao'),
+    textoFeitas,
+    criarIcone('<path d="M9 6l6 6-6 6"/>', 'icone-botao'),
+  );
+  botaoFeitas.addEventListener('click', () => { if (abrirFeitas) abrirFeitas(); });
+
+  secao.append(cabecalho, conteudo, botaoProximas, botaoFeitas, aviso);
+  // O abas.js devolve o foco ao botão certo ao voltar de cada subtela.
+  secao.botaoProximas = botaoProximas;
+  secao.botaoFeitas = botaoFeitas;
 
   // ---- Marcar / desmarcar ----
   // Ids que estão sendo gravados agora: um segundo toque nesse meio-tempo é ignorado.
