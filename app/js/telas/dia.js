@@ -92,15 +92,15 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
-  // Cartão "só caixa" (Feitas hoje, D29): o título é só texto, sem editar nem apagar.
-  const botaoTitulo = document.createElement('button');
-  botaoTitulo.type = 'button';
-  botaoTitulo.className = 'titulo-botao';
-  botaoTitulo.dataset.id = String(tarefa.id);
-  botaoTitulo.setAttribute('aria-label', `Editar: ${String(tarefa.titulo || '')}`);
   if (acoes.somenteCaixa) {
+    // Cartão "só caixa" (Feitas hoje, D29): o título é só texto, sem editar nem apagar.
     titulo.append(textoTitulo);
   } else {
+    const botaoTitulo = document.createElement('button');
+    botaoTitulo.type = 'button';
+    botaoTitulo.className = 'titulo-botao';
+    botaoTitulo.dataset.id = String(tarefa.id);
+    botaoTitulo.setAttribute('aria-label', `Editar: ${String(tarefa.titulo || '')}`);
     // O título é um botão (alvo de 48px): abre a folha "Editar tarefa".
     botaoTitulo.append(textoTitulo);
     botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
@@ -114,7 +114,8 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   botao.type = 'button';
   botao.className = 'botao-feita';
   botao.dataset.id = String(tarefa.id);
-  // Nas Próximas, "acoes.rotuloMarcar" troca o rótulo por "Marcar [título] como feita".
+  // "acoes.rotuloMarcar" troca o rótulo: Próximas usa "Marcar [título] como feita"; Feitas hoje
+  // usa "Feita: [título], às HH:MM". Em ambos o rótulo é fixo; só o aria-pressed muda.
   botao.setAttribute('aria-label', acoes.rotuloMarcar
     ? acoes.rotuloMarcar(String(tarefa.titulo || ''), tarefa)
     : `Feita: ${String(tarefa.titulo || '')}`);
@@ -235,7 +236,7 @@ function criarBlocoFeitasHoje(tarefas, areasPorId, acoes) {
     aoMarcar: acoes.aoMarcar,
     somenteCaixa: true,
     linhaExtra: (t) => `Feita às ${horaDaConclusao(t.feitaEm)}`,
-    rotuloMarcar: (titulo, t) => `Desmarcar: ${titulo}, feita às ${horaDaConclusao(t.feitaEm)}`,
+    rotuloMarcar: (titulo, t) => `Feita: ${titulo}, às ${horaDaConclusao(t.feitaEm)}`,
   };
   for (const t of tarefas) lista.append(criarCartao(t, areasPorId, acoesFeitas));
   bloco.append(h2, lista);
@@ -332,7 +333,10 @@ export function criarTela({ avisar, abrirProximas } = {}) {
       acao: 'Desfazer',
       duracao: 5000,
       aoAcionar: async () => {
+        if (gravando.has(id)) return; // trava contra duplo toque no Desfazer
+        gravando.add(id);
         const r = await gravarFeita(id, antes);
+        gravando.delete(id);
         if (r === 'erro') avisar(ERRO_SALVAR);
         if (r === 'sumiu') avisar('Esta tarefa não existe mais.');
         await atualizar({ manterRolagem: true, idFoco: String(id) });
