@@ -86,7 +86,7 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
 | E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
-| E1-F0-H4 | Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | a fazer | completo por enquanto (o campo de data dos formulários está pendente com a PO); se o campo não mudar (só exibição), sugiro reclassificar como enxuto | baixo a médio |
+| E1-F0-H4 | Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | a fazer | enxuto (só exibição; dado guardado e formulários não mudam) | baixo a médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -112,7 +112,7 @@ História H4 (nome: "Mostrar as datas por extenso de forma consistente"): Como u
 - [ ] Nada novo é enviado para a internet; nenhum dado de terapia é tocado.
 - [ ] Testes cobrem a formatação, a data inválida (31/02) e tarefas antigas com a mesma data.
 - Fora desta história: fixar horário de Brasília ou escolher fuso (decisão da PO: segue o relógio do aparelho).
-- Decidido pela PO (16/12): o campo de data dos formulários Nova e Editar é digitado em DD/MM/AAAA, com as barras entrando sozinhas (o calendário nativo mostrava "mm/dd/yyyy" no navegador dela). Critérios: aceita 05/03/2026; rejeita 31/02/2026, 5/3/2026 e texto vazio, com a mesma mensagem de erro de hoje; ao editar, o campo vem preenchido em DD/MM/AAAA; respeita o limite de 2020 a hoje + 10 anos (D25). Por isso a história continua no fluxo completo.
+- Decidido pela PO (16/12): o campo de data dos formulários Nova e Editar **não muda**: continua o calendário nativo, que segue o idioma do aparelho (no celular em português já aparece DD/MM/AAAA; o "mm/dd/yyyy" visto no computador era o Chrome em inglês). Nenhum critério de campo digitado.
 - Observação para a PO: nos blocos Hoje e Amanhã a data do cartão repete o que o título do bloco já diz. Sugestão: mostrar a data no cartão só onde o bloco não a diz (Atrasadas, Próximas, Feitas hoje, histórico). Aguardando decisão.
 - Custo baixo a médio: toca em várias telas, mas sem cálculo de fuso; deve caber em 1 PR.
 - Nota: o histórico (E1-F1-H7) deve nascer já usando o formato desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 já está por extenso e segue a mesma regra.
@@ -294,7 +294,7 @@ Por que "completo" quando não é óbvio:
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
-- E1-F0-H4: completa por enquanto, porque o campo de data dos formulários muda (campo digitado, validação). O dado guardado não muda.
+- E1-F0-H4: enxuta: só mexe na exibição das datas; o dado guardado e os formulários não mudam.
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
