@@ -5,12 +5,19 @@
 // aoFechar(resultado): { tipo: 'cancelou' } ou { tipo: 'removeu', tarefas, rotinas, itens }.
 // Texto do nome da área: só textContent.
 import { removerArea } from '../dados/repositorio.js';
+import { contar } from './texto.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 
 const ERRO_REMOVER = 'Não consegui remover. Seus dados continuam como estavam. Tente de novo.';
 
-// "1 tarefa" / "4 tarefas"
-function contar(n, singular, plural) { return `${n} ${n === 1 ? singular : plural}`; }
+// Aviso de que apagar não tem volta. Só com tarefas (o caso até a E4): "A tarefa será apagada" /
+// "As 4 tarefas serão apagadas". Com rotinas também: "3 tarefas e 1 rotina serão apagadas".
+function fraseApagar(tarefas, rotinas) {
+  if (rotinas > 0) {
+    return `⚠ ${contar(tarefas, 'tarefa', 'tarefas')} e ${contar(rotinas, 'rotina', 'rotinas')} serão apagadas. Não dá para desfazer.`;
+  }
+  return `⚠ ${tarefas === 1 ? 'A tarefa será apagada' : `As ${tarefas} tarefas serão apagadas`}. Não dá para desfazer.`;
+}
 
 export function abrirFolhaRemoverArea({ id, nome, tarefas, feitas, rotinas, focoAoFechar, aoFechar }) {
   let ocupado = false;
@@ -47,7 +54,7 @@ export function abrirFolhaRemoverArea({ id, nome, tarefas, feitas, rotinas, foco
   const manter = criarOpcao('Remover a área e manter as tarefas', 'botao-salvar', 'remover-apoio-manter',
     'As tarefas ficam em Sem área e continuam aparecendo na tela do dia.', false);
   const apagar = criarOpcao('Remover a área e apagar as tarefas', 'botao-secundario', 'remover-apoio-apagar',
-    `⚠ ${total === 1 ? 'A tarefa será apagada' : `As ${total} tarefas serão apagadas`}. Não dá para desfazer.`, true);
+    fraseApagar(tarefas, rotinas), true);
   const cancelar = criarBotaoFolha('Cancelar', 'botao-neutro');
   const erro = document.createElement('p');
   erro.className = 'mensagem-copia erro-copia';

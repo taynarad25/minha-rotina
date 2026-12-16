@@ -8,15 +8,11 @@
 //
 // Segurança: todo texto entra com textContent (a data vem do arquivo, mas já foi conferida).
 import { formatarParaExibir } from '../dados/datas.js';
+import { contar } from './texto.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 
 // Mensagem única para falha ao gravar (usada aqui e no bloco-dados.js).
 export const ERRO_GRAVAR = 'Não consegui guardar a cópia. Seus dados continuam como estavam. Libere espaço no aparelho e tente de novo.';
-
-// "1 tarefa" / "2 tarefas" (zero aparece como "0 tarefas").
-function contar(n, singular, plural) {
-  return `${n} ${n === 1 ? singular : plural}`;
-}
 
 // "Cópia de 16 de dezembro: 42 tarefas, 3 rotinas e 3 áreas." (ou "Cópia sem data: ...").
 export function textoResumo(resumo) {

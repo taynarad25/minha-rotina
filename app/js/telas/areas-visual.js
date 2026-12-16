@@ -30,13 +30,19 @@ export const NOMES_ICONES = { livro: 'Livro', maleta: 'Maleta', casa: 'Casa', co
 
 const SEM_AREA = { nome: 'Sem área', desenho: ICONES_AREA.padrao, cor: 'var(--area-sem)', semArea: true };
 
+// Descreve uma área só (sem precisar montar o objeto { id: área } à mão): D41, visualDaArea(area).
+// Aceita null/undefined (vira "Sem área"). Devolve { nome, desenho, cor, semArea }.
+export function visualDaAreaUnica(area) {
+  const nome = area && typeof area.nome === 'string' ? area.nome.trim() : '';
+  if (!nome) return SEM_AREA;
+  const { cor, icone } = completarVisual(area); // sempre chaves válidas (listas fixas)
+  return { nome, desenho: ICONES_AREA[icone], cor: CORES_AREA[cor], semArea: false };
+}
+
 // Descreve a área de um id: { nome, desenho, cor, semArea }.
 // "areasPorId" é um objeto { id: área }. Sem área, área que sumiu ou com dados quebrados
 // (sem nome) caem em "Sem área" com o losango cinza.
 export function visualDaArea(areasPorId, areaId) {
   const area = typeof areaId === 'string' && Object.hasOwn(areasPorId, areaId) ? areasPorId[areaId] : null;
-  const nome = area && typeof area.nome === 'string' ? area.nome.trim() : '';
-  if (!nome) return SEM_AREA;
-  const { cor, icone } = completarVisual(area); // sempre chaves válidas (listas fixas)
-  return { nome, desenho: ICONES_AREA[icone], cor: CORES_AREA[cor], semArea: false };
+  return visualDaAreaUnica(area);
 }

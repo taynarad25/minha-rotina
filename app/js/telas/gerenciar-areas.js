@@ -3,17 +3,16 @@
 // da aba Áreas, e o abas.js cuida de abrir, voltar e atualizar.
 //
 // Segurança: nomes de área vêm da usuária, então entram na tela só com textContent.
-// Cor e ícone passam por visualDaArea (tabelas fixas).
+// Cor e ícone passam por visualDaAreaUnica (tabelas fixas).
 import { listarAreas, listarTarefas, contarUsoDaArea, removerArea } from '../dados/repositorio.js';
-import { visualDaArea } from './areas-visual.js';
+import { visualDaAreaUnica } from './areas-visual.js';
+import { contar } from './texto.js';
 import { criarIcone } from './icone.js';
 import { abrirFolhaArea } from './folha-area.js';
 import { abrirFolhaRemoverArea } from './folha-remover-area.js';
 
 const DURACAO_AVISO = 6000; // os avisos desta tela ficam ~6 s
 const ERRO_REMOVER = 'Não consegui remover. Seus dados continuam como estavam. Tente de novo.';
-
-function contar(n, singular, plural) { return `${n} ${n === 1 ? singular : plural}`; }
 
 export function criarTela({ voltar, avisar } = {}) {
   const secao = document.createElement('section');
@@ -60,18 +59,27 @@ export function criarTela({ voltar, avisar } = {}) {
     return b;
   }
 
-  // Linha de uma área (cartão com barra lateral na cor da área).
-  function criarLinha(area) {
-    const { nome, desenho, cor } = visualDaArea({ [area.id]: area }, area.id);
+  // Parte comum das linhas (área e "Sem área"): cartão com barra lateral na cor, ícone e nome.
+  // Devolve o <li>; quem chama acrescenta o resto (botões ou frase de apoio).
+  function criarLinhaBase(visual, classeExtra) {
     const li = document.createElement('li');
-    li.className = 'cartao-tarefa linha-area';
-    li.style.setProperty('--cor-area', cor);
+    li.className = `cartao-tarefa linha-area${classeExtra ? ` ${classeExtra}` : ''}`;
+    li.style.setProperty('--cor-area', visual.cor);
     const identidade = document.createElement('div');
     identidade.className = 'identidade-area';
     const textoNome = document.createElement('span');
     textoNome.className = 'nome-area';
-    textoNome.textContent = nome;
-    identidade.append(criarIcone(desenho, 'icone-linha-area'), textoNome);
+    textoNome.textContent = visual.nome;
+    identidade.append(criarIcone(visual.desenho, 'icone-linha-area'), textoNome);
+    li.append(identidade);
+    return li;
+  }
+
+  // Linha de uma área, com os botões Renomear e Remover.
+  function criarLinha(area) {
+    const visual = visualDaAreaUnica(area);
+    const nome = visual.nome;
+    const li = criarLinhaBase(visual);
 
     const renomear = criarBotaoLinha('Renomear', `Renomear ${nome}`);
     renomear.dataset.renomear = area.id;
@@ -90,26 +98,17 @@ export function criarTela({ voltar, avisar } = {}) {
       },
     }));
     remover.addEventListener('click', () => aoRemover(area, nome, remover));
-    li.append(identidade, botoes);
+    li.append(botoes);
     return li;
   }
 
   // Linha fixa "Sem área": sem botões (não renomeia nem remove).
   function criarLinhaSemArea() {
-    const { nome, desenho, cor } = visualDaArea({}, null);
-    const li = document.createElement('li');
-    li.className = 'cartao-tarefa linha-area linha-sem-area';
-    li.style.setProperty('--cor-area', cor);
-    const identidade = document.createElement('div');
-    identidade.className = 'identidade-area';
-    const textoNome = document.createElement('span');
-    textoNome.className = 'nome-area';
-    textoNome.textContent = nome;
-    identidade.append(criarIcone(desenho, 'icone-linha-area'), textoNome);
+    const li = criarLinhaBase(visualDaAreaUnica(null), 'linha-sem-area');
     const apoio = document.createElement('p');
     apoio.className = 'apoio-sem-area';
     apoio.textContent = 'Guarda as tarefas sem área. Não pode ser renomeada nem removida.';
-    li.append(identidade, apoio);
+    li.append(apoio);
     return li;
   }
 
@@ -128,9 +127,8 @@ export function criarTela({ voltar, avisar } = {}) {
         avisar?.(`Área ${nome} removida.`, { duracao: DURACAO_AVISO });
         return;
       }
-      const feitas = (await listarTarefas()).filter((t) => t.areaId === area.id && t.feita === true).length;
       abrirFolhaRemoverArea({
-        id: area.id, nome, tarefas: uso.tarefas, feitas, rotinas: uso.rotinas, focoAoFechar: botao,
+        id: area.id, nome, tarefas: uso.tarefas, feitas: uso.feitas, rotinas: uso.rotinas, focoAoFechar: botao,
         aoFechar: async (r) => {
           if (r.tipo !== 'removeu') return;
           await depois();
@@ -168,13 +166,7 @@ export function criarTela({ voltar, avisar } = {}) {
       // "Sem área" só aparece se houver tarefa sem área (ou de uma área que já não existe).
       const haSemArea = tarefas.some((t) => !ids.has(t.areaId));
       const itens = [];
-      if (areasAtuais.length > 0) {
-        const lista = document.createElement('ul');
-        lista.className = 'lista-cartoes';
-        for (const area of areasAtuais) lista.append(criarLinha(area));
-        if (haSemArea) lista.append(criarLinhaSemArea());
-        itens.push(lista);
-      } else {
+      if (areasAtuais.length === 0) {
         const vazio = document.createElement('p');
         vazio.className = 'areas-vazio';
         vazio.textContent = 'Nenhuma área ainda.';
@@ -182,12 +174,14 @@ export function criarTela({ voltar, avisar } = {}) {
         apoio.className = 'apoio';
         apoio.textContent = 'Crie uma para organizar suas tarefas.';
         itens.push(vazio, apoio);
-        if (haSemArea) {
-          const lista = document.createElement('ul');
-          lista.className = 'lista-cartoes';
-          lista.append(criarLinhaSemArea());
-          itens.push(lista);
-        }
+      }
+      const linhas = areasAtuais.map(criarLinha);
+      if (haSemArea) linhas.push(criarLinhaSemArea());
+      if (linhas.length > 0) {
+        const lista = document.createElement('ul');
+        lista.className = 'lista-cartoes';
+        lista.append(...linhas);
+        itens.push(lista);
       }
       conteudo.replaceChildren(...itens);
     } catch (erro) {
