@@ -87,7 +87,7 @@ test('histórico (mostrarDataTarefa + linhaExtra): data e "Feita às" juntas', (
 test('sem a data, o cartão mantém título, área e botão de marcar com rótulo', () => {
   const li = criarCartao(tarefa, areas, { ...acoesBase, semData: true });
   assert.equal(li.porClasse('texto-titulo')[0].textContent, 'Ler capítulo 3');
-  assert.equal(li.porClasse('etiqueta-area')[0].textContent, 'faculdade');
+  assert.equal(li.porClasse('etiqueta-area')[0].textContent, 'Faculdade');
   const botao = li.porClasse('botao-feita')[0];
   assert.equal(botao.atributos['aria-label'], 'Feita: Ler capítulo 3');
   assert.equal(botao.atributos['aria-pressed'], 'false');

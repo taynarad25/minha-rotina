@@ -28,6 +28,16 @@ export const CORES_AREA = {
 export const NOMES_CORES = { 'azul': 'Azul', 'verde-azulado': 'Verde-azulado', 'marrom': 'Marrom', 'roxo': 'Roxo', 'vinho': 'Vinho' };
 export const NOMES_ICONES = { livro: 'Livro', maleta: 'Maleta', casa: 'Casa', coracao: 'Coração', estrela: 'Estrela', folha: 'Folha' };
 
+// Nomes das áreas iniciais, gravadas em minúsculas (armazenamento-local.js). Só a EXIBIÇÃO muda.
+const NOMES_INICIAIS = { faculdade: 'Faculdade', trabalho: 'Trabalho', casa: 'Casa' };
+
+// Função ÚNICA que decide como o nome de uma área aparece na tela (Gerenciar, chips e cartões).
+// As três áreas iniciais ganham inicial maiúscula; qualquer outro nome aparece exatamente
+// como a usuária escreveu. O dado guardado (e a cópia dos dados) não é alterado.
+export function nomeParaExibir(nome) {
+  return Object.hasOwn(NOMES_INICIAIS, nome) ? NOMES_INICIAIS[nome] : nome;
+}
+
 const SEM_AREA = { nome: 'Sem área', desenho: ICONES_AREA.padrao, cor: 'var(--area-sem)', semArea: true };
 
 // Descreve uma área só (sem precisar montar o objeto { id: área } à mão): D41, visualDaArea(area).
@@ -36,7 +46,7 @@ export function visualDaAreaUnica(area) {
   const nome = area && typeof area.nome === 'string' ? area.nome.trim() : '';
   if (!nome) return SEM_AREA;
   const { cor, icone } = completarVisual(area); // sempre chaves válidas (listas fixas)
-  return { nome, desenho: ICONES_AREA[icone], cor: CORES_AREA[cor], semArea: false };
+  return { nome: nomeParaExibir(nome), desenho: ICONES_AREA[icone], cor: CORES_AREA[cor], semArea: false };
 }
 
 // Descreve a área de um id: { nome, desenho, cor, semArea }.

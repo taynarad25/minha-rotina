@@ -9,7 +9,7 @@
 // Segurança: o nome digitado entra só por value/textContent. Cor e ícone são CHAVES das listas
 // fixas (dados/areas.js); o desenho e a cor vêm das tabelas de areas-visual.js.
 import { criarArea, atualizarArea } from '../dados/repositorio.js';
-import { CORES, ICONES, completarVisual, proximaCorLivre } from '../dados/areas.js';
+import { CORES, ICONES, NOME_SEM_AREA, normalizarNome, completarVisual, proximaCorLivre } from '../dados/areas.js';
 import { MAX_NOME_AREA } from '../dados/limites.js';
 import { ICONES_AREA, CORES_AREA, NOMES_CORES, NOMES_ICONES } from './areas-visual.js';
 import { criarIcone } from './icone.js';
@@ -18,6 +18,8 @@ import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 const MENSAGENS = {
   'nome-vazio': 'Escreva um nome para a área.',
   'nome-repetido': 'Já existe uma área com esse nome.',
+  // Só na tela: o repositório devolve 'nome-repetido' também para "Sem área" (nome reservado).
+  'nome-reservado': 'O nome "Sem área" é reservado. Escolha outro nome.',
   'nome-grande': `O nome pode ter até ${MAX_NOME_AREA} letras.`,
   'visual-invalido': 'Escolha uma cor e um ícone da lista.',
   'nao-encontrada': 'Esta área não existe mais. Feche e abra Gerenciar áreas de novo.',
@@ -159,8 +161,12 @@ export function abrirFolhaArea({ area, areas, focoAoFechar, aoFechar }) {
       f.fechar({ tipo: renomeando ? 'renomeou' : 'criou', area: resultado.area });
       return;
     }
+    // "Sem área" é nome reservado: troca a mensagem de "repetido" por uma mais clara.
+    if (resultado.motivo === 'nome-repetido' && normalizarNome(inNome.value) === NOME_SEM_AREA) {
+      resultado = { ok: false, motivo: 'nome-reservado' };
+    }
     // Problema de nome: mensagem junto do campo e foco de volta nele.
-    if (['nome-vazio', 'nome-repetido', 'nome-grande'].includes(resultado.motivo)) {
+    if (['nome-vazio', 'nome-repetido', 'nome-reservado', 'nome-grande'].includes(resultado.motivo)) {
       mostrarErroNome(MENSAGENS[resultado.motivo]);
       inNome.focus();
     } else {
