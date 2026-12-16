@@ -6,7 +6,7 @@
 // Cor e ícone passam por visualDaArea (tabelas fixas).
 import { listarAreas, listarTarefas, contarUsoDaArea, removerArea } from '../dados/repositorio.js';
 import { visualDaArea } from './areas-visual.js';
-import { criarIcone } from './dia.js';
+import { criarIcone } from './icone.js';
 import { abrirFolhaArea } from './folha-area.js';
 import { abrirFolhaRemoverArea } from './folha-remover-area.js';
 

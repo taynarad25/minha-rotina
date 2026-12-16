@@ -6,19 +6,10 @@
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { visualDaArea } from './areas-visual.js';
+import { criarIcone } from './icone.js';
 import { abrirFolhaEditar } from './editar.js';
 import { criarBlocoDados } from './bloco-dados.js';
 import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
-
-// Cria um <svg> decorativo (o texto ao lado já diz o que é).
-export function criarIcone(desenho, classe) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', classe);
-  svg.innerHTML = desenho;
-  return svg;
-}
 
 // "Bom dia", "Boa tarde" ou "Boa noite", pela hora local.
 function saudacao() {

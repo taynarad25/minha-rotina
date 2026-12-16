@@ -482,6 +482,8 @@ Ainda abertas:
 
 - ~~Extrair `folha-base.js` (abrir, inert, Tab, Esc) quando surgir a terceira folha.~~ Paga na E1-F3-H2: `componentes-folha.js` (`criarFolha`) é usado por `editar.js`, `folha-restaurar.js` e as folhas das áreas.
 
+- Cópias antigas de `criarIcone` (classe fixa `icone` ou `icone-botao`) em `componentes-form.js`, `bloco-dados.js` e `abas.js`: trocar por `criarIcone(desenho, classe)` de `app/js/telas/icone.js`.
+
 ## Pendências
 
 Ver `docs/decisoes.md`, seção "Pendências em aberto".

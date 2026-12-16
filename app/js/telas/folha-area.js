@@ -12,6 +12,7 @@ import { criarArea, atualizarArea } from '../dados/repositorio.js';
 import { CORES, ICONES, completarVisual, proximaCorLivre } from '../dados/areas.js';
 import { MAX_NOME_AREA } from '../dados/limites.js';
 import { ICONES_AREA, CORES_AREA, NOMES_CORES, NOMES_ICONES } from './areas-visual.js';
+import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 
 const MENSAGENS = {
@@ -22,16 +23,6 @@ const MENSAGENS = {
   'nao-encontrada': 'Esta área não existe mais. Feche e abra Gerenciar áreas de novo.',
 };
 const ERRO_GUARDAR = 'Não consegui guardar. Seus dados continuam como estavam. Tente de novo.';
-
-// <svg> decorativo a partir de um desenho fixo nosso.
-function criarSvg(desenho, classe) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', classe);
-  svg.innerHTML = desenho;
-  return svg;
-}
 
 // Grupo de botões de escolha única (cor ou ícone). Cada botão tem aria-pressed.
 // Devolve { bloco, escolher(chave), valor() }.
@@ -120,14 +111,14 @@ export function abrirFolhaArea({ area, areas, focoAoFechar, aoFechar }) {
     b.className = 'opcao-cor';
     b.setAttribute('aria-label', NOMES_CORES[chave]);
     b.style.setProperty('--cor-opcao', CORES_AREA[chave]);
-    b.append(criarSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'marca-cor')); // ✓ só aparece na escolhida
+    b.append(criarIcone('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'marca-cor')); // ✓ só aparece na escolhida
     return b;
   }, renomeando ? visualAtual.cor : proximaCorLivre(areas));
   const escolhaIcone = criarEscolha('folha-area-icone', 'Ícone', ICONES, (chave) => {
     const b = document.createElement('button');
     b.className = 'opcao-icone';
     b.setAttribute('aria-label', NOMES_ICONES[chave]);
-    b.append(criarSvg(ICONES_AREA[chave], 'icone-opcao'));
+    b.append(criarIcone(ICONES_AREA[chave], 'icone-opcao'));
     return b;
   }, renomeando ? visualAtual.icone : ICONES[0]);
 
