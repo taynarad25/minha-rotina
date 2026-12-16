@@ -77,6 +77,12 @@ export function criarTela({ voltar, avisar } = {}) {
   conteudo.tabIndex = -1; // pode receber o foco por código quando não sobra nenhum cartão
   secao.append(botaoVoltar, h1, conteudo);
   secao.titulo = h1;
+  // Quem abre esta tela diz de onde veio ('Dia' ou 'Áreas'): o Voltar mostra o destino certo.
+  secao.definirOrigem = (nome) => {
+    textoVoltar.textContent = nome;
+    // 'Área' = veio da tela de uma área: o Voltar leva de volta a ela (não à lista de Áreas).
+    botaoVoltar.setAttribute('aria-label', nome === 'Dia' ? 'Voltar para o Dia' : nome === 'Área' ? 'Voltar para a área' : `Voltar para ${nome}`);
+  };
 
   let visiveis = GRUPOS_POR_VEZ; // quantos grupos estão na tela agora
   const gravando = new Set();    // ids sendo gravados: um segundo toque é ignorado

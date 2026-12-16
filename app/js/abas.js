@@ -7,6 +7,7 @@ import { criarTela as criarNova } from './telas/nova.js';
 import { criarTela as criarProximas } from './telas/proximas.js';
 import { criarTela as criarFeitas } from './telas/feitas.js';
 import { criarTela as criarGerenciar } from './telas/gerenciar-areas.js';
+import { criarTela as criarArea } from './telas/area.js';
 
 // Ícones de traço simples (SVG inline). O texto ao lado diz o nome; o ícone é só enfeite.
 const ICONES = {
@@ -88,6 +89,8 @@ export function iniciarAbas(main, nav) {
     proximas: { tela: criarProximas({ voltar: voltarDaSubtela, avisar }), botaoDia: 'botaoProximas' },
     feitas: { tela: criarFeitas({ voltar: voltarDaSubtela, avisar }), botaoDia: 'botaoFeitas' },
     gerenciar: { tela: criarGerenciar({ voltar: voltarDaSubtela, avisar }), botaoDia: 'botaoGerenciar' },
+    // Tela de uma área (E1-F3-H1): só leitura; "Ver todas as tarefas feitas" abre o histórico por cima dela.
+    area: { tela: criarArea({ voltar: voltarDaSubtela, abrirFeitas: () => abrirSubtela('feitas', 'areas') }), botaoDia: null },
   };
   for (const { tela } of Object.values(subtelas)) {
     tela.hidden = true;
@@ -97,13 +100,33 @@ export function iniciarAbas(main, nav) {
   let abaDeOrigem = 'dia';    // aba que a subtela aberta deixou marcada ('dia' ou 'areas')
   let rolagemDia = 0;         // posição do Dia, para devolver ao voltar
   let ignorarPopstate = false; // true quando NÓS chamamos history.back() de propósito
+  let areaAberta = null;       // id da área aberta na subtela 'area' (ou do "Sem área")
+  let rolagemArea = 0;         // posição da tela da área, quando o histórico abre por cima dela
 
-  function abrirSubtela(nome, aba = 'dia') {
-    rolagemDia = window.scrollY;
+  // Prepara a subtela antes de mostrar. A 'area' precisa saber qual área abrir; o histórico
+  // ('feitas') avisa de onde veio, para o botão Voltar dizer o destino certo.
+  function prepararSubtela(nome, aba) {
+    const tela = subtelas[nome].tela;
+    if (nome === 'area') tela.definirArea(areaAberta);
+    if (nome === 'feitas') tela.definirOrigem(aba === 'areas' ? 'Área' : 'Dia');
+  }
+
+  // "dados" é opcional: { areaId } para a subtela 'area'. Vai junto no histórico do navegador,
+  // para o "voltar/avançar" do aparelho reabrir a mesma área.
+  function abrirSubtela(nome, aba = 'dia', dados = {}) {
+    if (atual) {
+      // Já há uma subtela aberta (o histórico aberto por cima da tela da área): guarda a rolagem dela.
+      rolagemArea = window.scrollY;
+      subtelas[atual].tela.hidden = true;
+    } else {
+      rolagemDia = window.scrollY;
+      telas[aba].hidden = true;
+    }
+    if (typeof dados.areaId === 'string') areaAberta = dados.areaId;
     atual = nome;
     abaDeOrigem = aba;
-    history.pushState({ subtela: nome, aba }, '');
-    telas[aba].hidden = true;
+    history.pushState({ subtela: nome, aba, areaId: nome === 'area' ? areaAberta : undefined }, '');
+    prepararSubtela(nome, aba);
     subtelas[nome].tela.hidden = false;
     subtelas[nome].tela.atualizar();
     window.scrollTo(0, 0);
@@ -113,15 +136,21 @@ export function iniciarAbas(main, nav) {
   // Mostra a aba de origem de novo (rolagem mantida, foco no botão que abriu a subtela).
   function mostrarDiaDeSubtela() {
     const { tela, botaoDia } = subtelas[atual];
+    const nomeAnterior = atual;
     const aba = abaDeOrigem;
     atual = null;
     tela.hidden = true;
     telas[aba].hidden = false;
     window.scrollTo(0, rolagemDia);
-    telas[aba].atualizar({ manterRolagem: true });
-    // O Dia tem um botão para cada subtela; nas Áreas, só o "Gerenciar".
-    const alvo = aba === 'dia' ? telas.dia[botaoDia] : telas.areas.botaoGerenciar;
-    alvo.focus({ preventScroll: true });
+    const lendo = telas[aba].atualizar({ manterRolagem: true });
+    // O Dia tem um botão para cada subtela; nas Áreas, o foco volta à linha da área (ou ao "Gerenciar").
+    if (aba === 'dia') { telas.dia[botaoDia].focus({ preventScroll: true }); return; }
+    if (nomeAnterior === 'area') {
+      // A lista de Áreas é redesenhada ao ler os dados: o foco só pode ir à linha depois disso.
+      Promise.resolve(lendo).then(() => telas.areas.focarLinha(areaAberta));
+    } else {
+      telas.areas.botaoGerenciar.focus({ preventScroll: true });
+    }
   }
 
   // Botão Voltar e aba Dia: voltam pelo histórico (o popstate faz o resto).
@@ -132,11 +161,22 @@ export function iniciarAbas(main, nav) {
   window.addEventListener('popstate', (e) => {
     if (ignorarPopstate) { ignorarPopstate = false; return; }
     const nomeNoEstado = e.state && e.state.subtela;
-    if (atual && nomeNoEstado !== atual) mostrarDiaDeSubtela();
-    else if (!atual && nomeNoEstado && subtelas[nomeNoEstado]) reabrirSubtelaPeloHistorico(nomeNoEstado, e.state.aba === 'areas' ? 'areas' : 'dia');
+    if (atual === 'feitas' && nomeNoEstado === 'area' && abaDeOrigem === 'areas') {
+      // Voltou do histórico para a tela da área (que estava logo abaixo no histórico).
+      subtelas.feitas.tela.hidden = true;
+      atual = 'area';
+      prepararSubtela('area', 'areas');
+      subtelas.area.tela.hidden = false;
+      subtelas.area.tela.atualizar();
+      window.scrollTo(0, rolagemArea);
+      subtelas.area.tela.titulo.focus({ preventScroll: true });
+    } else if (atual && nomeNoEstado !== atual) mostrarDiaDeSubtela();
+    else if (!atual && nomeNoEstado && subtelas[nomeNoEstado]) reabrirSubtelaPeloHistorico(nomeNoEstado, e.state.aba === 'areas' ? 'areas' : 'dia', e.state.areaId);
   });
   // "Avançar" do aparelho até uma subtela: abre sem criar outra entrada no histórico.
-  function reabrirSubtelaPeloHistorico(nome, abaMarcada) {
+  function reabrirSubtelaPeloHistorico(nome, abaMarcada, idDaArea) {
+    if (nome === 'area') areaAberta = typeof idDaArea === 'string' ? idDaArea : null;
+    prepararSubtela(nome, abaMarcada);
     rolagemDia = 0; // a aba de origem não estava na tela: ao voltar, começa do topo
     atual = nome;
     abaDeOrigem = abaMarcada;
@@ -161,6 +201,7 @@ export function iniciarAbas(main, nav) {
       abrirProximas: () => abrirSubtela('proximas'),
       abrirFeitas: () => abrirSubtela('feitas'),
       abrirGerenciar: () => abrirSubtela('gerenciar', aba.id), // Dia ou Áreas
+      abrirArea: (areaId) => abrirSubtela('area', 'areas', { areaId }),
     });
     tela.hidden = true;
     main.append(tela);
