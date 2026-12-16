@@ -45,7 +45,7 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 7 | E1-F1-H4 Ver as tarefas futuras | passo 6 | Enxergar datas distantes; tela nova, o `design` entra primeiro. |
 | 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7, 12 e 13 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura. Marcar e editar já estão construídos e mergeados. |
 | 9 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 12 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Cria o campo `feitaEm`. |
-| 10 | E1-F0-H4 Mostrar datas em DD/MM/AAAA e usar o horário de Brasília (pedido da PO, 16/12) | passos 6, 7 e 9 (corrige o que elas já mostram) | Vem antes do histórico, que mostra muitas datas: assim ele já nasce no formato certo. |
+| 10 | E1-F0-H4 Mostrar datas em DD/MM/AAAA (pedido da PO, 16/12) | passos 6, 7 e 9 (corrige o que elas já mostram) | Vem antes do histórico, que mostra muitas datas: assim ele já nasce no formato certo. |
 | 11 | E1-F1-H7 Ver o histórico de tarefas feitas | passos 9 e 10 | Histórico completo de todas as feitas (pedido da PO, D28/D29); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 9 e as datas do passo 10. |
 | 12 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
 | 13 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
@@ -74,9 +74,9 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 22 histórias, ou cerca de 37 a 42h.
-- Núcleo útil (passos 1 a 14): cerca de 24 a 26h, ou 5 dias de férias (12 a 13 dias de 2h).
-- Etapa 1 inteira: cerca de 37 a 42h, ou 8 dias de férias (19 a 21 dias de 2h), mais 5 dias de uso real para o critério de saída.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 22 histórias, ou cerca de 36 a 41h (a E1-F0-H4 ficou mais barata, cerca de 1h a 1h30, sem o cálculo de fuso).
+- Núcleo útil (passos 1 a 14): cerca de 23 a 25h, ou 5 dias de férias (12 dias de 2h).
+- Etapa 1 inteira: cerca de 36 a 41h, ou 8 dias de férias (18 a 21 dias de 2h), mais 5 dias de uso real para o critério de saída.
 - Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 22, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
@@ -86,7 +86,7 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
 | E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
-| E1-F0-H4 | Mostrar datas em DD/MM/AAAA e usar o horário de Brasília (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | arquiteto / forte (decide como guardar e calcular a data e a hora), depois dev / médio (lógica de datas) e frontend / médio (telas) | a fazer | completo (mexe em datas e em dados guardados: arquiteto + segurança + qa) | médio |
+| E1-F0-H4 | Mostrar datas em DD/MM/AAAA (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | a fazer | completo (mexe na exibição e no formulário de datas: arquiteto + segurança + qa) | baixo a médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -94,22 +94,20 @@ Critérios de aceite:
 - [ ] Abrir a página mostra uma tela em branco com o estilo base (cores, fontes, espaçamentos do protótipo).
 - [ ] Guia de estilo lista cores, tamanhos de toque e etiquetas/ícones por área.
 
-História H4 (nome: "Mostrar datas em DD/MM/AAAA e usar o horário de Brasília"): Como usuária, quero ver toda data no formato dia/mês/ano e ter o app sempre no horário de Brasília, para ler as datas do jeito que uso e não ver "hoje" errado quando o aparelho estiver em outro fuso.
+História H4 (nome: "Mostrar datas em DD/MM/AAAA"): Como usuária, quero ver toda data no formato dia/mês/ano, para ler as datas do jeito que uso. O app continua usando o relógio do aparelho (decisão da PO, 16/12: no futuro público, cada pessoa usa o seu fuso).
 - [ ] Toda data escrita na tela aparece como DD/MM/AAAA (ex.: 16/12/2026): cartões das tarefas, títulos de grupo nas Próximas, "Atrasada" com data, bloco Próximas, Feitas hoje.
 - [ ] Os títulos de grupo seguem o formato (ex.: "Quinta-feira, 17/12/2026"); "Hoje", "Amanhã" e "Ontem" continuam como palavras quando for o caso.
 - [ ] Os formulários Nova e Editar mostram e aceitam a data em DD/MM/AAAA (o jeito de digitar ou escolher fica com o `design`); data inválida (ex.: 31/02/2026) não salva e avisa em texto simples.
 - [ ] O que já está guardado não se perde nem muda de dia: tarefas antigas aparecem com a mesma data, só no formato novo.
-- [ ] "Hoje" e "amanhã" são calculados pelo dia de Brasília, não pelo do aparelho: com o aparelho em outro fuso (ex.: UTC ou Lisboa), uma tarefa de hoje em Brasília aparece em Hoje, e a virada do dia acontece à meia-noite de Brasília.
-- [ ] A hora de "Feitas hoje" (ex.: "Feita às 14:30") aparece no horário de Brasília, em 24 horas, e o `feitaEm` é gravado de forma que a hora e o dia de Brasília saiam certos mesmo se o aparelho mudar de fuso depois.
-- [ ] A saudação ("Bom dia", "Boa tarde", "Boa noite") segue a hora de Brasília.
-- [ ] O bloco "Feitas hoje" esvazia na virada do dia de Brasília (as de ontem em Brasília não aparecem).
-- [ ] A tarefa só guarda o dia (sem hora); só o momento de conclusão guarda hora (decisão do `arquiteto`, registrar em `docs/decisoes.md`).
+- [ ] "Hoje", "amanhã" e "ontem" continuam funcionando onde já existem, pelo relógio do aparelho.
+- [ ] A hora de "Feitas hoje" (ex.: "Feita às 14:30") continua no relógio do aparelho, em 24 horas; o `feitaEm` guardado não muda.
+- [ ] A tarefa só guarda o dia (sem hora); só o momento de conclusão guarda hora (já é assim; nada muda no dado guardado).
 - [ ] Nada novo é enviado para a internet; nenhum dado de terapia é tocado.
-- [ ] Testes mostram o caso com o fuso do aparelho diferente de Brasília e a virada do dia (23:59 e 00:01 em Brasília).
-- Fora desta história: escolher outro fuso (sempre Brasília); horário de verão não existe hoje no Brasil, mas o cálculo deve usar o fuso "America/Sao_Paulo" e não um valor fixo.
-- Pergunta para a PO (pendência): o campo de data deve ser digitado (DD/MM/AAAA) ou escolhido num calendário do aparelho? Recomendação: calendário do aparelho (menos erro de digitação), mostrando o valor em DD/MM/AAAA.
-- Custo médio: toca em várias telas e no cálculo de datas; se estourar, partir em "parte 1 de 2" (cálculo de datas e hora; depois as telas), avisando a PO.
-- Nota: o histórico (E1-F1-H7) deve nascer já usando o formato e o horário desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 passa a seguir o formato DD/MM/AAAA.
+- [ ] Testes cobrem a formatação, a data inválida (31/02) e tarefas antigas com a mesma data.
+- Fora desta história: fixar horário de Brasília ou escolher fuso (decisão da PO: segue o relógio do aparelho).
+- Pendência (aguardando a PO): o campo de data deve ser digitado com máscara DD/MM/AAAA ou escolhido num calendário do aparelho? Recomendação: calendário do aparelho (menos erro de digitação), mostrando o valor em DD/MM/AAAA.
+- Custo baixo a médio: toca em várias telas, mas sem cálculo de fuso; deve caber em 1 PR.
+- Nota: o histórico (E1-F1-H7) deve nascer já usando o formato desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 passa a seguir o formato DD/MM/AAAA.
 
 ### E1-F2 Cadastrar e marcar tarefas
 
@@ -288,7 +286,7 @@ Por que "completo" quando não é óbvio:
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
-- E1-F0-H4: completa porque mexe em datas e no formato do `feitaEm` (dado guardado).
+- E1-F0-H4: completa porque mexe na exibição e no formulário de datas (dado guardado não muda).
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
