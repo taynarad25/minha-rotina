@@ -87,7 +87,6 @@
   font: inherit; font-size: 16px; color: var(--texto); cursor: pointer;
   background: var(--cartao); border: 1px solid #7B8794; border-radius: 24px;
 }
-.chip-area { text-transform: capitalize; }
 /* Selecionado: fundo azul + texto branco + negrito (não depende só da cor) */
 .chip[aria-pressed="true"] { background: var(--acao); color: #fff; border-color: var(--acao); font-weight: bold; }
 .icone { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
