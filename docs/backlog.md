@@ -56,7 +56,7 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 15A | E1-F0-H5 Criar os testes automatizados (pedido da PO, 16/12, D35) | passos 3, 10, 14 e 15 (testa o que eles construíram) | Vem antes das áreas e das rotinas (E4): as rotinas vão mexer em dados e na cópia (exportar e restaurar), e o teste automático avisa na hora se algo que já funciona quebrar. Depois dela, `dev` e `qa` rodam os testes a cada PR. |
 | 16 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
 | 17 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 16 | Visão por área. |
-| 18 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 | Deixa o uso diário a um toque. |
+| 18 | E1-F4-H2 Mostrar um convite para instalar o app | passo 1 | Deixa o uso diário a um toque; o app já está instalado no celular dela, então só falta o convite (PO, 16/12). Ícone provisório mantido (D42). |
 | 19 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 9 | Hábito; por último na E1. Conta só tarefas; passa a contar rotinas quando a E4 chegar (E4-F1-H4). |
 
 Nota: os passos 15A (testes) e 10A (data repetida) entraram em 16/12 a pedido da PO. Os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
@@ -339,7 +339,23 @@ História H1 (nome: "Ver as tarefas de uma área"): Como usuária, quero abrir u
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
 | E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas"; por último na E1, passo 19) | 1 PR | frontend / leve | a fazer | E1-F2-H2, E1-F1-H6 | enxuto | baixo |
-| E1-F4-H2 | Instalar o app na tela inicial do celular | 1 PR | arquiteto (decide) e dev / médio | a fazer | E1-F0-H2 | completo | médio |
+| E1-F4-H2 | Mostrar um convite para instalar o app | 1 PR | design (tela) depois frontend / médio | a fazer | E1-F0-H2 | completo (ver abaixo) | médio |
+
+História E1-F4-H2 (nome: "Mostrar um convite para instalar o app"): Como usuária, quero que o app me convide a instalá-lo na tela inicial, para abrir a rotina com um toque.
+- Decisão da PO (16/12): FAZER o aviso dentro do app; manter o ícone provisório por agora (D42). O app já está instalado no celular dela, então a instalação em si já funciona (manifesto e `sw.js` da E1-F0-H2); esta história é só o convite.
+- Passo do `design` primeiro: o convite é elemento novo (faixa curta, botões, texto) e entra no artefato antes de construir.
+- [ ] O convite só aparece quando o navegador oferece instalar o app E o app ainda não está instalado (não aparece com o app já aberto como app instalado).
+- [ ] Texto curto, em português, sem jargão (ex.: "Instale o app para abrir a rotina com um toque.").
+- [ ] Tem dois botões: "Instalar" (abre a instalação do navegador) e "Agora não".
+- [ ] Se ela tocar em "Agora não", o convite não volta a aparecer; essa escolha fica guardada só no aparelho, com um sinal simples de sim/não e nenhum dado sensível, e não entra na cópia dos dados.
+- [ ] Decidido pelo `produto` (pequeno e reversível): no iPhone/Safari, que não oferece o botão, aparece uma dica de uma linha ("No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início."), com o mesmo "Agora não"; sem botão "Instalar". Mostrar a dica é melhor do que sumir, porque é o único jeito de ela descobrir o caminho nesse aparelho.
+- [ ] O convite some assim que o app é instalado (sem recarregar a página).
+- [ ] Não atrapalha a tela do dia: não cobre tarefas nem os botões, não empurra o conteúdo de forma que ela perca o lugar, e não é um aviso que bloqueia.
+- [ ] Funciona no celular, sem rolagem lateral, com alvos de toque de 48px ou mais, teclado e leitor de tela funcionam.
+- [ ] Não guarda nem envia segredos; sem rede, sem biblioteca nova.
+- [ ] Tem teste automatizado da lógica (quando mostrar, dispensar, lembrar a escolha, iPhone e depois de instalado), D37.
+- Fluxo completo (fica "completo" por cautela, na dúvida): mexe em publicação (o aviso depende do manifesto e do `sw.js`, e a política de segurança do conteúdo/CSP precisa deixar o script rodar) e grava uma preferência no aparelho. Se o `arquiteto` confirmar que não toca em `sw.js`, CSP nem manifesto, a história pode cair para enxuto; essa reclassificação é dele ao propor a solução, e o `produto` registra aqui.
+- Ícone: continua o provisório (D42). Desenhar o ícone definitivo fica como ideia futura, sem história.
 
 Por que "completo" quando não é óbvio:
 - E1-F0-H2: base do app, com `sw.js` (cache) e `.gitignore`/segredos; tudo roda em cima dela.
@@ -348,7 +364,7 @@ Por que "completo" quando não é óbvio:
 - E1-F2-H6: restaurar substitui os dados guardados e lê um arquivo externo não confiável.
 - E1-F1-H5: marcar, editar e apagar nas Próximas grava dados guardados.
 - E1-F3-H2: criar, renomear e remover área mexe em dados guardados (remover área com tarefas).
-- E1-F4-H2: manifesto e instalação mexem na publicação.
+- E1-F4-H2: o convite depende de manifesto, `sw.js` e CSP (publicação) e guarda uma preferência no aparelho; completo na dúvida, pode cair para enxuto se o `arquiteto` confirmar que nada disso muda.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
 - E1-F0-H4: enxuta: só mexe na exibição das datas; o dado guardado e os formulários não mudam.
@@ -364,9 +380,16 @@ História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço 
 - [ ] Sem tarefas no dia, o contador não aparece.
 
 História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para chegar à tela do dia em um toque.
-- [ ] O app tem nome, ícone e abre em tela cheia ao ser instalado pelo celular.
-- [ ] Há uma dica curta de "como instalar" na primeira vez.
-- [ ] Abre direto na tela do dia.
+- [x] O app tem nome, ícone e abre em tela cheia ao ser instalado pelo celular. (Entregue na E1-F0-H2: `manifest.webmanifest` com `display: standalone`, nome "Minha Rotina", ícones provisórios 192/512/SVG, `apple-touch-icon` e `sw.js` mínimo. A PO já instalou no Samsung/Chrome em 16/12.)
+- [ ] ~~Há uma dica curta de "como instalar" na primeira vez.~~ PROPOSTA DE CORTE (aguarda ok da PO): o passo a passo já está em `docs/publicacao.md`, ela já instalou, e é uma usuária só. Sem dica no app, a história não tem mais nada a construir.
+- [x] Abre direto na tela do dia. (`start_url` é `index.html`, que abre na aba Dia; conferir de relance no celular.)
+
+Fora do escopo desta história (nada a construir agora): uso sem internet na abertura é a E5 (o `sw.js` não guarda nada, de propósito); botão "Instalar" dentro do app e ícone definitivo são decisões da PO abaixo.
+
+Decisões para a PO (E1-F4-H2), recomendação em negrito:
+- Dica de instalação no app: (A) **não fazer, o guia basta e ela já instalou**; (B) um aviso de uma linha na primeira abertura, com botão "Instalar" quando o celular oferecer (1 PR pequeno, enxuto).
+- Ícone: (A) **manter o provisório até a E1 acabar e escolher o definitivo junto com o `design` (entra na lista "Talvez/ajustes visuais")**; (B) desenhar o definitivo agora (1 PR pequeno de troca de imagens).
+Se ela escolher B em qualquer um, vira história nova (ex.: E1-F4-H3 "Mostrar um convite para instalar" ou "Trocar o ícone do app"), com critérios e teste quando houver código.
 
 ### Depois do E1 (checagens do fluxo)
 - Cada PR passa por arquiteto, seguranca e qa antes do aceite do produto.
