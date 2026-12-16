@@ -125,7 +125,7 @@ História H4 (nome: "Mostrar as datas por extenso de forma consistente"): Como u
 | E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | feita | E1-F2-H4, E1-F1-H3 | completo | médio |
 | E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | feita | E1-F1-H1 | completo | baixo |
 | E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | feita | E1-F2-H1 | completo | médio |
-| E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | a fazer | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
+| E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | em revisão | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
 
 História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
 - [ ] Dados permanecem após fechar e reabrir.

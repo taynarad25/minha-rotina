@@ -3,8 +3,20 @@
 /* Aviso discreto de onde os dados ficam guardados */
 .aviso-dados {
   color: #52606D; /* texto secundário do guia de estilo; sem transparência, para manter o contraste */
-  margin-top: 2rem;
+  margin: 0 0 12px;
 }
+
+/* Bloco "Meus dados" (fim da tela Dia): aviso, apoio e botão de baixar cópia */
+.bloco-dados { margin-top: 2rem; }
+.bloco-dados h2 { font-size: 20px; margin: 0 0 8px; }
+.apoio-dados { color: #52606D; font-size: 16px; margin: 0 0 12px; }
+.botao-copia {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; box-sizing: border-box; font-size: 16px;
+}
+.botao-copia .icone-botao { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mensagem-copia { margin: 12px 0 0; font-size: 16px; color: var(--texto); min-height: 1.5em; }
+.mensagem-copia.erro-copia { color: #8A5A12; } /* âmbar escuro, nunca vermelho */
 
 /* Barra de abas fixa embaixo: 56px de altura, 4 botões de largura igual */
 .barra-abas {
