@@ -319,7 +319,7 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
     try {
       const resultado = await baixarCopia();
       if (resultado === 'vazio') mostrarMensagemCopia('Ainda não há tarefas nem rotinas para exportar.');
-      else mostrarMensagemCopia('Cópia baixada. Procure o arquivo na pasta Downloads.');
+      else mostrarMensagemCopia('Cópia baixada. Procure o arquivo na pasta Downloads. Ele não tem proteção: apague quando não precisar mais.');
     } catch (erro) {
       mostrarMensagemCopia('Não consegui baixar. Seu navegador pode ter bloqueado o download. Tente de novo ou permita downloads para este site.', { erro: true });
     } finally {
