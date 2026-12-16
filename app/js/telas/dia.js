@@ -6,7 +6,7 @@
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { visualDaArea } from './areas-visual.js';
-import { criarIcone } from './icone.js';
+import { criarIcone, ICONE_ENGRENAGEM } from './icone.js';
 import { abrirFolhaEditar } from './editar.js';
 import { criarBlocoDados } from './bloco-dados.js';
 import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
@@ -251,7 +251,7 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas, abrirGerenciar }
   botaoGerenciar.type = 'button';
   botaoGerenciar.className = 'botao-engrenagem';
   botaoGerenciar.setAttribute('aria-label', 'Gerenciar áreas');
-  botaoGerenciar.append(criarIcone('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', 'icone-botao'));
+  botaoGerenciar.append(criarIcone(ICONE_ENGRENAGEM, 'icone-botao'));
   botaoGerenciar.addEventListener('click', () => { if (abrirGerenciar) abrirGerenciar(); });
   cabecalho.append(titulo, dataTopo, botaoGerenciar);
 

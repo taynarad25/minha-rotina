@@ -113,7 +113,7 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 Telas já no artefato: Gerenciar áreas, Nova área (folha), Remover área (folha). Faltam no artefato: Renomear área, estados de erro e vazio, linha "Sem área" (ver "Ajustes ao artefato", no fim desta seção).
 
 ### Chegada
-- Dois caminhos, ambos 1 toque a partir da aba Áreas ou da Dia: botão "Gerenciar" no cabeçalho da aba Áreas (secundário, 48px) e engrenagem do canto da tela Dia (D26, `aria-label="Gerenciar áreas"`).
+- Dois caminhos, ambos 1 toque a partir da aba Áreas ou da Dia: botão "Gerenciar" no cabeçalho da aba Áreas (secundário, 48px) e engrenagem do canto da tela Dia (D26, `aria-label="Gerenciar áreas"`). O ícone é uma engrenagem de verdade (8 dentes ao redor + círculo no centro, traço 2px, 24px; constante `ICONE_ENGRENAGEM` em `icone.js`), nunca um sol.
 - Cabeçalho: "Voltar" (48px, volta à aba Áreas) e título 24px "Gerenciar áreas". Coluna de 720px centrada, sem rolagem lateral. Aba Áreas continua marcada.
 
 ### Tela Gerenciar áreas
