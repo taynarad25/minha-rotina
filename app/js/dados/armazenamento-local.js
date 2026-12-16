@@ -6,6 +6,8 @@
 // { versao: 1, areas: [...], tarefas: [...], rotinas: [...] }
 // (Terapia NÃO entra aqui: no futuro terá chave própria, protegida por PIN.)
 
+import { completarVisual } from './areas.js';
+
 const CHAVE = 'minhaRotina:dados';
 const CHAVE_BACKUP = 'minhaRotina:dados-corrompidos'; // cópia do texto quebrado
 export const VERSAO = 1; // exportada para a cópia de dados (D33) usar o mesmo número
@@ -17,6 +19,7 @@ function areasIniciais() {
   return ['faculdade', 'trabalho', 'casa'].map((nome) => ({
     id: gerarId(),
     nome,
+    ...completarVisual({ nome }), // grava cor e ícone (D41): faculdade = azul + livro, etc.
     atualizadaEm: agora,
   }));
 }
@@ -160,6 +163,34 @@ export function apagar(colecao, id) {
   dados[colecao] = restantes;
   gravarTudo(dados);
   return true;
+}
+
+// ---- Remover uma área (D24, D41): TUDO OU NADA ----
+// Faz as mudanças só na memória e grava com UM único setItem (gravarTudo). Se a gravação
+// falhar, gravarTudo lança erro e o que estava guardado continua intacto.
+//  - apagarItens = false: as tarefas e rotinas da área ficam, com areaId: null ("Sem área");
+//  - apagarItens = true: as tarefas e rotinas da área são apagadas junto.
+// Devolve { tarefas, rotinas } (quantas ficaram sem área, ou quantas foram apagadas),
+// ou null se a área não existe.
+export function removerAreaComItens(id, apagarItens) {
+  const dados = lerTudo();
+  if (!dados.areas.some((area) => area.id === id)) return null;
+
+  let tarefas = 0;
+  let rotinas = 0;
+  for (const nome of ['tarefas', 'rotinas']) {
+    const daArea = dados[nome].filter((item) => item.areaId === id);
+    if (nome === 'tarefas') tarefas = daArea.length; else rotinas = daArea.length;
+    if (apagarItens) {
+      dados[nome] = dados[nome].filter((item) => item.areaId !== id);
+    } else {
+      // Cópia nova de cada item (sem mexer no objeto antigo) com a área tirada.
+      dados[nome] = dados[nome].map((item) => (item.areaId === id ? { ...item, areaId: null } : item));
+    }
+  }
+  dados.areas = dados.areas.filter((area) => area.id !== id);
+  gravarTudo(dados); // um só setItem
+  return { tarefas, rotinas };
 }
 
 // ---- Restaurar uma cópia (D34): troca TUDO de uma vez, "tudo ou nada" ----

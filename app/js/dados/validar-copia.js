@@ -11,11 +11,12 @@
 // Nada aqui lança erro para quem chamou: o resultado é sempre um objeto { ok, ... }.
 import { VERSAO } from './armazenamento-local.js';
 import { dataDentroDoLimite, feitaEmValida } from './datas.js';
+import { completarVisual } from './areas.js';
 import { MAX_TITULO, MAX_OBSERVACAO, MAX_NOME_AREA, LIMITE_TAMANHO_ARQUIVO } from './limites.js';
 
 const MAX_ITENS = 5000; // itens por lista
 const MAX_ID = 100;     // tamanho do id
-const MAX_ICONE = 30;   // tamanho do nome do ícone da área
+const MAX_VISUAL = 30;  // tamanho máximo do texto de cor e de ícone (só para barrar lixo enorme)
 
 // Cópias que passaram pela conferência. restaurarCopia() só aceita objetos que estão aqui,
 // assim ninguém grava dados "no braço" sem ter passado pela validação.
@@ -85,7 +86,7 @@ function conferirLista(bruto, nomeLista, rotuloItem, limpar) {
 }
 
 // ---- Campos que o app grava hoje em cada coleção (copiados um a um) ----
-// Áreas:   id, nome, icone (opcional), atualizadaEm
+// Áreas:   id, nome, cor e icone (opcionais), atualizadaEm
 // Tarefas: id, titulo, data, areaId, observacao, feita, feitaEm (opcional), atualizadaEm
 // Rotinas: ainda não existem telas de rotina (E1-F5). Aceitamos o mínimo seguro
 //          (id, titulo, areaId, observacao, atualizadaEm); quando a E1-F5 criar mais campos,
@@ -97,8 +98,12 @@ function limparArea(item, id, rotulo) {
     nome: textoObrigatorio(item, 'nome', MAX_NOME_AREA, rotulo),
     atualizadaEm: atualizadaEmLimpa(item),
   };
-  const icone = textoOpcional(item, 'icone', MAX_ICONE, rotulo, '');
-  if (icone) area.icone = icone; // só entra se veio um ícone
+  // Cor e ícone: copiados um a um, e só chaves das listas fixas (areas.js) valem.
+  // Valor DESCONHECIDO não recusa a cópia (seria perder dados por um detalhe visual):
+  // vira o visual padrão. Cópia antiga, sem os campos, também sai com os dois preenchidos.
+  const cor = textoOpcional(item, 'cor', MAX_VISUAL, rotulo, '');
+  const icone = textoOpcional(item, 'icone', MAX_VISUAL, rotulo, '');
+  Object.assign(area, completarVisual({ nome: area.nome, cor, icone }));
   return area;
 }
 
