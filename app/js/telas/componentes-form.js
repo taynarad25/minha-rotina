@@ -169,8 +169,14 @@ export function criarCamposTarefa(prefixo) {
     areaId = id;
     for (const chip of grupoArea.children) chip.setAttribute('aria-pressed', String(chip.dataset.id === id));
   }
+  // Pode ser chamada de novo (recarregarAreas) para refletir áreas criadas, renomeadas ou
+  // removidas em "Gerenciar áreas". "versao" evita que uma resposta antiga, que chegou
+  // atrasada, sobrescreva uma mais nova.
+  let versaoAreas = 0;
   async function carregarAreas() {
+    const minhaVersao = ++versaoAreas;
     const areas = await listarAreas();
+    if (minhaVersao !== versaoAreas) return;
     grupoArea.replaceChildren();
     for (const area of areas) {
       // Área sem nome (dado quebrado) é ignorada: não vira um chip "Sem área" com o id dela.
@@ -184,9 +190,14 @@ export function criarCamposTarefa(prefixo) {
       grupoArea.append(chip);
     }
     // Na criação, a primeira área já vem selecionada (lista vazia: salva com areaId null).
+    // Ao recarregar, a área já escolhida continua marcada; se ela foi removida, volta à primeira.
     // Na edição, vale a área que a tarefa já tem.
-    if (!areaDefinida && grupoArea.children.length > 0) areaId = grupoArea.children[0].dataset.id;
+    if (!areaDefinida) {
+      const aindaExiste = [...grupoArea.children].some((chip) => chip.dataset.id === areaId);
+      if (!aindaExiste) areaId = grupoArea.children.length > 0 ? grupoArea.children[0].dataset.id : null;
+    }
     escolherArea(areaId);
+    limparErro(erroAreas, grupoArea); // se um carregamento anterior falhou, o aviso some
   }
   // "pronto" resolve quando as áreas foram desenhadas (nunca rejeita).
   const pronto = carregarAreas().catch(() => {
@@ -210,6 +221,15 @@ export function criarCamposTarefa(prefixo) {
     inTitulo,
 
     pronto,
+
+    // Relê as áreas e redesenha os chips, sem mexer em título, data nem observação.
+    // Nunca rejeita: se falhar, mostra o mesmo aviso do primeiro carregamento.
+    recarregarAreas() {
+      return carregarAreas().catch(() => {
+        console.error('Falha ao carregar as áreas.');
+        mostrarErro(erroAreas, 'Não foi possível carregar as áreas. Você ainda pode salvar sem área.', grupoArea);
+      });
+    },
 
     // Preenche os campos com uma tarefa existente (edição).
     definir({ titulo, areaId: area, data, observacao }) {

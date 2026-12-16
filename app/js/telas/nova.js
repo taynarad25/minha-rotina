@@ -16,7 +16,13 @@ export function criarTela({ avisar, irParaDia } = {}) {
   titulo.textContent = 'Nova';
 
   // Aqui entrará o seletor Tarefa|Rotina (E1-F5-H1), escolhendo qual formulário mostrar.
-  secao.append(titulo, criarFormularioTarefa({ avisar, irParaDia }));
+  const form = criarFormularioTarefa({ avisar, irParaDia });
+  secao.append(titulo, form);
+
+  // O abas.js chama "atualizar" toda vez que a aba Nova é mostrada. Assim uma área criada,
+  // renomeada ou removida em "Gerenciar áreas" aparece nos chips sem recarregar a página.
+  // O título digitado e as outras escolhas ficam como estão.
+  secao.atualizar = () => form.recarregarAreas();
   return secao;
 }
 
@@ -86,5 +92,6 @@ function criarFormularioTarefa({ avisar, irParaDia }) {
   });
 
   atualizarAparenciaSalvar();
+  form.recarregarAreas = campos.recarregarAreas; // usado pela tela para atualizar os chips
   return form;
 }
