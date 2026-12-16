@@ -16,6 +16,8 @@ Seu trabalho:
 
 ## Pull requests
 
+Abra o PR cedo: logo depois do primeiro commit de implementação (pode ser rascunho), não no fim. As revisões vêm depois, em sequência (`arquiteto`, `seguranca`, `qa`), como comentários no PR, e cada ajuste é um commit novo (nunca reescreva o histórico), para mostrar o que mudou entre uma revisão e outra. Atualize na descrição do PR quais revisões já passaram.
+
 Quem abre o PR é o `dev`, e só depois de a usuária pedir ou confirmar. A descrição é lida pela usuária (Product Owner), então use português simples e siga este modelo:
 
 Título do PR: `[código] Nome do item do backlog`, sempre com o nome, nunca só o código. O nome é copiado igual do `docs/backlog.md` (curto, com verbo no início e sem jargão) (ex.: `[E1-F2-H3] Marcar tarefa como feita`). Se o PR entrega só parte do item, acrescente `(parte 1 de 2)` e diga na descrição o que já está pronto e o que falta. O código só aparece quando o PR **desenvolve** o item (código, tela, estilo). PR que apenas **define ou registra** (backlog, roadmap, decisões, critérios de aceite, guia de documentação) não leva o código da história: use `[Definição] Nome do que foi definido` (ex.: `[Definição] Exportar uma cópia dos dados`). PR sem item no backlog (organização, configuração) usa `[Infra]`. Os códigos e níveis (Épico, Funcionalidade, História) vêm do `docs/backlog.md`, mantido pelo agente `produto`.
