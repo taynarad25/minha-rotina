@@ -30,6 +30,7 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D24 | Ao remover uma área que tem tarefas, o app pergunta na hora: remover a área e manter as tarefas (ficam em "Sem área") ou remover a área e apagar as tarefas (não dá para desfazer). | PO | Ela decide caso a caso, sem risco de perder tarefas sem querer. |
 | D25 | Limite de datas da tarefa: de 01/01/2020 até hoje + 10 anos (calculado ao salvar, no dia local); fora disso não salva e mostra erro no campo de data. Decidido pela usuária. | PO (usuária) | Evita datas digitadas por engano (ex.: ano 0021 ou 2206). Regra em `datas.js` (`dataDentroDoLimite`). |
 | D26 | Ícone do canto da tela Dia vira uma engrenagem que abre "Gerenciar áreas" (o desenho anterior parecia um sol e sugeria modo noturno). Modo noturno fica no "Talvez" do roadmap, para decidir depois. | PO (usuária) | O desenho antigo parecia um sol e confundiu; o modo noturno não é prioridade agora. |
+| D27 | O app é publicado agora em endereço público sem login. Nesta etapa os dados ficam só no aparelho (quem abre o endereço vê o app vazio), então o login com Google entra junto com a nuvem, na etapa 3 (E3). O endereço não deve ser divulgado. Alternativa descartada por ora: trancar o endereço com o login do Cloudflare. | PO (usuária) | Hoje o login protegeria só a porta, não os dados; ele passa a ser obrigatório quando houver dados na nuvem e, depois, a terapia. |
 
 ## D10: base técnica da etapa 1 (arquiteto)
 
