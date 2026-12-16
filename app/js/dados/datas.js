@@ -51,10 +51,17 @@ export function dataValida(texto) {
   return formatarData(lerData(texto)) === texto;
 }
 
-// Mostra "15/12/2026" para a usuária.
-export function formatarParaExibir(texto) {
-  const [ano, mes, dia] = texto.split('-');
-  return `${dia}/${mes}/${ano}`;
+// Única forma de mostrar uma data na tela (D32). Recebe "AAAA-MM-DD" e devolve por extenso:
+// "17 de dezembro" (com " de 2027" só se o ano não for o de hoje).
+// Com { comDiaDaSemana: true }: "Quinta-feira, 17 de dezembro" (primeira letra maiúscula).
+// O idioma é fixo em pt-BR de propósito: o texto não muda com a língua do navegador.
+export function formatarParaExibir(texto, { comDiaDaSemana = false } = {}) {
+  const opcoes = { day: 'numeric', month: 'long' };
+  if (comDiaDaSemana) opcoes.weekday = 'long';
+  // Só mostra o ano quando é diferente do ano de hoje.
+  if (texto.slice(0, 4) !== hoje().slice(0, 4)) opcoes.year = 'numeric';
+  const extenso = lerData(texto).toLocaleDateString('pt-BR', opcoes);
+  return comDiaDaSemana ? extenso.charAt(0).toUpperCase() + extenso.slice(1) : extenso;
 }
 
 // Limites de data da tarefa (decisão D25): de 01/01/2020 até hoje + 10 anos.
