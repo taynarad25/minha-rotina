@@ -161,3 +161,34 @@ export function apagar(colecao, id) {
   gravarTudo(dados);
   return true;
 }
+
+// ---- Restaurar uma cópia (D34): troca TUDO de uma vez, "tudo ou nada" ----
+// Recebe dados JÁ conferidos (validar-copia.js). Faz só UM setItem, então não existe
+// "metade gravado". Se der erro (ex.: armazenamento cheio), devolve o texto antigo e lança erro:
+// quem chamou avisa que nada foi alterado.
+// NUNCA mexe na chave do backup de dados corrompidos nem na terapia.
+export function substituirTudo(novos) {
+  if (!formatoValido(novos)) throw new Error('Dados da cópia em formato inesperado.');
+
+  // (a) guarda o texto atual (null = ainda não havia nada gravado)
+  let anterior = null;
+  try {
+    anterior = localStorage.getItem(CHAVE);
+  } catch (_) {
+    throw new Error('Não foi possível acessar o armazenamento.');
+  }
+
+  // (b) grava tudo de uma vez
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(novos));
+  } catch (_) {
+    // (c) falhou: tenta devolver o que havia antes (o setItem que falha normalmente já não muda nada)
+    try {
+      if (anterior === null) localStorage.removeItem(CHAVE);
+      else localStorage.setItem(CHAVE, anterior);
+    } catch (__) {
+      // sem o que fazer além disso
+    }
+    throw new Error('Não foi possível salvar os dados neste aparelho.');
+  }
+}

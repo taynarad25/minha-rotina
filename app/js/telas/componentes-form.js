@@ -7,8 +7,9 @@ import { listarAreas } from '../dados/repositorio.js';
 import { ICONES_AREA } from './areas-visual.js';
 import { hoje, amanha, dataDentroDoLimite, dataMaxima, DATA_MINIMA } from '../dados/datas.js';
 
-export const MAX_TITULO = 120;
-export const MAX_OBSERVACAO = 500;
+// Os limites de texto moram em dados/limites.js (a conferência da cópia usa os mesmos).
+import { MAX_TITULO, MAX_OBSERVACAO } from '../dados/limites.js';
+export { MAX_TITULO, MAX_OBSERVACAO };
 
 const ICONE_ERRO = '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>';
 

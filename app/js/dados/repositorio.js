@@ -5,6 +5,7 @@
 
 import * as armazenamento from './armazenamento-local.js';
 import { agoraLocal, feitaEmValida } from './datas.js';
+import { conferirTexto, foiConferido } from './validar-copia.js';
 
 // ---- Tarefas ----
 export async function listarTarefas() { return armazenamento.listar('tarefas'); }
@@ -53,4 +54,26 @@ export async function montarCopia() {
     tarefas: await listarTarefas(),
     rotinas: await listarRotinas(),
   };
+}
+
+// ---- Restaurar cópia (D34): dois passos, para a tela poder pedir confirmação no meio ----
+// Passo 1: só CONFERE o texto do arquivo. Não grava nada e nunca lança erro.
+// Devolve { ok: true, dados, resumo } ou { ok: false, motivo, erro } (veja validar-copia.js).
+// É async de propósito, como as outras funções daqui: na E3 (nuvem) a assinatura não muda.
+export async function conferirCopia(texto) {
+  return conferirTexto(texto);
+}
+
+// Passo 2: grava os dados conferidos, SUBSTITUINDO tudo (não mescla). Tudo ou nada.
+// Só aceita o objeto que o passo 1 devolveu. Devolve { ok: true } ou { ok: false, erro }.
+export async function restaurarCopia(dadosConferidos) {
+  if (!foiConferido(dadosConferidos)) {
+    return { ok: false, erro: 'Cópia não conferida.' };
+  }
+  try {
+    armazenamento.substituirTudo(dadosConferidos);
+    return { ok: true };
+  } catch (_) {
+    return { ok: false, erro: 'Não foi possível guardar a cópia; nada foi alterado.' };
+  }
 }
