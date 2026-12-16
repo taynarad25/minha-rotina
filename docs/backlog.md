@@ -295,7 +295,9 @@ História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje aca
 | E1-F3-H2 | Escolher e renomear as áreas | 1 PR | frontend / médio | feita (PR 44) | E1-F2-H1 | completo | médio |
 | E1-F3-H3 | Mostrar os nomes das áreas sempre do mesmo jeito (ponta solta do aceite da H2, `produto`) | 1 PR | frontend / leve | feita (commit direto na main + PR 46) | E1-F3-H2 | enxuto (só exibição; não muda o dado guardado) | baixo |
 | E1-F3-H4 | Mostrar nas fichas de área o nome como foi escrito (ponta solta do aceite da H3, `produto`, PR 46) | 1 PR | frontend / leve | feita (PR 48) | E1-F3-H3 | enxuto (só exibição) | baixo |
-| E1-F3-H1 | Ver as tarefas de uma área (tela nova: `design` primeiro, entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | a fazer (detalhada; PO escolheu a opção A, só ver) | E1-F2-H1, E1-F3-H2, E1-F3-H3 | enxuto (só lê dados; se a PO escolher a opção B da pergunta, vira completo) | médio |
+| E1-F3-H1 | Ver as tarefas de uma área (tela nova: `design` primeiro, entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | em revisão (PR 50; aceite do `produto` recomendado; PO escolheu a opção A, só ver) | E1-F2-H1, E1-F3-H2, E1-F3-H3 | enxuto (só lê dados) | médio |
+| E1-F3-H5 | Marcar como feita e editar na tela da área (ponta solta do aceite da H1, `produto`; só entra se a PO sentir falta no uso) | 1 PR | frontend / médio | a fazer (baixa prioridade, depois da E1-F4-H2) | E1-F3-H1, E1-F1-H5 | completo (grava dados) | médio |
+| E1-F3-H6 | Filtrar o histórico de feitas pela área (ponta solta do aceite da H1, `produto`) | 1 PR | frontend / leve | a fazer (baixa prioridade, só se a PO estranhar) | E1-F3-H1, E1-F1-H7 | enxuto (só lê dados) | baixo |
 
 - [ ] Áreas iniciais (confirmado pela PO, D11): faculdade, trabalho, casa; todas configuráveis.
 - [ ] A aba Áreas lista tarefas por área, com pendentes primeiro.
@@ -329,6 +331,7 @@ História H1 (nome: "Ver as tarefas de uma área"): Como usuária, quero abrir u
   - A (recomendada): só ver nesta entrega. Entrega mais rápida e barata, fluxo enxuto; para marcar ou editar você vai à tela Dia ou Próximas, como na primeira versão das Próximas. Se sentir falta, entra logo depois como história própria ("Marcar como feita e editar na tela da área", fluxo completo, igual à E1-F1-H5).
   - B: ver, marcar e editar já nesta entrega. Mais prático no dia a dia, mas a entrega fica maior e passa pelo fluxo completo (grava dados).
   - Recomendação: A, porque a visão por área é nova e vale validá-la no uso antes de somar gravação de dados.
+- Aceite do `produto` no PR 50 (decisões pequenas, sem perguntar à PO): (a) ciclo fechado: a tela da área lista TODAS as pendentes da área, atrasadas primeiro e depois futuras por data, então nada some por data; para marcar ou editar a PO vai ao Dia ou Próximas, como ela escolheu (opção A); isso é aceito, não é defeito. Se sentir falta, vira a E1-F3-H5. (b) "Ver todas as tarefas feitas" abre o histórico geral, sem filtro por área: aceito; vira a E1-F3-H6 (baixa prioridade). (c) Caso raro do "avançar" do aparelho após recarregar, teste de tela só manual e caixa alta em nomes longos: dívidas conhecidas, sem história nova (caixa alta já decidida no aceite do PR 48).
 - Nota para a E4: quando as rotinas existirem (E4-F1), remover uma área também precisa perguntar o que fazer com as rotinas dela (manter em "Sem área" ou apagar, D39 e D24); entra como critério da E4-F1-H1 ou de uma história própria então.
 
 ### E1-F4 Facilitar o hábito (ideia nova aprovada)
