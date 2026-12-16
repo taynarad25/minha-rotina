@@ -1,0 +1,10 @@
+// Configuração da publicação no Cloudflare (formato "Workers com arquivos estáticos").
+// Diz ao Cloudflare que o site é só a pasta app/ (HTML, CSS, JS e imagens), sem servidor.
+// Não tem segredos: nome, data de compatibilidade e a pasta publicada.
+{
+  "name": "minha-rotina",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./app"
+  }
+}
