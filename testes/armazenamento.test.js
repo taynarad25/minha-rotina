@@ -3,14 +3,10 @@
 // Usa o localStorage falso (memória): nada de dados reais, nada vai para a internet.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { instalarLocalStorageFalso } from './auxiliar.js';
+import { instalarLocalStorageFalso, CHAVE, BACKUP, TERAPIA } from './auxiliar.js';
 
 const falso = instalarLocalStorageFalso(); // antes de importar o app
 const repo = await import('../app/js/dados/repositorio.js');
-
-const CHAVE = 'minhaRotina:dados';
-const BACKUP = 'minhaRotina:dados-corrompidos';
-const TERAPIA = 'minhaRotina:terapia';
 
 // Antes de cada teste: armazenamento limpo e gravação funcionando.
 beforeEach(() => {
@@ -67,8 +63,8 @@ test('marcar feita grava feitaEm; remarcar não muda a hora; desmarcar apaga', a
   const guardado = JSON.parse(falso.getItem(CHAVE));
   guardado.tarefas[0].feitaEm = '2026-01-02T03:04:05';
   falso.setItem(CHAVE, JSON.stringify(guardado));
-  const de_novo = await repo.atualizarTarefa(t.id, { feita: true });
-  assert.equal(de_novo.feitaEm, '2026-01-02T03:04:05');
+  const deNovo = await repo.atualizarTarefa(t.id, { feita: true });
+  assert.equal(deNovo.feitaEm, '2026-01-02T03:04:05');
 
   // Editar o título não mexe em feitaEm.
   const editada = await repo.atualizarTarefa(t.id, { titulo: 'C' });

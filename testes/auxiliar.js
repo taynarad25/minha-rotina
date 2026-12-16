@@ -7,6 +7,11 @@
 //   const falso = instalarLocalStorageFalso();
 //   const repo = await import('../app/js/dados/repositorio.js');
 
+// Chaves do localStorage usadas pelo app (uma só definição para todos os testes).
+export const CHAVE = 'minhaRotina:dados';
+export const BACKUP = 'minhaRotina:dados-corrompidos';
+export const TERAPIA = 'minhaRotina:terapia';
+
 export function instalarLocalStorageFalso() {
   const memoria = new Map();
   const falso = {

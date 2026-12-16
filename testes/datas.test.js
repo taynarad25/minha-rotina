@@ -30,7 +30,7 @@ test('formatarParaExibir: com dia da semana, começa com letra maiúscula', () =
   );
   // No ano atual: confere o formato sem depender de qual dia da semana cai.
   const texto = formatarParaExibir(`${anoAtual}-12-17`, { comDiaDaSemana: true });
-  assert.match(texto, /^[A-ZÁÉÍÓÚ][a-zç-]+, 17 de dezembro$/);
+  assert.match(texto, /^[A-ZÁÉÍÓÚ][a-záéíóúç-]+, 17 de dezembro$/);
 });
 
 test('formatarParaExibir: virada de mês e de ano', () => {
@@ -98,7 +98,7 @@ test('somarDias atravessa fim de mês e de ano', () => {
 });
 
 // ---- feitaEm ("AAAA-MM-DDTHH:MM:SS") ----
-const feitaEm = [
+const casosFeitaEm = [
   ['2026-12-16T14:30:05', true],
   ['2026-12-16T23:59:59', true],
   ['2026-12-16T24:00:00', false],
@@ -110,7 +110,7 @@ const feitaEm = [
   [123, false],
   [null, false],
 ];
-for (const [texto, esperado] of feitaEm) {
+for (const [texto, esperado] of casosFeitaEm) {
   test(`feitaEmValida(${JSON.stringify(texto)}) é ${esperado}`, () => {
     assert.equal(feitaEmValida(texto), esperado);
   });

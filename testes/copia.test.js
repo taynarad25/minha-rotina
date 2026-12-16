@@ -4,7 +4,7 @@
 // Todos os dados abaixo são FICTÍCIOS.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { instalarLocalStorageFalso } from './auxiliar.js';
+import { instalarLocalStorageFalso, CHAVE, BACKUP, TERAPIA } from './auxiliar.js';
 
 const falso = instalarLocalStorageFalso(); // antes de importar o app
 const repo = await import('../app/js/dados/repositorio.js');
@@ -103,18 +103,22 @@ const recusadas = [
   ['rotina com título enorme', mudar((c) => { c.rotinas = [{ id: 'r1', titulo: 'x'.repeat(121) }]; }), 'invalido'],
   // tamanho do arquivo (2 MB)
   ['arquivo maior que 2 MB', ' '.repeat(2 * 1024 * 1024 + 1), 'grande'],
-  // não é texto
-  ['entrada que não é texto (objeto)', { versao: 1 }, 'invalido'],
 ];
 for (const [nome, entrada, motivo] of recusadas) {
   test(`recusa: ${nome}`, () => {
-    // O último caso passa um objeto direto (não texto) para provar que isso também é recusado.
-    const r = nome.startsWith('entrada que não é texto') ? conferirTexto(entrada) : conferir(entrada);
+    const r = conferir(entrada);
     assert.equal(r.ok, false);
     assert.equal(r.motivo, motivo);
     assert.equal(typeof r.erro, 'string');
   });
 }
+
+test('recusa: entrada que não é texto (objeto direto)', () => {
+  const r = conferirTexto({ versao: 1 });
+  assert.equal(r.ok, false);
+  assert.equal(r.motivo, 'invalido');
+  assert.equal(typeof r.erro, 'string');
+});
 
 test('exatamente 2 MB ainda passa da regra de tamanho (a recusa vem por outro motivo)', () => {
   const r = conferirTexto(' '.repeat(2 * 1024 * 1024));
@@ -235,9 +239,9 @@ test('ida e volta devolve os mesmos dados, inclusive feitaEm', async () => {
   assert.equal(conferida.resumo.data, copia.exportadoEm.slice(0, 10));
 
   // Simula "outro aparelho": dados diferentes, com backup e terapia que NÃO podem mudar.
-  falso.setItem('minhaRotina:dados', JSON.stringify({ versao: 1, areas: [], tarefas: [], rotinas: [] }));
-  falso.setItem('minhaRotina:dados-corrompidos', 'BACKUP FICTICIO');
-  falso.setItem('minhaRotina:terapia', 'TERAPIA FICTICIA');
+  falso.setItem(CHAVE, JSON.stringify({ versao: 1, areas: [], tarefas: [], rotinas: [] }));
+  falso.setItem(BACKUP, 'BACKUP FICTICIO');
+  falso.setItem(TERAPIA, 'TERAPIA FICTICIA');
 
   // Passo 2: restaurar.
   assert.equal((await repo.restaurarCopia(conferida.dados)).ok, true);
@@ -248,12 +252,12 @@ test('ida e volta devolve os mesmos dados, inclusive feitaEm', async () => {
   assert.equal(ordenar(volta.areas), ordenar(copia.areas));
   assert.equal(volta.tarefas.find((t) => t.id === t1.id).feitaEm, feitaEm); // feitaEm mantido
   assert.equal(volta.tarefas.find((t) => t.id === t1.id).titulo, 'Ler <b>x</b>');
-  assert.equal(falso.getItem('minhaRotina:dados-corrompidos'), 'BACKUP FICTICIO');
-  assert.equal(falso.getItem('minhaRotina:terapia'), 'TERAPIA FICTICIA');
+  assert.equal(falso.getItem(BACKUP), 'BACKUP FICTICIO');
+  assert.equal(falso.getItem(TERAPIA), 'TERAPIA FICTICIA');
 });
 
 test('a cópia exportada não inclui terapia nem o backup de dados corrompidos', async () => {
-  falso.setItem('minhaRotina:terapia', 'TERAPIA FICTICIA');
+  falso.setItem(TERAPIA, 'TERAPIA FICTICIA');
   const copia = await repo.montarCopia();
   assert.deepEqual(Object.keys(copia).sort(), ['areas', 'exportadoEm', 'rotinas', 'tarefas', 'versao']);
   assert.equal(JSON.stringify(copia).includes('FICTICIA'), false);
