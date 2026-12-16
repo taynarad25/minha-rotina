@@ -245,7 +245,7 @@ function criarBlocoFeitasHoje(tarefas, areasPorId, acoes) {
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
 // avisar vem do abas.js (aviso curto na parte de baixo da tela).
-export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
+export function criarTela({ avisar, abrirProximas, abrirFeitas, abrirGerenciar } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-dia';
 
@@ -254,7 +254,15 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   const titulo = document.createElement('h1');
   const dataTopo = document.createElement('p');
   dataTopo.className = 'data-topo';
-  cabecalho.append(titulo, dataTopo);
+  cabecalho.className = 'cabecalho-dia';
+  // Engrenagem (canto do cabeçalho): abre "Gerenciar áreas". O texto fica no aria-label.
+  const botaoGerenciar = document.createElement('button');
+  botaoGerenciar.type = 'button';
+  botaoGerenciar.className = 'botao-engrenagem';
+  botaoGerenciar.setAttribute('aria-label', 'Gerenciar áreas');
+  botaoGerenciar.append(criarIcone('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', 'icone-botao'));
+  botaoGerenciar.addEventListener('click', () => { if (abrirGerenciar) abrirGerenciar(); });
+  cabecalho.append(titulo, dataTopo, botaoGerenciar);
 
   // Área onde ficam os blocos (é esvaziada e refeita a cada atualização).
   const conteudo = document.createElement('div');
@@ -296,6 +304,7 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   // O abas.js devolve o foco ao botão certo ao voltar de cada subtela.
   secao.botaoProximas = botaoProximas;
   secao.botaoFeitas = botaoFeitas;
+  secao.botaoGerenciar = botaoGerenciar;
 
   // ---- Marcar / desmarcar ----
   // Ids que estão sendo gravados agora: um segundo toque nesse meio-tempo é ignorado.

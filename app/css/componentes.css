@@ -246,3 +246,64 @@ body.folha-aberta { overflow: hidden; } /* o fundo não rola */
 @media (max-width: 380px) {
   .botoes-restaurar { flex-direction: column; }
 }
+
+/* ---- Gerenciar áreas (E1-F3-H2, D24) ---- */
+/* Dia: engrenagem no canto do cabeçalho (alvo de 48px) */
+.cabecalho-dia { position: relative; padding-right: 56px; }
+.botao-engrenagem {
+  position: absolute; top: 8px; right: 0; width: 48px; height: 48px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--acao); background: none; border: 0; cursor: pointer;
+}
+.botao-engrenagem:focus-visible, .botao-linha-area:focus-visible, .botao-neutro:focus-visible,
+.opcao-cor:focus-visible, .opcao-icone:focus-visible, .botao-gerenciar:focus-visible, .botao-nova-area:focus-visible {
+  outline: 3px solid var(--texto); outline-offset: 2px;
+}
+/* Aba Áreas: título e "Gerenciar" na mesma linha */
+.cabecalho-areas { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cabecalho-areas h1 { margin: 8px 0; }
+.botao-gerenciar { padding: 0 16px; font-size: 16px; }
+.tela-gerenciar { overflow-wrap: anywhere; }
+.tela-gerenciar h1 { margin: 8px 0 16px; }
+.tela-gerenciar h1:focus { outline: none; }
+.tela-gerenciar .apoio, .apoio-sem-area { margin: 0; color: var(--texto-secundario); }
+.areas-vazio { margin: 24px 0 4px; font-size: 18px; color: var(--texto-secundario); }
+.botao-nova-area { margin-top: 16px; }
+/* Linha de uma área: nome à esquerda, dois botões; em tela estreita os botões vão para baixo */
+.linha-area { flex-wrap: wrap; align-items: center; }
+.identidade-area { flex: 1 1 140px; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.nome-area { font-size: 18px; font-weight: 600; min-width: 0; }
+.icone-linha-area { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--cor-area); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.botoes-linha-area { display: flex; gap: 8px; flex-wrap: wrap; }
+.botao-linha-area { padding: 0 14px; font-size: 16px; }
+@media (max-width: 359px) {
+  .botoes-linha-area { flex: 1 1 100%; }
+  .botoes-linha-area > button { flex: 1; }
+}
+.linha-sem-area { flex-direction: column; align-items: flex-start; gap: 4px; }
+/* Escolha de cor e ícone na folha: quadrados de 48px */
+.opcoes-area { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcao-cor, .opcao-icone {
+  width: 48px; height: 48px; padding: 0; box-sizing: border-box; border-radius: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.opcao-cor { background: var(--cor-opcao); border: 2px solid var(--cor-opcao); }
+.opcao-cor .marca-cor { display: none; width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* Escolhida: borda grossa escura e ✓ branco (nunca só a cor) */
+.opcao-cor[aria-pressed="true"] { border: 4px solid var(--texto); }
+.opcao-cor[aria-pressed="true"] .marca-cor { display: block; }
+.opcao-icone { background: var(--cartao); border: 1px solid #7B8794; color: var(--texto); }
+.opcao-icone[aria-pressed="true"] { border: 3px solid var(--acao); color: var(--acao); }
+.icone-opcao { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Folha Remover: cada opção = botão + frase de apoio */
+.opcao-remover { margin-bottom: 12px; }
+.opcao-remover > button, .folha > .botao-neutro { width: 100%; }
+.apoio-opcao { margin: 6px 0 0; font-size: 16px; color: var(--texto-secundario); }
+.apoio-opcao.aviso-restaurar { color: #8A5A12; margin-bottom: 0; }
+.botao-neutro {
+  min-height: 48px; font: inherit; font-size: 18px; font-weight: bold; border-radius: 12px; cursor: pointer;
+  color: var(--texto-secundario); background: var(--cartao); border: 2px solid #B9B0A2;
+}
+@media (max-width: 380px) {
+  .botoes-empilham { flex-direction: column; }
+}

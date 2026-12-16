@@ -6,6 +6,7 @@ import { criarTela as criarTerapia } from './telas/terapia.js';
 import { criarTela as criarNova } from './telas/nova.js';
 import { criarTela as criarProximas } from './telas/proximas.js';
 import { criarTela as criarFeitas } from './telas/feitas.js';
+import { criarTela as criarGerenciar } from './telas/gerenciar-areas.js';
 
 // Ícones de traço simples (SVG inline). O texto ao lado diz o nome; o ícone é só enfeite.
 const ICONES = {
@@ -79,41 +80,48 @@ export function iniciarAbas(main, nav) {
     return acaoAtual ? botaoAviso : null;
   }
 
-  // ---- Subtelas do Dia: "Próximas" e "Tarefas feitas" (não são abas; a aba Dia continua marcada) ----
+  // ---- Subtelas: "Próximas" e "Tarefas feitas" (do Dia) e "Gerenciar áreas" (do Dia ou das Áreas) ----
+  // Não são abas: a aba de onde se saiu continua marcada ("aba" guarda qual é).
   // Cada uma ganha uma entrada no histórico do navegador: o "voltar" do aparelho volta ao Dia
   // em vez de sair do app. Só uma subtela fica aberta por vez ("atual" guarda o nome dela).
   const subtelas = {
     proximas: { tela: criarProximas({ voltar: voltarDaSubtela, avisar }), botaoDia: 'botaoProximas' },
     feitas: { tela: criarFeitas({ voltar: voltarDaSubtela, avisar }), botaoDia: 'botaoFeitas' },
+    gerenciar: { tela: criarGerenciar({ voltar: voltarDaSubtela, avisar }), botaoDia: 'botaoGerenciar' },
   };
   for (const { tela } of Object.values(subtelas)) {
     tela.hidden = true;
     main.append(tela);
   }
-  let atual = null;           // nome da subtela aberta ('proximas', 'feitas') ou null
+  let atual = null;           // nome da subtela aberta ('proximas', 'feitas', 'gerenciar') ou null
+  let abaDeOrigem = 'dia';    // aba que a subtela aberta deixou marcada ('dia' ou 'areas')
   let rolagemDia = 0;         // posição do Dia, para devolver ao voltar
   let ignorarPopstate = false; // true quando NÓS chamamos history.back() de propósito
 
-  function abrirSubtela(nome) {
+  function abrirSubtela(nome, aba = 'dia') {
     rolagemDia = window.scrollY;
     atual = nome;
-    history.pushState({ subtela: nome }, '');
-    telas.dia.hidden = true;
+    abaDeOrigem = aba;
+    history.pushState({ subtela: nome, aba }, '');
+    telas[aba].hidden = true;
     subtelas[nome].tela.hidden = false;
     subtelas[nome].tela.atualizar();
     window.scrollTo(0, 0);
     subtelas[nome].tela.titulo.focus({ preventScroll: true });
   }
 
-  // Mostra o Dia de novo (rolagem mantida, foco no botão que abriu a subtela).
+  // Mostra a aba de origem de novo (rolagem mantida, foco no botão que abriu a subtela).
   function mostrarDiaDeSubtela() {
     const { tela, botaoDia } = subtelas[atual];
+    const aba = abaDeOrigem;
     atual = null;
     tela.hidden = true;
-    telas.dia.hidden = false;
+    telas[aba].hidden = false;
     window.scrollTo(0, rolagemDia);
-    telas.dia.atualizar({ manterRolagem: true });
-    telas.dia[botaoDia].focus({ preventScroll: true });
+    telas[aba].atualizar({ manterRolagem: true });
+    // O Dia tem um botão para cada subtela; nas Áreas, só o "Gerenciar".
+    const alvo = aba === 'dia' ? telas.dia[botaoDia] : telas.areas.botaoGerenciar;
+    alvo.focus({ preventScroll: true });
   }
 
   // Botão Voltar e aba Dia: voltam pelo histórico (o popstate faz o resto).
@@ -125,16 +133,17 @@ export function iniciarAbas(main, nav) {
     if (ignorarPopstate) { ignorarPopstate = false; return; }
     const nomeNoEstado = e.state && e.state.subtela;
     if (atual && nomeNoEstado !== atual) mostrarDiaDeSubtela();
-    else if (!atual && nomeNoEstado && subtelas[nomeNoEstado]) reabrirSubtelaPeloHistorico(nomeNoEstado);
+    else if (!atual && nomeNoEstado && subtelas[nomeNoEstado]) reabrirSubtelaPeloHistorico(nomeNoEstado, e.state.aba === 'areas' ? 'areas' : 'dia');
   });
   // "Avançar" do aparelho até uma subtela: abre sem criar outra entrada no histórico.
-  function reabrirSubtelaPeloHistorico(nome) {
-    rolagemDia = 0; // o Dia não estava na tela: ao voltar, começa do topo
+  function reabrirSubtelaPeloHistorico(nome, abaMarcada) {
+    rolagemDia = 0; // a aba de origem não estava na tela: ao voltar, começa do topo
     atual = nome;
-    // Esconde TODAS as telas (o "Avançar" pode vir de outra aba) e marca a aba Dia.
+    abaDeOrigem = abaMarcada;
+    // Esconde TODAS as telas (o "Avançar" pode vir de outra aba) e marca a aba de origem.
     for (const aba of ABAS) {
       telas[aba.id].hidden = true;
-      if (aba.id === 'dia') botoes[aba.id].setAttribute('aria-current', 'page');
+      if (aba.id === abaMarcada) botoes[aba.id].setAttribute('aria-current', 'page');
       else botoes[aba.id].removeAttribute('aria-current');
     }
     subtelas[nome].tela.hidden = false;
@@ -146,7 +155,13 @@ export function iniciarAbas(main, nav) {
 
   for (const aba of ABAS) {
     // Tela: fica escondida (atributo hidden) até a aba ser tocada.
-    const tela = aba.criar({ avisar, irParaDia: () => abrir('dia'), abrirProximas: () => abrirSubtela('proximas'), abrirFeitas: () => abrirSubtela('feitas') });
+    const tela = aba.criar({
+      avisar,
+      irParaDia: () => abrir('dia'),
+      abrirProximas: () => abrirSubtela('proximas'),
+      abrirFeitas: () => abrirSubtela('feitas'),
+      abrirGerenciar: () => abrirSubtela('gerenciar', aba.id), // Dia ou Áreas
+    });
     tela.hidden = true;
     main.append(tela);
     telas[aba.id] = tela;
@@ -170,7 +185,7 @@ export function iniciarAbas(main, nav) {
   // Mostra só a tela escolhida e marca a aba ativa com aria-current.
   function abrir(id) {
     if (atual) {
-      if (id === 'dia') { voltarDaSubtela(); return; } // aba Dia dentro de uma subtela = voltar
+      if (id === abaDeOrigem) { voltarDaSubtela(); return; } // a aba marcada, dentro de uma subtela = voltar
       // Outra aba: sai da subtela e consome a entrada do histórico sem reagir ao popstate.
       subtelas[atual].tela.hidden = true;
       atual = null;
