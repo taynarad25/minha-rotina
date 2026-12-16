@@ -184,6 +184,47 @@ Ao renomear uma área, ela também pode mudar a cor e o ícone?
 - C: criar sempre só com nome e deixar cor e ícone automáticos. Menos telas, porém tira a escolha que o título da história promete ("escolher").
 Recomendação: B.
 
+## Aba Áreas e tela de uma área (E1-F3-H1, D23, D41)
+
+Só leitura nesta entrega (opção A da PO, se confirmada): nada de marcar, editar ou apagar nessas telas. Componentes novos: nenhum. Só duas variantes de peças que já existem (ver "Reaproveita").
+
+### Reaproveita
+- Linha de área = cartão `.linha-area` / `.identidade-area` da Gerenciar (barra 6px na cor da área, ícone 24px, nome 18px/600, cartão mín. 72px). Variante: o cartão inteiro é um botão (toque em qualquer ponto), com a contagem e uma seta.
+- Subtela = `.botao-voltar` + `h1` com foco por código (como Próximas e Gerenciar).
+- Cartão de tarefa = `criarCartao` do Dia/Próximas, sem a caixa de marcar e sem título tocável (variante "só leitura"). Feitas = cartão do histórico (✓, título riscado, #F1F4F0).
+- Botão-linha "Ver todas as tarefas feitas" = o "Ver tarefas feitas" da tela Dia (48px, largura total).
+
+### 1. Aba Áreas
+- Cabeçalho: título 24px "Áreas" e, à direita, botão secundário "Gerenciar" (48px, como hoje). Sem frase de apoio quando há linhas.
+- Lista (`<ul>`, 12px entre cartões, margem lateral 16px, coluna de 720px): uma linha por área, na ordem de criação; "Sem área" por último.
+- Linha da área (de cima para baixo e da esquerda para a direita): ícone 24px na cor da área; nome 18px/600 #1F2933 (quebra em linhas, nunca corta); abaixo do nome a contagem em 16px #52606D: "3 pendentes", "1 pendente" ou "Nada pendente" (sem zero, sem número em destaque, sem cor de alerta). Seta "›" 24px #52606D à direita (traço 2px, ícone, não é texto) mostra que abre. Altura mínima 72px, o cartão todo é o alvo (maior que 48px).
+- Contagem conta só pendentes (feitas não entram). Atrasadas contam como pendentes, sem destaque aqui (nada de "2 atrasadas": evita culpa).
+- Linha "Sem área": losango, barra #52606D, mesma estrutura e contagem. Só existe se houver tarefa sem área (pendente ou feita). Se só tiver feitas, mostra "Nada pendente".
+- Estados: pressionado = fundo #F1EEE8; foco = anel 3px #2F5D8A; sem estado "desativado".
+- Nenhuma área criada: no lugar da lista, texto 18px #52606D "Nenhuma área ainda." e 16px "Crie uma para organizar suas tarefas." O botão "Gerenciar" do topo é o caminho (sem botão novo). Se houver tarefas sem área, aparece só o cartão "Sem área" abaixo desse texto.
+- Leitor de tela: cada linha é um botão com nome "Casa, 3 pendentes" (rótulo fixo montado com o nome e a contagem); a lista é anunciada como lista.
+- Foco: ao voltar da tela da área, o foco vai à linha de onde saiu.
+
+### 2. Tela de uma área
+- Cabeçalho: "Voltar" (48px, `aria-label="Voltar para Áreas"`, a aba Áreas continua marcada) e título 24px com o nome da área, precedido do ícone 24px na cor dela. Nome longo (60 letras) quebra em linhas. O foco inicial vai ao título. Sem linha de apoio. Coluna de 720px, sem rolagem lateral.
+- Bloco "Pendentes" (título 20px), só se houver pendentes. Ordem: atrasadas primeiro, depois da data mais próxima para a mais distante; no mesmo dia, a ordem de criação. Uma lista só (sem sub-bloco "Atrasadas"): o aviso mora no cartão.
+- Cartão pendente (só leitura): barra 6px na cor da área, etiqueta de área 14px caixa alta com ícone, título 18px, data por extenso 16px #52606D. Sem caixa redonda e sem seta, para não parecer que dá para tocar (o cursor não vira mão). Atrasada: linha "Atrasada" em #8A5A12 (marrom) com ícone de relógio, na frente da data, como no Dia; nunca vermelho. O contraste de #8A5A12 sobre branco é de uns 5,9:1, ok.
+- Bloco "Feitas" (título 20px), depois das pendentes, só se houver feitas: da mais recente para a mais antiga, no máximo 10. Cartão no estado feito do guia (✓ marcado desenhado, não é botão; título riscado; fundo #F1F4F0), com a data da tarefa e "Feita às 14:32" quando houver hora (sem a linha se não houver).
+- Se houver mais de 10 feitas: abaixo do bloco, botão-linha "Ver todas as tarefas feitas" (48px, largura total, seta ›). Abre o histórico geral já existente (todas as áreas; não filtra por área). Quem voltar de lá cai de novo na tela da área. É a limitação desta primeira versão e vale dizer isso no aceite.
+- Leitor de tela: cada cartão é um item de lista com o estado dito no texto, não só no visual: "Pendente: Entregar relatório, atrasada, 12 de dezembro" e "Feita: Ler capítulo 3, às 14:32". Os dois blocos são grupos rotulados pelo título.
+- Estados vazios (texto 18px #52606D, mais dica 16px; ícone neutro opcional 24px; nada de ilustração, sem cor forte):
+  - Sem pendentes, com feitas: "Nada pendente nesta área." e, abaixo, o bloco "Feitas". Não aparece o título "Pendentes".
+  - Sem nenhuma tarefa (nem feita): "Nenhuma tarefa nesta área ainda." e a dica "Crie uma na aba Nova." (texto, sem botão novo).
+  - Área removida ou com dados quebrados: some da lista; as tarefas dela aparecem em "Sem área" (nome e losango). A tela de "Sem área" é igual às outras, com título "Sem área".
+- Erro de leitura: mensagem fixa 16px, ícone ⚠ #8A5A12, `role="alert"`: "Não foi possível ler as tarefas neste aparelho." (mesma frase das Próximas).
+- Toques: ver as tarefas de uma área = 2 (aba Áreas, a linha da área). Voltar = 1 (botão, aba Áreas ou "voltar" do aparelho).
+
+### Tokens e acessibilidade (resumo)
+- Cores: só as do guia. Atrasada #8A5A12; contagem e dicas #52606D; fundo feito #F1F4F0; foco #2F5D8A. Nunca vermelho. Estado nunca só pela cor: atrasada tem ícone e texto; feita tem ✓ e risco.
+- Textos mínimos de 16px (etiqueta de área 14px com ícone, como no guia). Alvos tocáveis de 48px ou mais: linhas, Voltar, Gerenciar e "Ver todas as tarefas feitas".
+- Para o artefato, desenhar 6 quadros: (1) Áreas com 3 áreas e "Sem área"; (2) Áreas sem nenhuma área; (3) área com atrasada e futuras mais Feitas com "Ver todas..."; (4) área "Nada pendente" com Feitas; (5) área sem tarefas; (6) o cartão pendente e o feito lado a lado, mostrando que não têm caixa tocável. Para o notebook, a mesma coluna de 720px centrada.
+- E-ink futuro: a contagem e "Atrasada" já são texto; nada depende de cor.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -204,7 +245,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Baixar cópia dos dados | 1 (botão no fim da tela Dia, após rolar) |
 | Restaurar cópia dos dados | 3 (Restaurar cópia, escolher o arquivo, Substituir meus dados) |
 | Criar tarefa (aba Nova, título, salvar) | 3 |
-| Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
+| Ver tarefas de uma área | 2 (aba Áreas, escolher a área); só leitura nesta entrega |
 | Criar ou renomear uma área | 3 (Gerenciar, Nova área ou Renomear, Salvar), mais digitar o nome |
 | Remover área com tarefas | 4 (Gerenciar, Remover, escolher manter ou apagar); sem tarefas, 2 |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
