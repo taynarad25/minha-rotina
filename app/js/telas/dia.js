@@ -225,6 +225,14 @@ export function horaDaConclusao(feitaEm) {
   return feitaEmValida(feitaEm) ? feitaEm.slice(11, 16) : null;
 }
 
+// Decide o texto do bloco Hoje quando ele não tem nenhuma pendente (E1-F1-H9).
+// Função pura (sem DOM), para poder ser testada no Node.
+//   quantasFeitasHoje: quantas tarefas aparecem em "Feitas hoje".
+// Com feitas hoje -> "Tudo feito por hoje."; sem nenhuma -> "Nada para hoje."
+export function mensagemHojeVazio(quantasFeitasHoje) {
+  return quantasFeitasHoje > 0 ? 'Tudo feito por hoje.' : 'Nada para hoje.';
+}
+
 // Tarefas feitas HOJE: feita, com feitaEm cujo dia (10 primeiros caracteres) é hoje.
 // Tarefas antigas, sem feitaEm, não entram (D30). A mais recente vem primeiro.
 function feitasHoje(tarefas, dataHoje) {
@@ -437,11 +445,14 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
       const pendentes = validas.filter((t) => t.feita !== true);
       const atrasadas = pendentes.filter((t) => t.data < dataHoje);
 
+      // Feitas hoje: usadas no bloco "Feitas hoje" e na mensagem do bloco Hoje vazio.
+      const feitas = feitasHoje(tarefas, dataHoje);
+
       conteudo.replaceChildren(
         ...[criarBlocoAtrasadas(atrasadas, areasPorId, acoes)].filter(Boolean),
-        criarBloco('Hoje', pendentes.filter((t) => t.data === dataHoje), areasPorId, 'Nada para hoje.', acoes),
+        criarBloco('Hoje', pendentes.filter((t) => t.data === dataHoje), areasPorId, mensagemHojeVazio(feitas.length), acoes),
         criarBloco('Amanhã', pendentes.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.', acoes),
-        ...[criarBlocoFeitasHoje(feitasHoje(tarefas, dataHoje), areasPorId, acoes)].filter(Boolean),
+        ...[criarBlocoFeitasHoje(feitas, areasPorId, acoes)].filter(Boolean),
       );
 
       // Sem piscar: a rolagem e o foco voltam ao que eram.
