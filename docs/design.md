@@ -71,6 +71,16 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 - "Mostrar mais": botão de largura total, 48px, no fim da lista, só se houver mais de 30 grupos; soma 30. O foco vai ao primeiro cartão novo.
 - Largura: coluna única de 720px centrada, no celular e no notebook (PR 27). Sem rolagem lateral.
 
+## Baixar cópia dos dados (E1-F2-H5, D22)
+
+- Onde (recomendado): bloco "Meus dados" no fim da tela Dia, junto do aviso "Seus dados ficam só neste aparelho...", logo abaixo dele (o aviso explica o risco e o botão é a saída). Alternativa: no fim de Gerenciar áreas (2 toques, mais escondido).
+- Bloco: título 20px "Meus dados", aviso existente, texto de apoio 16px #52606D "Guarde o arquivo num lugar seguro: ele traz suas tarefas e áreas.", botão secundário.
+- Botão: largura total, 48px, texto 16px "Baixar cópia dos meus dados", ícone de seta para baixo, fundo branco, borda 2px #2F5D8A, texto #2F5D8A (secundário, para não competir com as tarefas). Sem confirmação antes: 1 toque.
+- Sucesso: aviso "Cópia baixada. Procure o arquivo na pasta Downloads." (`aria-live="polite"`, ~6 s, sem Desfazer, sem som, cor neutra com ✓). No celular o arquivo vai para Downloads.
+- Erro: mensagem fixa abaixo do botão, 16px, ícone ⚠ em #8A5A12 (nunca vermelho): "Não consegui baixar. Seu navegador pode ter bloqueado o download. Tente de novo ou permita downloads para este site." (`role="status"`). O botão continua ativo.
+- Foco e leitor de tela: o foco fica no botão depois de baixar; Enter e Espaço ativam; anel de foco 3px visível. Rótulo fixo "Baixar cópia dos meus dados"; o aviso é lido pela região polite. Nome do arquivo sugerido: `minha-rotina-AAAA-MM-DD.json`.
+- Largura: coluna de 720px centrada; botão ocupa a coluna, sem rolagem lateral.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -88,6 +98,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Desfazer o feito | 1 |
 | Ver o que já fiz hoje | 0 (bloco "Feitas hoje", rolar) |
 | Ver tudo o que já fiz | 1 (botão "Ver tarefas feitas") |
+| Baixar cópia dos dados | 1 (botão no fim da tela Dia, após rolar) |
 | Criar tarefa (aba Nova, título, salvar) | 3 |
 | Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
