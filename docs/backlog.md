@@ -293,6 +293,7 @@ História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje aca
 - [ ] Ao desmarcar uma feita, a mensagem some e a tarefa volta ao bloco; funciona no celular, sem rolagem lateral.
 - [ ] Tem teste automatizado.
 - Origem: observação do `qa` no PR da H8 (efeito da D31). Pequena, decidida pelo `produto`; ordem: logo depois da H8.
+- Ponta solta do aceite (`produto`, PR 41): a regra da H9 olha só "Hoje sem pendentes + algo em Feitas hoje". Duas consequências, aceitas por enquanto: (a) se a usuária marcar só uma tarefa atrasada ou de amanhã/próximas, Hoje mostra "Tudo feito por hoje." mesmo sem ter tido nada marcado para hoje; (b) se ainda há atrasadas pendentes, a mensagem aparece em Hoje e o bloco Atrasadas continua visível acima. Quando entrar o contador "X de Y" (E1-F4-H1, D31), a mensagem deve concordar com ele: mostrar "Tudo feito por hoje." só quando Y > 0 e X = Y (Y conta só as tarefas com data de hoje). Anotar nos critérios da E1-F4-H1 como "mensagem de Hoje e contador não podem se contradizer"; hoje não há contador, então não há contradição.
 
 ### E1-F5 Cadastrar rotinas com data fixa (D12)
 
