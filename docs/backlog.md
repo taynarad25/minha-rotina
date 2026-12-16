@@ -182,7 +182,7 @@ História H6 (nome: "Ver as tarefas feitas hoje na tela Dia"): Como usuária, qu
 - Passo do `design` primeiro: o bloco entra no artefato, quadro Dia, antes de implementar.
 - Pergunta técnica/de design (resolver com o `design`): hoje a tela Dia mostra as feitas de Hoje riscadas no próprio bloco Hoje. Recomendação do `produto`: MOVER a tarefa para "Feitas hoje" (some de Hoje), para o bloco Hoje mostrar só o que falta. Efeito no contador "X de Y feitas" (E1-F4-H1): Y deve continuar contando as feitas.
 - O histórico completo de tarefas feitas de dias anteriores deixou de ser ideia futura: a PO pediu e virou a história E1-F1-H7 (abaixo).
-- Pergunta aberta (PO): neste bloco, só ver e desmarcar na primeira versão (recomendado) ou também editar e apagar? Vale "só ver e desmarcar" até ela decidir.
+- Decidido pela PO (16/12): na primeira versão basta ver e desmarcar (editar e apagar ficam fora; D29).
 
 História H7 (nome: "Ver o histórico de tarefas feitas"): Como usuária, quero ver todas as tarefas que já fiz, de todo o tempo, para lembrar o que concluí e corrigir um engano.
 - [ ] Na tela Dia, um botão-linha "Ver tarefas feitas", ao lado ou abaixo de "Ver próximas tarefas", abre a tela do histórico.
@@ -303,7 +303,6 @@ Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falt
 Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já estão em D13 a D16.
 
 Ainda abertas:
-- Telas de feitas (bloco "Feitas hoje", E1-F1-H6, e histórico, E1-F1-H7): só ver e desmarcar (recomendado, vale até ela decidir) ou também editar e apagar?
 - Bloco "Feitas hoje": mover a tarefa feita para ele (recomendado) ou manter riscada também em Hoje? Resolve com o `design`.
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
