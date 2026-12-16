@@ -286,7 +286,7 @@ História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje aca
 - [ ] Ao desmarcar uma feita, a mensagem some e a tarefa volta ao bloco; funciona no celular, sem rolagem lateral.
 - [ ] Tem teste automatizado.
 - Origem: observação do `qa` no PR da H8 (efeito da D31). Pequena, decidida pelo `produto`; ordem: logo depois da H8.
-- Ponta solta do aceite (`produto`, PR 41): a regra da H9 olha só "Hoje sem pendentes + algo em Feitas hoje". Duas consequências, aceitas por enquanto: (a) se a usuária marcar só uma tarefa atrasada ou de amanhã/próximas, Hoje mostra "Tudo feito por hoje." mesmo sem ter tido nada marcado para hoje; (b) se ainda há atrasadas pendentes, a mensagem aparece em Hoje e o bloco Atrasadas continua visível acima. Quando entrar o contador "X de Y" (E1-F4-H1, D31), a mensagem deve concordar com ele: mostrar "Tudo feito por hoje." só quando Y > 0 e X = Y (Y conta só as tarefas com data de hoje). Anotar nos critérios da E1-F4-H1 como "mensagem de Hoje e contador não podem se contradizer"; hoje não há contador, então não há contradição.
+- Ponta solta do aceite (`produto`, PR 41): a regra da H9 olha só "Hoje sem pendentes + algo em Feitas hoje". Duas consequências, aceitas por enquanto: (a) se a usuária marcar só uma tarefa atrasada ou de amanhã/próximas, Hoje mostra "Tudo feito por hoje." mesmo sem ter tido nada marcado para hoje; (b) se ainda há atrasadas pendentes, a mensagem aparece em Hoje e o bloco Atrasadas continua visível acima. Quando entrar o contador "X de Y" (E1-F4-H1, D31), a mensagem deve concordar com ele: mostrar "Tudo feito por hoje." só quando Y > 0 e X = Y (Y conta só as tarefas com data de hoje). Anotado nos critérios da E1-F4-H1 como "mensagem de Hoje e contador não podem se contradizer": a E1-F4-H1 passa a decidir a mensagem pela mesma contagem (decidido pelo `produto`, resolve (a)).
 
 ### E1-F3 Organizar por áreas
 
@@ -393,12 +393,23 @@ Por que "completo" quando não é óbvio:
 - E1-F0-H5: completa: os testes cobrem dados, cópia e arquivo externo não confiável, e mudam as regras do projeto (`CLAUDE.md`, `dev.md`, `qa.md`).
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
-História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
-- [ ] Topo da tela do dia mostra "X de Y feitas" e atualiza ao marcar.
-- [ ] Nesta etapa o contador conta só TAREFAS (D31). Atrasadas ficam fora do contador. Quando a E4 trouxer as rotinas, o contador passa a contá-las (E4-F1-H4, anotado lá).
-- [ ] Mensagem de Hoje e contador não podem se contradizer ("Tudo feito por hoje." só com Y > 0 e X = Y).
-- [ ] Sem pontos, sequências ou mensagens de cobrança.
-- [ ] Sem tarefas no dia, o contador não aparece.
+História E1-F4-H1 (nome: "Ver o progresso do dia"): Como usuária, quero ver quanto já fiz hoje ("2 de 5 feitas"), para sentir avanço sem cobrança.
+- **O que conta** (D31, decidido pelo `produto`): X = tarefas com data de HOJE que foram feitas hoje (`feitaEm` de hoje); Y = X + tarefas com data de hoje ainda pendentes. Ficam fora de X e de Y: atrasadas (pendentes ou feitas hoje), tarefas de amanhã ou de outro dia (mesmo marcadas hoje), tarefas antigas sem `feitaEm` e tarefas de hoje que foram feitas antes de hoje.
+- [ ] O cabeçalho do Dia (abaixo da data) mostra "X de Y feitas hoje", em texto simples, no estilo de contagem do guia (#52606D, 16px). No singular: "1 de 1 feita hoje". Sem barra, sem porcentagem, sem pontos, sem sequência e sem mensagem de cobrança ("0 de 3 feitas hoje" é só informação).
+- [ ] Marcar uma tarefa de hoje como feita: X sobe 1 e Y não muda. Desmarcar (ou tocar em "Desfazer" no aviso): X desce 1, Y não muda. O contador atualiza na hora, junto com o redesenho da lista, sem piscar nem perder a rolagem.
+- [ ] Marcar uma tarefa atrasada, de amanhã ou de outro dia NÃO muda o contador (ela aparece em "Feitas hoje" normalmente, D31).
+- [ ] Apagar uma tarefa de hoje, ou mudar a data dela na edição, recalcula o contador (a que sai de hoje deixa de contar em X e Y; a que entra em hoje conta como pendente em Y).
+- [ ] Sem tarefas de hoje (Y = 0), o contador NÃO aparece (nem "0 de 0"). Isso inclui o caso de só ter marcado tarefa de outro dia.
+- [ ] Concordância com a mensagem de Hoje (E1-F1-H9), sem contradição: "Tudo feito por hoje." aparece SÓ quando Y > 0 e X = Y (ou seja, o contador mostraria "N de N"). Com Y = 0 o bloco Hoje mostra "Nada para hoje." mesmo que haja algo em "Feitas hoje" de outro dia. Com pendente em Hoje, não há mensagem. A regra da H9 passa a usar a mesma contagem do contador (uma só função, para os dois nunca divergirem).
+- [ ] Atrasadas pendentes não impedem "Tudo feito por hoje." nem o "N de N": a mensagem é sobre as tarefas DE HOJE e o bloco Atrasadas continua visível acima (aceito, como na H9).
+- [ ] Nesta etapa o contador conta só TAREFAS. Quando a E4 trouxer as rotinas, passa a contá-las (E4-F1-H4, anotado lá).
+- [ ] Leitor de tela: o contador é texto normal, lido na ordem da tela, depois da data ("2 de 5 feitas hoje"). Não é região de aviso ao vivo, porque o aviso "Feita."/"Desmarcada." já é anunciado e a repetição atrapalharia.
+- [ ] Funciona no celular, sem rolagem lateral, sem quebrar o cabeçalho (engrenagem continua com 48px); contraste conforme o guia.
+- [ ] Só lê dados já guardados; não cria campo novo nem muda a cópia dos dados.
+- [ ] Tem teste automatizado (D37): função pura de contagem cobrindo hoje feita hoje, hoje pendente, atrasada (pendente e feita hoje), amanhã e outro dia feitos hoje, sem `feitaEm`, hoje feita antes de hoje, Y = 0 (sem contador), marcar e desmarcar, e a mensagem "Tudo feito por hoje." só com Y > 0 e X = Y (atualiza também o teste de `mensagemHojeVazio`).
+- Design: o `design` NÃO precisa desenhar de novo: o Dia no artefato e o `docs/design.md` já têm o "X de Y feitas" no cabeçalho. Pedir só uma conferência rápida do `frontend` no guia (posição, singular e o estado sem contador); se o artefato não mostrar o estado "sem tarefas hoje" sem contador, é só a ausência da linha, sem quadro novo.
+- Fluxo ENXUTO (só lê dados, não grava nada; muda um texto da H9). Uma revisão (modelo médio) e o aceite do `produto`. Cabe em 1 PR; `frontend` / leve. Pontas soltas (a) e (b) do aceite da H9 ficam resolvidas: (a) por esta regra (outro dia marcado não gera "Tudo feito por hoje."); (b) aceita como está.
+- Pergunta de negócio à PO: nenhuma; as regras acima são pequenas e reversíveis, decididas pelo `produto`.
 
 História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para chegar à tela do dia em um toque.
 - [x] O app tem nome, ícone e abre em tela cheia ao ser instalado pelo celular. (Entregue na E1-F0-H2: `manifest.webmanifest` com `display: standalone`, nome "Minha Rotina", ícones provisórios 192/512/SVG, `apple-touch-icon` e `sw.js` mínimo. A PO já instalou no Samsung/Chrome em 16/12.)
