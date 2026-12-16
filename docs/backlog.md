@@ -43,24 +43,25 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 5 | E1-F2-H1 Criar tarefa com título, área e data | passos 3 e 4 | Primeiro valor: registrar um prazo. |
 | 6 | E1-F1-H1 Ver atrasadas, hoje e amanhã | passo 5 | Maior dor: esquecer prazos. |
 | 7 | E1-F1-H4 Ver as tarefas futuras | passo 6 | Enxergar datas distantes; tela nova, o `design` entra primeiro. |
-| 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7, 11 e 12 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura. Marcar e editar já estão construídos e mergeados. |
-| 9 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 11 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Cria o campo `feitaEm`. |
-| 10 | E1-F1-H7 Ver o histórico de tarefas feitas | passo 9 | Histórico completo de todas as feitas (pedido da PO, D28/D29); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 9. |
-| 11 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
-| 12 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
-| 13 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 9, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
-| 14 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 15 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 14 | Rotinas aparecem na tela do dia. |
-| 16 | E1-F5-H2 Editar rotina | passo 14 | Corrigir erros. |
-| 17 | E1-F5-H3 Apagar rotina | passo 14 | Limpar rotinas. |
-| 18 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 19 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 18 | Visão por área. |
-| 20 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 11 e 15 | Hábito; só faz sentido com o "feita" funcionando. |
-| 21 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7, 12 e 13 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura. Marcar e editar já estão construídos e mergeados. |
+| 9 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 12 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Cria o campo `feitaEm`. |
+| 10 | E1-F0-H4 Mostrar datas em DD/MM/AAAA e usar o horário de Brasília (pedido da PO, 16/12) | passos 6, 7 e 9 (corrige o que elas já mostram) | Vem antes do histórico, que mostra muitas datas: assim ele já nasce no formato certo. |
+| 11 | E1-F1-H7 Ver o histórico de tarefas feitas | passos 9 e 10 | Histórico completo de todas as feitas (pedido da PO, D28/D29); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 9 e as datas do passo 10. |
+| 12 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
+| 13 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
+| 14 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 9, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
+| 15 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 16 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 15 | Rotinas aparecem na tela do dia. |
+| 17 | E1-F5-H2 Editar rotina | passo 15 | Corrigir erros. |
+| 18 | E1-F5-H3 Apagar rotina | passo 15 | Limpar rotinas. |
+| 19 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 20 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 19 | Visão por área. |
+| 21 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 16 | Hábito; só faz sentido com o "feita" funcionando. |
+| 22 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
-Nota: os passos 8, 9 e 10 (H5, H6, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 11 e 12 (marcar, editar) já estão prontos e mergeados.
+Nota: os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
 
-Núcleo útil (passos 1 a 13): já resolve "esquecer prazos" e protege os dados. O resto refina.
+Núcleo útil (passos 1 a 14): já resolve "esquecer prazos" e protege os dados. O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -73,10 +74,10 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 21 histórias, ou cerca de 35 a 40h.
-- Núcleo útil (passos 1 a 13): cerca de 22 a 24h, ou 5 dias de férias (11 a 12 dias de 2h).
-- Etapa 1 inteira: cerca de 35 a 40h, ou 7 a 8 dias de férias (18 a 20 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 21, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 22 histórias, ou cerca de 37 a 42h.
+- Núcleo útil (passos 1 a 14): cerca de 24 a 26h, ou 5 dias de férias (12 a 13 dias de 2h).
+- Etapa 1 inteira: cerca de 37 a 42h, ou 8 dias de férias (19 a 21 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 22, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
@@ -85,12 +86,30 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
 | E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
+| E1-F0-H4 | Mostrar datas em DD/MM/AAAA e usar o horário de Brasília (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | arquiteto / forte (decide como guardar e calcular a data e a hora), depois dev / médio (lógica de datas) e frontend / médio (telas) | a fazer | completo (mexe em datas e em dados guardados: arquiteto + segurança + qa) | médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
 - [ ] Existe `.gitignore` com `.env` e nada de segredo no repositório.
 - [ ] Abrir a página mostra uma tela em branco com o estilo base (cores, fontes, espaçamentos do protótipo).
 - [ ] Guia de estilo lista cores, tamanhos de toque e etiquetas/ícones por área.
+
+História H4 (nome: "Mostrar datas em DD/MM/AAAA e usar o horário de Brasília"): Como usuária, quero ver toda data no formato dia/mês/ano e ter o app sempre no horário de Brasília, para ler as datas do jeito que uso e não ver "hoje" errado quando o aparelho estiver em outro fuso.
+- [ ] Toda data escrita na tela aparece como DD/MM/AAAA (ex.: 16/12/2026): cartões das tarefas, títulos de grupo nas Próximas, "Atrasada" com data, bloco Próximas, Feitas hoje.
+- [ ] Os títulos de grupo seguem o formato (ex.: "Quinta-feira, 17/12/2026"); "Hoje", "Amanhã" e "Ontem" continuam como palavras quando for o caso.
+- [ ] Os formulários Nova e Editar mostram e aceitam a data em DD/MM/AAAA (o jeito de digitar ou escolher fica com o `design`); data inválida (ex.: 31/02/2026) não salva e avisa em texto simples.
+- [ ] O que já está guardado não se perde nem muda de dia: tarefas antigas aparecem com a mesma data, só no formato novo.
+- [ ] "Hoje" e "amanhã" são calculados pelo dia de Brasília, não pelo do aparelho: com o aparelho em outro fuso (ex.: UTC ou Lisboa), uma tarefa de hoje em Brasília aparece em Hoje, e a virada do dia acontece à meia-noite de Brasília.
+- [ ] A hora de "Feitas hoje" (ex.: "Feita às 14:30") aparece no horário de Brasília, em 24 horas, e o `feitaEm` é gravado de forma que a hora e o dia de Brasília saiam certos mesmo se o aparelho mudar de fuso depois.
+- [ ] A saudação ("Bom dia", "Boa tarde", "Boa noite") segue a hora de Brasília.
+- [ ] O bloco "Feitas hoje" esvazia na virada do dia de Brasília (as de ontem em Brasília não aparecem).
+- [ ] A tarefa só guarda o dia (sem hora); só o momento de conclusão guarda hora (decisão do `arquiteto`, registrar em `docs/decisoes.md`).
+- [ ] Nada novo é enviado para a internet; nenhum dado de terapia é tocado.
+- [ ] Testes mostram o caso com o fuso do aparelho diferente de Brasília e a virada do dia (23:59 e 00:01 em Brasília).
+- Fora desta história: escolher outro fuso (sempre Brasília); horário de verão não existe hoje no Brasil, mas o cálculo deve usar o fuso "America/Sao_Paulo" e não um valor fixo.
+- Pergunta para a PO (pendência): o campo de data deve ser digitado (DD/MM/AAAA) ou escolhido num calendário do aparelho? Recomendação: calendário do aparelho (menos erro de digitação), mostrando o valor em DD/MM/AAAA.
+- Custo médio: toca em várias telas e no cálculo de datas; se estourar, partir em "parte 1 de 2" (cálculo de datas e hora; depois as telas), avisando a PO.
+- Nota: o histórico (E1-F1-H7) deve nascer já usando o formato e o horário desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 passa a seguir o formato DD/MM/AAAA.
 
 ### E1-F2 Cadastrar e marcar tarefas
 
@@ -269,6 +288,7 @@ Por que "completo" quando não é óbvio:
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
+- E1-F0-H4: completa porque mexe em datas e no formato do `feitaEm` (dado guardado).
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
