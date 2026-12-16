@@ -69,6 +69,7 @@ const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 // Monta um cartão (<li>) de tarefa. "acoes" traz o que fazer nos toques:
 //   aoMarcar(tarefa, botao)  -> botão redondo
 //   aoEditar(tarefa, botao)  -> título (abre a folha de edição)
+//   rotuloMarcar(titulo)     -> (opcional) texto do rótulo do botão redondo
 // MODO SOMENTE LEITURA: se "acoes" for null (usado pela tela Próximas), o cartão não tem
 // caixa de marcar e o título é só texto (nada clicável nem focável).
 export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
@@ -116,7 +117,10 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   botao.type = 'button';
   botao.className = 'botao-feita';
   botao.dataset.id = String(tarefa.id);
-  botao.setAttribute('aria-label', `Feita: ${String(tarefa.titulo || '')}`);
+  // Nas Próximas, "acoes.rotuloMarcar" troca o rótulo por "Marcar [título] como feita".
+  botao.setAttribute('aria-label', acoes && acoes.rotuloMarcar
+    ? acoes.rotuloMarcar(String(tarefa.titulo || ''))
+    : `Feita: ${String(tarefa.titulo || '')}`);
   const caixa = document.createElement('span');
   caixa.className = 'caixa-feita';
   caixa.setAttribute('aria-hidden', 'true');

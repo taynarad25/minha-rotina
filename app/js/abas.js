@@ -74,12 +74,14 @@ export function iniciarAbas(main, nav) {
     botaoAviso.textContent = acaoAtual ? acao : '';
     aviso.classList.remove('so-leitor');
     agendarSumico(duracao);
+    // Devolve o botão da ação (ex.: Desfazer) para a tela poder levar o foco até ele; ou null.
+    return acaoAtual ? botaoAviso : null;
   }
 
   // ---- Subtela "Próximas" (não é uma aba; a aba Dia continua marcada) ----
   // Ela ganha uma entrada no histórico do navegador: o "voltar" do aparelho volta ao Dia
   // em vez de sair do app.
-  const proximas = criarProximas({ voltar: voltarDeProximas });
+  const proximas = criarProximas({ voltar: voltarDeProximas, avisar });
   proximas.hidden = true;
   main.append(proximas);
   let emProximas = false;
