@@ -62,6 +62,15 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 - Desmarcar em Feitas hoje: o cartão volta ao bloco de origem pela data; aviso "Desmarcada. Desfazer". Sem editar/apagar neste bloco (D29); tocar no título não abre nada.
 - Foco: após marcar ou desmarcar, vai ao próximo cartão do mesmo bloco, ou ao botão Desfazer se não houver. Enter/Espaço marcam. Leitor de tela: bloco é um grupo com o título; cada caixa diz "Feita: [título], às 14:32" (rótulo fixo; só o estado alternado muda).
 
+## Tarefas feitas, histórico (E1-F1-H7, D28, D29, D30)
+
+- Chegada: botão-linha "Ver tarefas feitas" na tela Dia, logo abaixo de "Ver próximas tarefas" (mesmo estilo, 48px, uma linha cada). 1 toque. Cabeçalho com "Voltar" e título "Tarefas feitas", igual à tela Próximas.
+- Grupos por dia, título 20px: "Hoje", "Ontem", "Segunda-feira, 14 de dezembro" (com " de 2025" se o ano não for o atual). Mais recente primeiro. Último grupo: "Sem data de conclusão", ordenado pela data da tarefa.
+- Cartão = o de Feitas hoje (caixa ✓ marcada 48x48px, título riscado, #F1F4F0), com a data da tarefa e, nos grupos com data, "Feita às 14:32". Sem hora no grupo "Sem data de conclusão". Sem editar/apagar (D29).
+- Desmarcar: o cartão some, aviso "Desmarcada. Desfazer" (`aria-live="polite"`). Vazio: "Nenhuma tarefa feita ainda."
+- "Mostrar mais": botão de largura total, 48px, no fim da lista, só se houver mais de 30 grupos; soma 30. O foco vai ao primeiro cartão novo.
+- Largura: coluna única de 720px centrada, no celular e no notebook (PR 27). Sem rolagem lateral.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -78,6 +87,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Marcar rotina com "Fui" | 1 |
 | Desfazer o feito | 1 |
 | Ver o que já fiz hoje | 0 (bloco "Feitas hoje", rolar) |
+| Ver tudo o que já fiz | 1 (botão "Ver tarefas feitas") |
 | Criar tarefa (aba Nova, título, salvar) | 3 |
 | Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
