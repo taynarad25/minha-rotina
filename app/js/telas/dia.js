@@ -69,6 +69,7 @@ export const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 //   aoMarcar(tarefa, botao)  -> botão redondo
 //   aoEditar(tarefa, botao)  -> título (abre a folha de edição)
 //   rotuloMarcar(titulo)     -> (opcional) texto do rótulo do botão redondo
+//   semData                  -> (opcional) true = não mostra a data (blocos Hoje e Amanhã)
 // "acoes" é obrigatório: tanto o Dia quanto as Próximas passam as ações.
 export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
@@ -146,7 +147,9 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
     const t = document.createElement('span');
     t.textContent = `Atrasada, ${dataAtrasada(tarefa.data)}`;
     linhaData.append(t);
-  } else {
+  } else if (!acoes.semData) {
+    // Hoje e Amanhã passam semData: o título do bloco já diz o dia (H8, D36), então a data
+    // não se repete no cartão. Nos outros lugares (Próximas, histórico) a data continua.
     linhaData.textContent = formatarParaExibir(tarefa.data);
   }
 
@@ -208,7 +211,9 @@ function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia, acoes) {
   const ordenadas = [...tarefas].sort((a, b) => Number(a.feita === true) - Number(b.feita === true));
   const lista = document.createElement('ul');
   lista.className = 'lista-cartoes';
-  for (const t of ordenadas) lista.append(criarCartao(t, areasPorId, acoes));
+  // semData: true -> o cartão não repete a data, pois o título do bloco ("Hoje"/"Amanhã") já a diz.
+  const acoesSemData = { ...acoes, semData: true };
+  for (const t of ordenadas) lista.append(criarCartao(t, areasPorId, acoesSemData));
   bloco.append(lista);
   return bloco;
 }

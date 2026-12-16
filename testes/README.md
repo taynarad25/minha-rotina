@@ -35,5 +35,6 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `auxiliar.js`: um "localStorage falso" (memória do navegador de mentira) para testar o código que guarda dados.
 - `datas.test.js`: datas por extenso, datas impossíveis (31/02), limites de 2020 até 10 anos à frente e `feitaEm`.
 - `copia.test.js`: conferência da cópia dos dados (válida, quebrada, hostil, versão nova, vazia) e a ida e volta exportar, conferir e restaurar.
+- `cartao-data.test.js`: cartão sem data em Hoje e Amanhã e com data nos demais lugares (usa um DOM de mentira mínimo).
 - `armazenamento.test.js`: dados que permanecem ao reler, "tudo ou nada" quando a gravação falha, tarefas antigas sem `feitaEm`, e terapia e backup intocados.
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.
