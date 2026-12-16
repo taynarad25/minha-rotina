@@ -5,7 +5,8 @@
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { abrirFolhaEditar } from './editar.js';
 import { amanha, formatarParaExibir } from '../dados/datas.js';
-import { criarCartao, criarIcone, ERRO_SALVAR } from './dia.js';
+import { criarCartao, ERRO_SALVAR } from './dia.js';
+import { criarIcone } from './icone.js';
 
 // voltar(): função do abas.js que leva de volta ao Dia.
 // avisar(texto, opções): aviso curto do abas.js (devolve o botão Desfazer, se houver).

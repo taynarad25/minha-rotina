@@ -9,10 +9,18 @@
   --acao: #2F5D8A;
   --feito: #3B6B4F;
   --cartao-feito: #F1F4F0;
-  --faculdade: #2F5D8A;
-  --trabalho: #1F6B6B;
-  --casa: #8A5A12;
+  /* Apelidos antigos: as três áreas iniciais usam as cores --area-* (um só lugar para mudar). */
+  --faculdade: var(--area-azul);
+  --trabalho: var(--area-verde-azulado);
+  --casa: var(--area-marrom);
   --rotina: #6B4A8C;
+  /* Cores que a usuária pode escolher para uma área (D41); a chave 'azul' vira --area-azul */
+  --area-azul: #2F5D8A;
+  --area-verde-azulado: #1F6B6B;
+  --area-marrom: #8A5A12;
+  --area-roxo: #6B4A8C;
+  --area-vinho: #8A3D5C;
+  --area-sem: #52606D; /* "Sem área": cinza */
 }
 body {
   margin: 0;

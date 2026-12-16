@@ -5,28 +5,11 @@
 // Segurança: título e nome de área vêm da usuária, então entram na tela só com
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
-import { ICONES_AREA } from './areas-visual.js';
+import { visualDaArea } from './areas-visual.js';
+import { criarIcone } from './icone.js';
 import { abrirFolhaEditar } from './editar.js';
 import { criarBlocoDados } from './bloco-dados.js';
 import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
-
-// Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
-const CORES_AREA = {
-  faculdade: 'var(--faculdade)',
-  trabalho: 'var(--trabalho)',
-  casa: 'var(--casa)',
-};
-const COR_PADRAO = 'var(--texto-secundario)';
-
-// Cria um <svg> decorativo (o texto ao lado já diz o que é).
-export function criarIcone(desenho, classe) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', classe);
-  svg.innerHTML = desenho;
-  return svg;
-}
 
 // "Bom dia", "Boa tarde" ou "Boa noite", pela hora local.
 function saudacao() {
@@ -39,21 +22,6 @@ function saudacao() {
 // Ex.: "Terça-feira, 15 de dezembro" (dia local do aparelho).
 function dataPorExtenso() {
   return formatarParaExibir(hoje(), { comDiaDaSemana: true });
-}
-
-// Descobre nome, ícone e cor da área de uma tarefa.
-// Se a área não existe mais (ou a tarefa não tem área), cai em "Sem área".
-export function descreverArea(areaId, areasPorId) {
-  const area = typeof areaId === 'string' && Object.hasOwn(areasPorId, areaId) ? areasPorId[areaId] : null;
-  if (!area) return { nome: 'Sem área', desenho: ICONES_AREA.padrao, cor: COR_PADRAO };
-  const nome = String(area.nome || '').trim() || 'Sem área';
-  // Prefere area.icone; o nome é o plano B. Object.hasOwn evita chaves como "constructor".
-  const chave = typeof area.icone === 'string' ? area.icone : nome.toLowerCase();
-  return {
-    nome,
-    desenho: Object.hasOwn(ICONES_AREA, chave) ? ICONES_AREA[chave] : ICONES_AREA.padrao,
-    cor: Object.hasOwn(CORES_AREA, nome.toLowerCase()) ? CORES_AREA[nome.toLowerCase()] : COR_PADRAO,
-  };
 }
 
 // "ontem" ou "12 de dezembro" (com o ano se não for o ano atual).
@@ -72,7 +40,7 @@ export const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 //   semData                  -> (opcional) true = não mostra a data (blocos Hoje e Amanhã)
 // "acoes" é obrigatório: tanto o Dia quanto as Próximas passam as ações.
 export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
-  const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
+  const { nome, desenho, cor } = visualDaArea(areasPorId, tarefa.areaId);
   const feita = tarefa.feita === true;
 
   const li = document.createElement('li');
@@ -268,7 +236,7 @@ function criarBlocoFeitasHoje(tarefas, areasPorId, acoes) {
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
 // avisar vem do abas.js (aviso curto na parte de baixo da tela).
-export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
+export function criarTela({ avisar, abrirProximas, abrirFeitas, abrirGerenciar } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-dia';
 
@@ -277,7 +245,15 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   const titulo = document.createElement('h1');
   const dataTopo = document.createElement('p');
   dataTopo.className = 'data-topo';
-  cabecalho.append(titulo, dataTopo);
+  cabecalho.className = 'cabecalho-dia';
+  // Engrenagem (canto do cabeçalho): abre "Gerenciar áreas". O texto fica no aria-label.
+  const botaoGerenciar = document.createElement('button');
+  botaoGerenciar.type = 'button';
+  botaoGerenciar.className = 'botao-engrenagem';
+  botaoGerenciar.setAttribute('aria-label', 'Gerenciar áreas');
+  botaoGerenciar.append(criarIcone('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', 'icone-botao'));
+  botaoGerenciar.addEventListener('click', () => { if (abrirGerenciar) abrirGerenciar(); });
+  cabecalho.append(titulo, dataTopo, botaoGerenciar);
 
   // Área onde ficam os blocos (é esvaziada e refeita a cada atualização).
   const conteudo = document.createElement('div');
@@ -319,6 +295,7 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   // O abas.js devolve o foco ao botão certo ao voltar de cada subtela.
   secao.botaoProximas = botaoProximas;
   secao.botaoFeitas = botaoFeitas;
+  secao.botaoGerenciar = botaoGerenciar;
 
   // ---- Marcar / desmarcar ----
   // Ids que estão sendo gravados agora: um segundo toque nesse meio-tempo é ignorado.

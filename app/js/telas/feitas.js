@@ -5,7 +5,8 @@
 // Dados da usuária entram só com textContent (dentro do criarCartao).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { hoje, somarDias, dataValida, formatarParaExibir } from '../dados/datas.js';
-import { criarCartao, criarIcone, horaDaConclusao, ERRO_SALVAR } from './dia.js';
+import { criarCartao, horaDaConclusao, ERRO_SALVAR } from './dia.js';
+import { criarIcone } from './icone.js';
 
 // Quantos grupos de dia aparecem por vez (D30). O botão "Mostrar mais" soma mais 30.
 const GRUPOS_POR_VEZ = 30;

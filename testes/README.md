@@ -38,4 +38,5 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `cartao-data.test.js`: cartão sem data em Hoje e Amanhã e com data nos demais lugares (usa um DOM de mentira mínimo).
 - `mensagem-hoje-vazio.test.js`: mensagem do bloco Hoje sem pendentes ("Tudo feito por hoje." ou "Nada para hoje.").
 - `armazenamento.test.js`: dados que permanecem ao reler, "tudo ou nada" quando a gravação falha, tarefas antigas sem `feitaEm`, e terapia e backup intocados.
+- `areas.test.js`: áreas (D41 e D24): nomes (vazio, 60 e 61 letras, repetido com acento, caixa e espaços, "Sem área" reservado), cor e ícone hostis (`__proto__` etc.), visual das áreas antigas, primeira cor livre, contar uso, remover (manter ou apagar, tudo ou nada com falha simulada), exportar e restaurar, e o visual mostrado na tela.
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.

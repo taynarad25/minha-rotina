@@ -6,6 +6,8 @@
 import * as armazenamento from './armazenamento-local.js';
 import { agoraLocal, feitaEmValida } from './datas.js';
 import { conferirTexto, foiConferido } from './validar-copia.js';
+import { ICONES, NOME_SEM_AREA, normalizarNome, corValida, iconeValido, completarVisual, proximaCorLivre } from './areas.js';
+import { MAX_NOME_AREA } from './limites.js';
 
 // ---- Tarefas ----
 export async function listarTarefas() { return armazenamento.listar('tarefas'); }
@@ -36,10 +38,93 @@ export async function criarRotina(rotina) { return armazenamento.criar('rotinas'
 export async function atualizarRotina(id, mudancas) { return armazenamento.atualizar('rotinas', id, mudancas); }
 export async function apagarRotina(id) { return armazenamento.apagar('rotinas', id); }
 
-// ---- Áreas ----
+// ---- Áreas (D41) ----
+// As regras ficam AQUI (e não nas telas): toda tela que mexe em área segue as mesmas.
+// Importante: criarArea, atualizarArea e removerArea não têm "await" entre ler e gravar.
+// Como o armazenamento é síncrono, nada se mistura no meio (sem "corrida").
 export async function listarAreas() { return armazenamento.listar('areas'); }
-export async function criarArea(area) { return armazenamento.criar('areas', area); }
-export async function atualizarArea(id, mudancas) { return armazenamento.atualizar('areas', id, mudancas); }
+
+// Confere o nome. Devolve { nome } (já sem espaços nas pontas) ou { motivo } se houver problema.
+// "idDaPropria" é a área que está sendo renomeada: ela não conta como repetida.
+function conferirNome(nomeDigitado, idDaPropria) {
+  const nome = typeof nomeDigitado === 'string' ? nomeDigitado.trim() : '';
+  if (!nome) return { motivo: 'nome-vazio' };
+  if (nome.length > MAX_NOME_AREA) return { motivo: 'nome-grande' };
+  const chave = normalizarNome(nome);
+  const repetido = chave === NOME_SEM_AREA
+    || armazenamento.listar('areas').some((a) => a.id !== idDaPropria && normalizarNome(a.nome) === chave);
+  if (repetido) return { motivo: 'nome-repetido' };
+  return { nome };
+}
+
+// Cria uma área. Devolve { ok: true, area } ou { ok: false, motivo }, com motivo:
+// 'nome-vazio' | 'nome-grande' | 'nome-repetido' | 'visual-invalido'.
+// Erro de gravação (armazenamento cheio) continua LANÇANDO erro: a tela mostra "Não consegui guardar".
+export async function criarArea({ nome, cor, icone } = {}) {
+  const conferido = conferirNome(nome, null);
+  if (conferido.motivo) return { ok: false, motivo: conferido.motivo };
+  // Valor fora da lista é recusado (não "consertado"); ausente recebe o padrão.
+  if ((cor !== undefined && !corValida(cor)) || (icone !== undefined && !iconeValido(icone))) {
+    return { ok: false, motivo: 'visual-invalido' };
+  }
+  const area = armazenamento.criar('areas', {
+    nome: conferido.nome,
+    cor: cor === undefined ? proximaCorLivre(armazenamento.listar('areas')) : cor,
+    icone: icone === undefined ? ICONES[0] : icone,
+  });
+  return { ok: true, area };
+}
+
+// Renomeia e/ou troca cor e ícone. Mesmos resultados da criarArea, mais 'nao-encontrada'.
+// Cor e ícone que não vierem ficam como estão (já resolvidos, para áreas antigas passarem
+// a ter os dois campos gravados na primeira edição).
+export async function atualizarArea(id, { nome, cor, icone } = {}) {
+  const atual = armazenamento.listar('areas').find((a) => a.id === id);
+  if (!atual) return { ok: false, motivo: 'nao-encontrada' };
+  const conferido = conferirNome(nome, id);
+  if (conferido.motivo) return { ok: false, motivo: conferido.motivo };
+  if ((cor !== undefined && !corValida(cor)) || (icone !== undefined && !iconeValido(icone))) {
+    return { ok: false, motivo: 'visual-invalido' };
+  }
+  const visual = completarVisual(atual);
+  const area = armazenamento.atualizar('areas', id, {
+    nome: conferido.nome,
+    cor: cor === undefined ? visual.cor : cor,
+    icone: icone === undefined ? visual.icone : icone,
+  });
+  return area ? { ok: true, area } : { ok: false, motivo: 'nao-encontrada' };
+}
+
+// Conta o uso da área (SÍNCRONO, só lê): tarefas, rotinas e quantas das tarefas já estão feitas.
+// Fica fora do async para que removerArea leia e grave sem nenhum await no meio.
+function contarUso(id) {
+  const daArea = (item) => item.areaId === id;
+  const tarefas = armazenamento.listar('tarefas').filter(daArea);
+  return {
+    tarefas: tarefas.length,
+    feitas: tarefas.filter((t) => t.feita === true).length,
+    rotinas: armazenamento.listar('rotinas').filter(daArea).length,
+  };
+}
+
+// Quantas tarefas (e quantas já feitas) e rotinas usam a área. As já feitas também contam no total.
+export async function contarUsoDaArea(id) { return contarUso(id); }
+
+// Remove a área, TUDO OU NADA (D24, D41). "itens" diz o que fazer com as tarefas e rotinas dela:
+//   'manter' -> ficam sem área ("Sem área");  'apagar' -> são apagadas junto.
+// Área sem tarefas nem rotinas: "itens" é ignorado. Devolve { ok: true, tarefas, rotinas }
+// (quantas ficaram sem área, ou quantas foram apagadas) ou { ok: false, motivo }.
+export async function removerArea(id, { itens } = {}) {
+  if (!armazenamento.listar('areas').some((a) => a.id === id)) return { ok: false, motivo: 'nao-encontrada' };
+  const uso = contarUso(id); // sem await entre ler e gravar: nada muda no meio
+  const temItens = uso.tarefas + uso.rotinas > 0;
+  if (temItens && itens !== 'manter' && itens !== 'apagar') return { ok: false, motivo: 'opcao-invalida' };
+  const resultado = armazenamento.removerAreaComItens(id, itens === 'apagar');
+  if (!resultado) return { ok: false, motivo: 'nao-encontrada' };
+  return { ok: true, tarefas: resultado.tarefas, rotinas: resultado.rotinas };
+}
+
+// Remoção simples (sem cuidar de tarefas). As telas NÃO usam: usam removerArea.
 export async function apagarArea(id) { return armazenamento.apagar('areas', id); }
 
 // ---- Cópia dos dados (D33) ----

@@ -4,7 +4,7 @@
 // Regras de segurança: texto digitado pela usuária só entra na tela com
 // textContent/value (nunca innerHTML). innerHTML é usado só para os ícones SVG fixos.
 import { listarAreas } from '../dados/repositorio.js';
-import { ICONES_AREA } from './areas-visual.js';
+import { visualDaAreaUnica } from './areas-visual.js';
 import { hoje, amanha, dataDentroDoLimite, dataMaxima, DATA_MINIMA } from '../dados/datas.js';
 
 // Os limites de texto moram em dados/limites.js (a conferência da cópia usa os mesmos).
@@ -169,14 +169,20 @@ export function criarCamposTarefa(prefixo) {
     areaId = id;
     for (const chip of grupoArea.children) chip.setAttribute('aria-pressed', String(chip.dataset.id === id));
   }
+  // Pode ser chamada de novo (recarregarAreas) para refletir áreas criadas, renomeadas ou
+  // removidas em "Gerenciar áreas". "versao" evita que uma resposta antiga, que chegou
+  // atrasada, sobrescreva uma mais nova.
+  let versaoAreas = 0;
   async function carregarAreas() {
+    const minhaVersao = ++versaoAreas;
     const areas = await listarAreas();
+    if (minhaVersao !== versaoAreas) return;
     grupoArea.replaceChildren();
     for (const area of areas) {
-      const nome = String(area.nome || '');
-      // Prefere area.icone; o nome é só plano B. Object.hasOwn evita chaves como "constructor".
-      const chave = typeof area.icone === 'string' ? area.icone : nome.toLowerCase();
-      const desenho = Object.hasOwn(ICONES_AREA, chave) ? ICONES_AREA[chave] : ICONES_AREA.padrao;
+      // Área sem nome (dado quebrado) é ignorada: não vira um chip "Sem área" com o id dela.
+      if (!area || typeof area.nome !== 'string' || !area.nome.trim()) continue;
+      // Nome e ícone vêm da tabela fixa (areas-visual.js), nunca direto do dado guardado.
+      const { nome, desenho } = visualDaAreaUnica(area);
       const chip = criarChip(nome, desenho);
       chip.dataset.id = area.id;
       chip.classList.add('chip-area');
@@ -184,9 +190,14 @@ export function criarCamposTarefa(prefixo) {
       grupoArea.append(chip);
     }
     // Na criação, a primeira área já vem selecionada (lista vazia: salva com areaId null).
+    // Ao recarregar, a área já escolhida continua marcada; se ela foi removida, volta à primeira.
     // Na edição, vale a área que a tarefa já tem.
-    if (!areaDefinida && areas.length > 0) areaId = areas[0].id;
+    if (!areaDefinida) {
+      const aindaExiste = [...grupoArea.children].some((chip) => chip.dataset.id === areaId);
+      if (!aindaExiste) areaId = grupoArea.children.length > 0 ? grupoArea.children[0].dataset.id : null;
+    }
     escolherArea(areaId);
+    limparErro(erroAreas, grupoArea); // se um carregamento anterior falhou, o aviso some
   }
   // "pronto" resolve quando as áreas foram desenhadas (nunca rejeita).
   const pronto = carregarAreas().catch(() => {
@@ -210,6 +221,15 @@ export function criarCamposTarefa(prefixo) {
     inTitulo,
 
     pronto,
+
+    // Relê as áreas e redesenha os chips, sem mexer em título, data nem observação.
+    // Nunca rejeita: se falhar, mostra o mesmo aviso do primeiro carregamento.
+    recarregarAreas() {
+      return carregarAreas().catch(() => {
+        console.error('Falha ao carregar as áreas.');
+        mostrarErro(erroAreas, 'Não foi possível carregar as áreas. Você ainda pode salvar sem área.', grupoArea);
+      });
+    },
 
     // Preenche os campos com uma tarefa existente (edição).
     definir({ titulo, areaId: area, data, observacao }) {

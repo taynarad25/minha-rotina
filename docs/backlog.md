@@ -292,8 +292,9 @@ História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje aca
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F3-H2 | Escolher e renomear as áreas | 1 PR | frontend / médio | a fazer | E1-F2-H1 | completo | médio |
-| E1-F3-H1 | Ver as tarefas de uma área | 1 PR | frontend / médio | a fazer | E1-F2-H1, E1-F3-H2 | enxuto | médio |
+| E1-F3-H2 | Escolher e renomear as áreas | 1 PR | frontend / médio | em revisão (PR 44, aceite recomendado pelo `produto`) | E1-F2-H1 | completo | médio |
+| E1-F3-H3 | Mostrar os nomes das áreas sempre do mesmo jeito (ponta solta do aceite da H2, `produto`) | 1 PR | frontend / leve | a fazer (logo antes da H1) | E1-F3-H2 | enxuto (só exibição; não muda o dado guardado) | baixo |
+| E1-F3-H1 | Ver as tarefas de uma área | 1 PR | frontend / médio | a fazer (próxima) | E1-F2-H1, E1-F3-H2 | enxuto | médio |
 
 - [ ] Áreas iniciais (confirmado pela PO, D11): faculdade, trabalho, casa; todas configuráveis.
 - [ ] A aba Áreas lista tarefas por área, com pendentes primeiro.
@@ -301,6 +302,9 @@ História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje aca
 - [ ] Remover uma área **com tarefas** pergunta o que fazer com elas (D24): "remover a área e manter as tarefas" (ficam em "Sem área" e continuam na tela do dia) ou "remover a área e apagar as tarefas" (avisa que não dá para desfazer), mais "Cancelar". Área sem tarefas remove direto.
 - [ ] Existe o grupo "Sem área" para tarefas órfãs, sempre com nome e ícone próprios; ele não pode ser removido.
 - [ ] Cada área mantém etiqueta, ícone e cor.
+- Ponta solta do aceite da E1-F3-H2 (`produto`, PR 44), decidida sem perguntar à PO por ser pequena e reversível:
+  - **E1-F3-H3, Mostrar os nomes das áreas sempre do mesmo jeito**: Como usuária, quero ver o nome de cada área escrito igual em todas as telas, para o app parecer arrumado. Critérios: [ ] faculdade, trabalho e casa aparecem com inicial maiúscula tanto em Gerenciar áreas quanto nos chips e cartões; [ ] nome que a usuária digitar aparece como ela escreveu; [ ] o dado guardado e a cópia dos dados não mudam (só a exibição); [ ] ao tentar usar "Sem área" como nome, o aviso diz que o nome é reservado, em vez de "Já existe uma área com esse nome."; [ ] funciona no celular; [ ] tem teste automatizado. Entra antes da E1-F3-H1 para a visão por área já nascer com os nomes certos.
+  - **Aba Áreas "Em construção"**: aceita como estava planejado. Quem cria uma área já a vê nos chips da aba Nova e na Gerenciar; a lista de tarefas por área vem na E1-F3-H1 (próxima). Não vira história nova; só não deve ficar muito tempo parada: a H1 é a próxima da fila.
 - Nota para a E4: quando as rotinas existirem (E4-F1), remover uma área também precisa perguntar o que fazer com as rotinas dela (manter em "Sem área" ou apagar, D39 e D24); entra como critério da E4-F1-H1 ou de uma história própria então.
 
 ### E1-F4 Facilitar o hábito (ideia nova aprovada)
@@ -480,7 +484,11 @@ Ainda abertas:
 
 ## Dívida técnica
 
-- Extrair `folha-base.js` (abrir, inert, Tab, Esc) quando surgir a terceira folha; hoje o mesmo código se repete em `editar.js` e `folha-restaurar.js`.
+- ~~Extrair `folha-base.js` (abrir, inert, Tab, Esc) quando surgir a terceira folha.~~ Paga na E1-F3-H2: `componentes-folha.js` (`criarFolha`) é usado por `editar.js`, `folha-restaurar.js` e as folhas das áreas.
+
+- Cópias antigas de `criarIcone` (classe fixa `icone` ou `icone-botao`) em `componentes-form.js`, `bloco-dados.js` e `abas.js`: trocar por `criarIcone(desenho, classe)` de `app/js/telas/icone.js`.
+
+- `--casa` (marrom) também é usada como cor de ERRO (`.erro`, `.erro-geral`, botões de apagar) em `componentes.css`: criar uma variável própria (ex.: `--erro`) para que mudar a cor da área Casa não mude a cor dos avisos de erro.
 
 ## Pendências
 

@@ -8,14 +8,11 @@
 //
 // Segurança: todo texto entra com textContent (a data vem do arquivo, mas já foi conferida).
 import { formatarParaExibir } from '../dados/datas.js';
+import { contar } from './texto.js';
+import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 
 // Mensagem única para falha ao gravar (usada aqui e no bloco-dados.js).
 export const ERRO_GRAVAR = 'Não consegui guardar a cópia. Seus dados continuam como estavam. Libere espaço no aparelho e tente de novo.';
-
-// "1 tarefa" / "2 tarefas" (zero aparece como "0 tarefas").
-function contar(n, singular, plural) {
-  return `${n} ${n === 1 ? singular : plural}`;
-}
 
 // "Cópia de 16 de dezembro: 42 tarefas, 3 rotinas e 3 áreas." (ou "Cópia sem data: ...").
 export function textoResumo(resumo) {
@@ -24,24 +21,12 @@ export function textoResumo(resumo) {
     + `${contar(resumo.rotinas, 'rotina', 'rotinas')} e ${contar(resumo.areas, 'área', 'áreas')}.`;
 }
 
-function criarBotao(texto, classe) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = classe;
-  b.textContent = texto;
-  return b;
-}
-
 export function abrirFolhaRestaurar({ resumo, aoSubstituir, focoAoFechar, aoFechar }) {
   let ocupado = false; // true enquanto grava (trava contra duplo toque)
 
-  // ---- Estrutura: fundo escurecido + folha (role=dialog) ----
-  const fundo = document.createElement('div');
-  fundo.className = 'fundo-folha';
-  const folha = document.createElement('div');
-  folha.className = 'folha';
-  folha.setAttribute('role', 'dialog');
-  folha.setAttribute('aria-modal', 'true');
+  // Mecânica comum (fundo, inert, Tab preso, Esc, foco de volta) vem de componentes-folha.js.
+  const f = criarFolha({ focoAoFechar, aoFechar, estaOcupada: () => ocupado });
+  const folha = f.folha;
 
   const titulo = document.createElement('h2');
   titulo.id = 'folha-restaurar-titulo';
@@ -61,8 +46,8 @@ export function abrirFolhaRestaurar({ resumo, aoSubstituir, focoAoFechar, aoFech
   folha.setAttribute('aria-labelledby', titulo.id);
   folha.setAttribute('aria-describedby', `${textoDoResumo.id} ${aviso.id}`);
 
-  const cancelar = criarBotao('Cancelar', 'botao-secundario');
-  const substituir = criarBotao('Substituir meus dados', 'botao-salvar');
+  const cancelar = criarBotaoFolha('Cancelar', 'botao-secundario');
+  const substituir = criarBotaoFolha('Substituir meus dados', 'botao-salvar');
   const linhaBotoes = document.createElement('div');
   linhaBotoes.className = 'botoes-folha botoes-restaurar'; // no celular estreito ficam empilhados
   linhaBotoes.append(cancelar, substituir);
@@ -74,56 +59,9 @@ export function abrirFolhaRestaurar({ resumo, aoSubstituir, focoAoFechar, aoFech
   erro.setAttribute('aria-live', 'polite');
 
   folha.append(titulo, textoDoResumo, aviso, linhaBotoes, erro);
-  fundo.append(folha);
+  f.abrir(cancelar); // o foco começa em Cancelar (o botão seguro)
 
-  // ---- Abrir: trava as telas de trás e põe o foco em Cancelar ----
-  const telasDeTras = [document.getElementById('telas'), document.getElementById('abas')].filter(Boolean);
-  for (const el of telasDeTras) el.inert = true;
-  document.body.classList.add('folha-aberta');
-  document.body.append(fundo);
-  cancelar.focus();
-
-  // ---- Fechar ----
-  let fechada = false;
-  function fechar(resultado) {
-    if (fechada) return;
-    fechada = true;
-    document.removeEventListener('keydown', aoTeclar);
-    fundo.remove();
-    for (const el of telasDeTras) el.inert = false;
-    document.body.classList.remove('folha-aberta');
-    if (focoAoFechar && focoAoFechar.isConnected) focoAoFechar.focus({ preventScroll: true });
-    if (aoFechar) aoFechar(resultado);
-  }
-
-  // Esc cancela; Tab fica preso dentro da folha.
-  function aoTeclar(e) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      if (!ocupado) fechar('cancelou');
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const itens = [cancelar, substituir].filter((b) => !b.disabled);
-    if (itens.length === 0) { e.preventDefault(); return; }
-    const primeiro = itens[0];
-    const ultimo = itens[itens.length - 1];
-    if (!folha.contains(document.activeElement)) {
-      e.preventDefault();
-      primeiro.focus();
-    } else if (e.shiftKey && document.activeElement === primeiro) {
-      e.preventDefault();
-      ultimo.focus();
-    } else if (!e.shiftKey && document.activeElement === ultimo) {
-      e.preventDefault();
-      primeiro.focus();
-    }
-  }
-  document.addEventListener('keydown', aoTeclar);
-
-  // Toque no fundo escurecido (fora da folha) = Cancelar.
-  fundo.addEventListener('click', (e) => { if (e.target === fundo && !ocupado) fechar('cancelou'); });
-  cancelar.addEventListener('click', () => { if (!ocupado) fechar('cancelou'); });
+  cancelar.addEventListener('click', () => { if (!ocupado) f.fechar('cancelou'); });
 
   // ---- Substituir: grava de verdade ----
   substituir.addEventListener('click', async () => {
@@ -141,7 +79,7 @@ export function abrirFolhaRestaurar({ resumo, aoSubstituir, focoAoFechar, aoFech
     }
     ocupado = false;
     if (resultado.ok) {
-      fechar('restaurou');
+      f.fechar('restaurou');
       return;
     }
     // Falhou: a folha continua aberta, os botões voltam e o foco vai ao Cancelar.
