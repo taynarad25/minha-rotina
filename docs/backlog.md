@@ -43,20 +43,21 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 5 | E1-F2-H1 Criar tarefa com título, área e data | passos 3 e 4 | Primeiro valor: registrar um prazo. |
 | 6 | E1-F1-H1 Ver atrasadas, hoje e amanhã | passo 5 | Maior dor: esquecer prazos. |
 | 7 | E1-F1-H4 Ver as tarefas futuras | passo 6 | Enxergar datas distantes; tela nova, o `design` entra primeiro. |
-| 8 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 9 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Usa o "marcar como feita" (passo 9, já construído). |
-| 9 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída (em revisão). |
-| 10 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
-| 11 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 8, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
-| 12 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 13 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 12 | Rotinas aparecem na tela do dia. |
-| 14 | E1-F5-H2 Editar rotina | passo 12 | Corrigir erros. |
-| 15 | E1-F5-H3 Apagar rotina | passo 12 | Limpar rotinas. |
-| 16 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 17 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 16 | Visão por área. |
-| 18 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 9 e 13 | Hábito; só faz sentido com o "feita" funcionando. |
-| 19 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 8 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 10 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Usa o "marcar como feita" (passo 10, já construído). Cria o campo `feitaEm`. |
+| 9 | E1-F1-H7 Ver o histórico de tarefas feitas | passo 8 | Histórico completo de todas as feitas (pedido da PO, nota em D28); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 8. |
+| 10 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída (em revisão). |
+| 11 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
+| 12 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 8, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
+| 13 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 14 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 13 | Rotinas aparecem na tela do dia. |
+| 15 | E1-F5-H2 Editar rotina | passo 13 | Corrigir erros. |
+| 16 | E1-F5-H3 Apagar rotina | passo 13 | Limpar rotinas. |
+| 17 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 18 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 17 | Visão por área. |
+| 19 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 10 e 14 | Hábito; só faz sentido com o "feita" funcionando. |
+| 20 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
-Núcleo útil (passos 1 a 11): já resolve "esquecer prazos" e protege os dados. O resto refina.
+Núcleo útil (passos 1 a 12): já resolve "esquecer prazos" e protege os dados. O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -69,10 +70,10 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 19 histórias, ou cerca de 31 a 36h.
-- Núcleo útil (passos 1 a 11): cerca de 18 a 20h, ou 4 dias de férias (9 a 10 dias de 2h).
-- Etapa 1 inteira: cerca de 31 a 36h, ou 6 a 8 dias de férias (16 a 18 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 19, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 20 histórias, ou cerca de 33 a 38h.
+- Núcleo útil (passos 1 a 12): cerca de 20 a 22h, ou 4 a 5 dias de férias (10 a 11 dias de 2h).
+- Etapa 1 inteira: cerca de 33 a 38h, ou 7 a 8 dias de férias (17 a 19 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 20, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
@@ -134,6 +135,7 @@ História H5: Como usuária, quero baixar uma cópia dos meus dados, para não p
 | E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | em revisão | E1-F2-H1 | enxuto | médio |
 | E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | a fazer | E1-F1-H1 | enxuto (só lê dados) | médio |
 | E1-F1-H6 | Ver as tarefas feitas hoje na tela Dia (bloco novo: `design` primeiro, entra no artefato, quadro Dia, antes de implementar; muda o modelo de dados, `arquiteto` decide) | 1 PR | design / médio, arquiteto / forte, depois frontend / médio | a fazer | E1-F1-H4, E1-F2-H2 | completo (pode mudar o modelo de dados: arquiteto + segurança) | médio |
+| E1-F1-H7 | Ver o histórico de tarefas feitas (tela nova: `design` primeiro, entra no artefato antes de implementar; depende do campo `feitaEm`, criado na E1-F1-H6) | 1 PR | design / médio, depois frontend / médio (arquiteto / forte decide a paginação e as tarefas sem data) | a fazer | E1-F1-H6 | completo (depende de `feitaEm`, dado guardado) | médio |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
 
 História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
@@ -252,7 +254,7 @@ História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para
 
 ## E2 Registrar a terapia no aparelho (esboço, sem critérios de aceite)
 
-Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5): é o portão E2-F0-H1 abaixo. Decisões da PO sobre a E2 já tomadas: D13 a D16, e D18 (começa nas férias, depois do passo 18 do E1). Critérios de aceite ainda a detalhar. Não entra no E1. O formato do registro com a terapeuta segue pendente e não bloqueia a base de PIN e criptografia.
+Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5): é o portão E2-F0-H1 abaixo. Decisões da PO sobre a E2 já tomadas: D13 a D16, e D18 (começa nas férias, depois do passo 19 do E1). Critérios de aceite ainda a detalhar. Não entra no E1. O formato do registro com a terapeuta segue pendente e não bloqueia a base de PIN e criptografia.
 
 Todas as histórias da E2 são **fluxo completo** (dados sensíveis de terapia); custo em tokens segue o padrão do modelo (leve = baixo, médio = médio, forte = alto).
 
