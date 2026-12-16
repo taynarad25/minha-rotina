@@ -4,6 +4,7 @@ import { criarTela as criarDia } from './telas/dia.js';
 import { criarTela as criarAreas } from './telas/areas.js';
 import { criarTela as criarTerapia } from './telas/terapia.js';
 import { criarTela as criarNova } from './telas/nova.js';
+import { criarTela as criarProximas } from './telas/proximas.js';
 
 // Ícones de traço simples (SVG inline). O texto ao lado diz o nome; o ícone é só enfeite.
 const ICONES = {
@@ -75,9 +76,67 @@ export function iniciarAbas(main, nav) {
     agendarSumico(duracao);
   }
 
+  // ---- Subtela "Próximas" (não é uma aba; a aba Dia continua marcada) ----
+  // Ela ganha uma entrada no histórico do navegador: o "voltar" do aparelho volta ao Dia
+  // em vez de sair do app.
+  const proximas = criarProximas({ voltar: voltarDeProximas });
+  proximas.hidden = true;
+  main.append(proximas);
+  let emProximas = false;
+  let rolagemDia = 0;         // posição do Dia, para devolver ao voltar
+  let ignorarPopstate = false; // true quando NÓS chamamos history.back() de propósito
+
+  function abrirProximas() {
+    rolagemDia = window.scrollY;
+    emProximas = true;
+    history.pushState({ proximas: true }, '');
+    telas.dia.hidden = true;
+    proximas.hidden = false;
+    proximas.atualizar();
+    window.scrollTo(0, 0);
+    proximas.titulo.focus({ preventScroll: true });
+  }
+
+  // Mostra o Dia de novo (rolagem mantida, foco no botão "Ver próximas tarefas").
+  function mostrarDiaDeProximas() {
+    emProximas = false;
+    proximas.hidden = true;
+    telas.dia.hidden = false;
+    window.scrollTo(0, rolagemDia);
+    telas.dia.atualizar({ manterRolagem: true });
+    telas.dia.botaoProximas.focus({ preventScroll: true });
+  }
+
+  // Botão Voltar e aba Dia: voltam pelo histórico (o popstate faz o resto).
+  function voltarDeProximas() {
+    history.back();
+  }
+
+  window.addEventListener('popstate', (e) => {
+    if (ignorarPopstate) { ignorarPopstate = false; return; }
+    if (emProximas && !(e.state && e.state.proximas)) mostrarDiaDeProximas();
+    else if (!emProximas && e.state && e.state.proximas) abrirProximas2();
+  });
+  // "Avançar" do aparelho até Próximas: abre sem criar outra entrada no histórico.
+  function abrirProximas2() {
+    rolagemDia = 0; // o Dia não estava na tela: ao voltar, começa do topo
+    emProximas = true;
+    // Esconde TODAS as telas (o "Avançar" pode vir de outra aba) e marca a aba Dia.
+    for (const aba of ABAS) {
+      telas[aba.id].hidden = true;
+      if (aba.id === 'dia') botoes[aba.id].setAttribute('aria-current', 'page');
+      else botoes[aba.id].removeAttribute('aria-current');
+    }
+    proximas.hidden = false;
+    proximas.atualizar();
+    window.scrollTo(0, 0);
+  }
+  // Ao carregar a página, descarta um estado "proximas" que sobrou de antes de recarregar.
+  history.replaceState(null, '');
+
   for (const aba of ABAS) {
     // Tela: fica escondida (atributo hidden) até a aba ser tocada.
-    const tela = aba.criar({ avisar, irParaDia: () => abrir('dia') });
+    const tela = aba.criar({ avisar, irParaDia: () => abrir('dia'), abrirProximas });
     tela.hidden = true;
     main.append(tela);
     telas[aba.id] = tela;
@@ -100,6 +159,14 @@ export function iniciarAbas(main, nav) {
 
   // Mostra só a tela escolhida e marca a aba ativa com aria-current.
   function abrir(id) {
+    if (emProximas) {
+      if (id === 'dia') { voltarDeProximas(); return; } // aba Dia dentro de Próximas = voltar
+      // Outra aba: sai de Próximas e consome a entrada do histórico sem reagir ao popstate.
+      emProximas = false;
+      proximas.hidden = true;
+      ignorarPopstate = true;
+      history.back();
+    }
     for (const aba of ABAS) {
       const ativa = aba.id === id;
       telas[aba.id].hidden = !ativa;
