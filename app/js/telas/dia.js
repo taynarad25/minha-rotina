@@ -7,7 +7,7 @@
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { ICONES_AREA } from './areas-visual.js';
 import { abrirFolhaEditar } from './editar.js';
-import { hoje, amanha, somarDias, lerData, formatarParaExibir } from '../dados/datas.js';
+import { hoje, amanha, somarDias, formatarParaExibir } from '../dados/datas.js';
 
 // Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
 const CORES_AREA = {
@@ -35,9 +35,9 @@ function saudacao() {
   return 'Boa noite';
 }
 
-// Ex.: "terça-feira, 15 de dezembro" (dia local do aparelho).
+// Ex.: "Terça-feira, 15 de dezembro" (dia local do aparelho).
 function dataPorExtenso() {
-  return lerData(hoje()).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return formatarParaExibir(hoje(), { comDiaDaSemana: true });
 }
 
 // Descobre nome, ícone e cor da área de uma tarefa.
@@ -58,9 +58,7 @@ export function descreverArea(areaId, areasPorId) {
 // "ontem" ou "12 de dezembro" (com o ano se não for o ano atual).
 function dataAtrasada(texto) {
   if (texto === somarDias(hoje(), -1)) return 'ontem';
-  const mesmoAno = texto.slice(0, 4) === hoje().slice(0, 4);
-  const opcoes = mesmoAno ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' };
-  return lerData(texto).toLocaleDateString('pt-BR', opcoes);
+  return formatarParaExibir(texto);
 }
 
 // Texto de erro quando o navegador não deixa gravar (mesmo texto da tela Nova).

@@ -4,17 +4,8 @@
 // Dados da usuária entram só com textContent (dentro do criarCartao).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { abrirFolhaEditar } from './editar.js';
-import { hoje, amanha, lerData } from '../dados/datas.js';
+import { amanha, formatarParaExibir } from '../dados/datas.js';
 import { criarCartao, criarIcone, ERRO_SALVAR } from './dia.js';
-
-// "Sexta-feira, 18 de dezembro" (com " de AAAA" se o ano não for o atual).
-function rotuloData(texto) {
-  const mesmoAno = texto.slice(0, 4) === hoje().slice(0, 4);
-  const opcoes = { weekday: 'long', day: 'numeric', month: 'long' };
-  if (!mesmoAno) opcoes.year = 'numeric';
-  const extenso = lerData(texto).toLocaleDateString('pt-BR', opcoes);
-  return extenso.charAt(0).toUpperCase() + extenso.slice(1);
-}
 
 // voltar(): função do abas.js que leva de volta ao Dia.
 // avisar(texto, opções): aviso curto do abas.js (devolve o botão Desfazer, se houver).
@@ -162,7 +153,7 @@ export function criarTela({ voltar, avisar } = {}) {
       const blocos = [];
       for (const data of [...grupos.keys()].sort()) {
         const h2 = document.createElement('h2');
-        h2.textContent = rotuloData(data);
+        h2.textContent = formatarParaExibir(data, { comDiaDaSemana: true });
         const lista = document.createElement('ul');
         lista.className = 'lista-cartoes';
         for (const t of grupos.get(data)) lista.append(criarCartao(t, areasPorId, acoes));
