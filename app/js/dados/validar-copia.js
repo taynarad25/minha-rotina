@@ -103,11 +103,14 @@ function limparArea(item, id, rotulo) {
 }
 
 // areaId que não existe nas áreas da cópia vira "sem área" (null); isso não é erro.
+// O id da área é gravado SEM espaços nas pontas (trim), então o areaId recebe o mesmo
+// tratamento antes de comparar; assim " a1 " continua ligado à área "a1".
 function areaIdLimpo(item, idsDeAreas, rotulo) {
   const v = campo(item, 'areaId');
   if (v === undefined || v === null) return null;
   if (typeof v !== 'string') recusar(`${rotulo}: "areaId" não é texto`);
-  return idsDeAreas.has(v) ? v : null;
+  const limpo = v.trim();
+  return idsDeAreas.has(limpo) ? limpo : null;
 }
 
 function limparTarefa(item, id, rotulo, idsDeAreas) {
