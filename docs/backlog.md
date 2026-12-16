@@ -50,18 +50,19 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 12 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
 | 13 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
 | 14 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 9, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
-| 15 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 16 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 15 | Rotinas aparecem na tela do dia. |
-| 17 | E1-F5-H2 Editar rotina | passo 15 | Corrigir erros. |
-| 18 | E1-F5-H3 Apagar rotina | passo 15 | Limpar rotinas. |
-| 19 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 20 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 19 | Visão por área. |
-| 21 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 16 | Hábito; só faz sentido com o "feita" funcionando. |
-| 22 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 15 | E1-F2-H6 Restaurar uma cópia dos dados (pedido da PO, 16/12; antecipada da ideia futura "importar cópia") | passo 14 | Sem restaurar, a cópia não protege: se o navegador apagar os dados, o arquivo não volta ao app. Vem logo depois da exportação. |
+| 16 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 17 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 16 | Rotinas aparecem na tela do dia. |
+| 18 | E1-F5-H2 Editar rotina | passo 16 | Corrigir erros. |
+| 19 | E1-F5-H3 Apagar rotina | passo 16 | Limpar rotinas. |
+| 20 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 21 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 20 | Visão por área. |
+| 22 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 17 | Hábito; só faz sentido com o "feita" funcionando. |
+| 23 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
 Nota: os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
 
-Núcleo útil (passos 1 a 14): já resolve "esquecer prazos" e protege os dados. O resto refina.
+Núcleo útil (passos 1 a 15): já resolve "esquecer prazos" e protege os dados (exportar e restaurar). O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -74,10 +75,10 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 22 histórias, ou cerca de 36 a 41h (a E1-F0-H4 ficou mais barata, cerca de 1h a 1h30, sem o cálculo de fuso).
-- Núcleo útil (passos 1 a 14): cerca de 23 a 25h, ou 5 dias de férias (12 dias de 2h).
-- Etapa 1 inteira: cerca de 36 a 41h, ou 8 dias de férias (18 a 21 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 22, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 23 histórias, ou cerca de 38 a 43h (a E1-F0-H4 ficou mais barata, cerca de 1h a 1h30, sem o cálculo de fuso; a E1-F2-H6 soma cerca de 2h).
+- Núcleo útil (passos 1 a 15): cerca de 25 a 27h, ou 5 a 6 dias de férias (13 a 14 dias de 2h).
+- Etapa 1 inteira: cerca de 38 a 43h, ou 8 a 9 dias de férias (19 a 22 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 23, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
@@ -126,6 +127,7 @@ História H4 (nome: "Mostrar as datas por extenso de forma consistente"): Como u
 | E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | feita | E1-F1-H1 | completo | baixo |
 | E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | feita | E1-F2-H1 | completo | médio |
 | E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | em revisão | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
+| E1-F2-H6 | Restaurar uma cópia dos dados (pedido da PO, 16/12) | 1 PR | arquiteto / forte (validação e troca "tudo ou nada"), depois frontend / médio; `seguranca` revisa | a fazer | E1-F2-H5 (usa o mesmo formato de arquivo, D33) | completo (grava dados e lê arquivo externo não confiável) | médio |
 
 História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
 - [ ] Dados permanecem após fechar e reabrir.
@@ -153,7 +155,24 @@ História H5: Como usuária, quero baixar uma cópia dos meus dados, para não p
 - [ ] Mensagem de confirmação após baixar.
 - [ ] Nada é enviado para a internet.
 - Ressalva para o `seguranca`: quando a E2 existir, a cópia que incluir terapia deve ser cifrada (nunca em texto aberto); revisar antes de incluir terapia.
-- Pergunta futura (sem história por ora): "importar cópia" para restaurar os dados num aparelho novo ou após limpeza. Faz sentido, mas só depois de a exportação existir e de a PO dizer se quer.
+- "Importar cópia" deixou de ser ideia futura: a PO apontou que exportar sem importar não protege (se o navegador apagar os dados, ela tem o arquivo e não consegue recolocá-lo no app). Virou a história E1-F2-H6, logo abaixo.
+
+História H6 (nome: "Restaurar uma cópia dos dados"): Como usuária, quero recolocar no app uma cópia que baixei, para recuperar meus dados se o navegador for limpo ou se eu trocar de aparelho.
+- [ ] Botão "Restaurar cópia" no bloco "Meus dados" (fim da tela Dia), junto de "Baixar cópia dos meus dados"; alvo de toque de 48px.
+- [ ] Ao tocar, ela escolhe um arquivo `.json` no próprio aparelho.
+- [ ] O app valida o arquivo antes de qualquer coisa: formato, versão e tipos dos campos (mesma regra do armazenamento, D33).
+- [ ] Arquivo inválido, quebrado ou de outra origem (não é cópia deste app) é recusado com mensagem calma, sem culpa, e nada muda nos dados do aparelho.
+- [ ] Arquivo de versão mais nova que a do app é recusado, com explicação simples ("esta cópia é de uma versão mais nova do app; atualize o app e tente de novo").
+- [ ] Arquivo válido: o app mostra um resumo ("X tarefas, Y rotinas, cópia de 15 de dezembro de 2026", data por extenso, regra da E1-F0-H4) e pede confirmação antes de mudar qualquer coisa.
+- [ ] Comportamento recomendado: **substitui** tudo que está no aparelho. O aviso de confirmação diz com clareza o que se perde ("as tarefas e rotinas de agora serão trocadas pelas da cópia"), e há "Cancelar".
+- [ ] Depois de restaurar, as telas Dia, Próximas e histórico mostram os dados da cópia, sem precisar recarregar a página à mão.
+- [ ] Tudo ou nada: se algo falhar no meio, os dados anteriores continuam intactos (nunca ficam pela metade); a mensagem avisa que nada foi alterado.
+- [ ] Nada é enviado à internet; o arquivo é lido só no aparelho.
+- [ ] Nenhum dado de terapia nesta etapa (a cópia não traz terapia; se o arquivo trouxer, é ignorado ou recusado, decisão do `arquiteto`).
+- [ ] Testes cobrem: arquivo válido, arquivo quebrado, arquivo de outra origem, versão mais nova, falha no meio (dados antigos preservados) e cancelamento.
+- Fluxo COMPLETO: grava dados e lê arquivo externo não confiável; `arquiteto` e `seguranca` revisam (tratar o arquivo como entrada não confiável: tipos, tamanhos, textos). Custo médio.
+- Limite: esta história restaura num aparelho de cada vez. Manter dois aparelhos em dia sozinho (celular e computador) continua sendo a sincronização da E3 (nuvem); até lá, é preciso baixar num aparelho e restaurar no outro, manualmente.
+- Pergunta de negócio para a PO (ABERTA, não decidida): ao restaurar, **substituir tudo** (recomendado: simples, previsível, sem tarefas duplicadas) ou **mesclar** com o que já existe (mais complexo: exige decidir o que fazer com tarefas repetidas ou alteradas dos dois lados)? Os critérios acima assumem "substituir" até ela responder.
 
 ### E1-F1 Ver o dia
 
@@ -289,6 +308,7 @@ Por que "completo" quando não é óbvio:
 - E1-F0-H2: base do app, com `sw.js` (cache) e `.gitignore`/segredos; tudo roda em cima dela.
 - E1-F2-H2, E1-F5-H2, E1-F5-H3: pequenas, mas gravam ou apagam dados guardados.
 - E1-F1-H2: o "Fui" grava estado guardado.
+- E1-F2-H6: restaurar substitui os dados guardados e lê um arquivo externo não confiável.
 - E1-F1-H5: marcar, editar e apagar nas Próximas grava dados guardados.
 - E1-F3-H2: criar, renomear e remover área mexe em dados guardados (remover área com tarefas).
 - E1-F4-H2: manifesto e instalação mexem na publicação.

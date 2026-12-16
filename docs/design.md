@@ -81,6 +81,33 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 - Foco e leitor de tela: o foco fica no botão depois de baixar; Enter e Espaço ativam; anel de foco 3px visível. Rótulo fixo "Baixar cópia dos meus dados"; o aviso é lido pela região polite. Nome do arquivo sugerido: `minha-rotina-AAAA-MM-DD.json`.
 - Largura: coluna de 720px centrada; botão ocupa a coluna, sem rolagem lateral.
 
+## Restaurar cópia dos dados (D22, continuação do Baixar)
+
+- Onde: no bloco "Meus dados", logo abaixo de "Baixar cópia dos meus dados", com 12px de espaço entre os dois. Texto de apoio 16px #52606D acima dos botões passa a dizer, no fim: "Para trazer uma cópia de volta, use Restaurar cópia."
+- Botão: igual ao Baixar (secundário, largura total, 48px, texto 16px, fundo branco, borda 2px #2F5D8A, texto #2F5D8A), rótulo "Restaurar cópia", ícone de seta para cima. O Baixar fica primeiro e o Restaurar depois (o mais usado vem antes).
+- Passo 1, escolher: 1 toque abre o seletor de arquivos do aparelho (só .json). Se a usuária fechar o seletor sem escolher, nada acontece e o foco continua no botão.
+- Passo 2, confirmar (folha de confirmação já existente, a mesma mecânica de apagar tarefa: fundo escurecido, telas de trás inertes, Tab preso, Esc = Cancelar):
+  - Título 20px: "Restaurar esta cópia?"
+  - Resumo 16px, em destaque (fundo #F1F4F0, 12px de margem interna): "Cópia de 16 de dezembro: 42 tarefas, 3 rotinas e 3 áreas." (data do arquivo; singular quando for 1: "1 tarefa"; zero aparece como "0 rotinas"). Sem data no arquivo: "Cópia sem data: ...".
+  - Aviso 16px, ícone ⚠ em #8A5A12 (nunca vermelho), texto: "Isso substitui o que está neste aparelho agora. O que você tem aqui e não está nesta cópia será perdido. Se tiver dúvida, baixe uma cópia atual antes."
+  - Dois botões de 48px lado a lado (no celular estreito, empilhados, Cancelar em cima): "Cancelar" (secundário, o seguro, recebe o foco inicial) e "Substituir meus dados" (primário azul #2F5D8A, texto branco; não é vermelho: a ação é pedida pela usuária, só precisa de atenção). O texto do botão repete a consequência, não usar só "Sim" ou "OK".
+  - Esc ou toque fora: cancela, sem mudar nada, o foco volta ao botão "Restaurar cópia".
+- Durante a troca: o botão "Substituir meus dados" fica desabilitado e mostra "Restaurando..." (sem animação obrigatória); Cancelar fica desabilitado.
+- Sucesso: a folha fecha, todas as telas já aparecem atualizadas (Dia, Próximas, Feitas, Áreas) e um aviso neutro com ✓: "Cópia restaurada." (`aria-live="polite"`, ~6 s, sem Desfazer, sem som). Sem confete nem comemoração. O foco volta ao botão "Restaurar cópia".
+- Erro (arquivo não restaurado, nada muda; mensagem fixa abaixo dos botões, 16px, ícone ⚠ #8A5A12, `role="status"`, botão continua ativo para tentar de novo). Sempre dizer que os dados atuais ficaram como estavam e o que fazer:
+  - Arquivo inválido ou que não é uma cópia: "Não consegui ler este arquivo. Seus dados continuam como estavam. Escolha um arquivo baixado por este app (nome minha-rotina-...json)."
+  - Cópia de versão mais nova: "Esta cópia vem de uma versão mais nova do app. Seus dados continuam como estavam. Atualize o app (feche e abra de novo) e tente outra vez."
+  - Arquivo vazio ou sem nada para restaurar (0 tarefas, 0 rotinas e 0 áreas): "Esta cópia está vazia, então não troquei nada. Seus dados continuam como estavam. Escolha outra cópia."
+  - Falha ao gravar no aparelho (por exemplo, sem espaço): "Não consegui guardar a cópia. Seus dados continuam como estavam. Libere espaço no aparelho e tente de novo."
+  - Esses erros aparecem sem abrir a folha de confirmação (o arquivo é conferido antes do passo 2).
+- Foco e leitor de tela: botão com rótulo fixo "Restaurar cópia". A folha tem `role="dialog"`, `aria-modal`, rotulada pelo título; ao abrir, o leitor lê título, resumo e aviso (o aviso fica dentro da descrição da folha, `aria-describedby`) e o foco vai a "Cancelar". Enter e Espaço ativam; anel de foco 3px visível. Sucesso e erro lidos pela região polite. O input de arquivo fica escondido, acionado pelo botão (não aparece na ordem de Tab).
+- Toques: restaurar = 3 (Restaurar cópia, escolher arquivo, Substituir meus dados), sem contar a rolagem.
+- Largura: coluna de 720px; botões e folha ocupam a coluna (folha no máximo 720px, rodapé no celular), sem rolagem lateral.
+- Decisão de negócio pendente (D22): o que a restauração faz com o que já está no aparelho.
+  - Opção A (recomendada): substituir tudo pelo conteúdo da cópia. Simples de entender, bom para "apaguei o navegador" e para passar do computador para o celular (a cópia mais recente vale). Cuidado: ao usar dois aparelhos, o que foi feito só em um deles e não está na cópia se perde, por isso o aviso e a dica de baixar antes.
+  - Opção B: juntar a cópia com o que já está aqui (mantém o mais recente de cada item). Protege contra perda, mas é mais difícil de explicar e pode trazer de volta tarefas que a usuária apagou.
+  - Recomendação: A, com o aviso acima. Limitação que segue valendo (tom honesto, sem prometer): sem nuvem, os dois aparelhos só ficam iguais baixando e restaurando à mão; a sincronização automática é da etapa com Firebase.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -99,6 +126,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Ver o que já fiz hoje | 0 (bloco "Feitas hoje", rolar) |
 | Ver tudo o que já fiz | 1 (botão "Ver tarefas feitas") |
 | Baixar cópia dos dados | 1 (botão no fim da tela Dia, após rolar) |
+| Restaurar cópia dos dados | 3 (Restaurar cópia, escolher o arquivo, Substituir meus dados) |
 | Criar tarefa (aba Nova, título, salvar) | 3 |
 | Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
