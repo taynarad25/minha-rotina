@@ -99,6 +99,7 @@ export function criarTela({ voltar, avisar } = {}) {
     const id = tarefa.id;
     if (gravando.has(id)) return;
     gravando.add(id);
+    const feitaEmOriginal = tarefa.feitaEm; // guardado antes de desmarcar, para o Desfazer restaurar
     const ordem = idsNaTela();
     const posicao = ordem.indexOf(String(id));
     let resultado;
@@ -118,7 +119,7 @@ export function criarTela({ voltar, avisar } = {}) {
       duracao: 6000,
       aoAcionar: async () => {
         try {
-          if (!(await atualizarTarefa(id, { feita: true })) && avisar) avisar('Esta tarefa não existe mais.');
+          if (!(await atualizarTarefa(id, { feita: true, feitaEm: feitaEmOriginal })) && avisar) avisar('Esta tarefa não existe mais.');
         } catch (erro) {
           console.error('Falha ao gravar a tarefa.');
           if (avisar) avisar(ERRO_SALVAR);
