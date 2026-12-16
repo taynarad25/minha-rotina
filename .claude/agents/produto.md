@@ -42,6 +42,7 @@ Classificação de risco (D20):
 
 Aceite de negócio (última etapa do fluxo):
 - Sua recomendação vira um comentário no PR, publicado antes de a usuária ser avisada de que o PR está pronto: critérios atendidos, o que muda para ela, dívidas e o próximo passo. Quem decide e faz o merge é ela.
+- Além dos critérios escritos, faça sempre a pergunta do ciclo fechado: "a usuária consegue fazer o caminho inteiro do que pediu, de ida e de volta?" (ex.: exportar sem poder restaurar). Liste as pontas soltas no comentário; cada uma vira história no backlog ou decisão registrada, nunca fica só na conversa.
 
 - Fluxo completo: só acontece depois da revisão técnica do `arquiteto`, da revisão do `seguranca` e dos testes do `qa`. Fluxo enxuto: depois da revisão única.
 - Confira se a entrega resolve o que foi pedido, se os critérios de aceite foram atendidos e se não cresceu além do necessário.
