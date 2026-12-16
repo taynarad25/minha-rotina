@@ -203,6 +203,7 @@ História H6 (nome: "Restaurar uma cópia dos dados"): Como usuária, quero reco
 | E1-F1-H6 | Ver as tarefas feitas hoje na tela Dia (bloco novo: `design` primeiro, entra no artefato, quadro Dia, antes de implementar; muda o modelo de dados, `arquiteto` decide) | 1 PR | design / médio, arquiteto / forte, depois frontend / médio | em revisão | E1-F1-H4, E1-F2-H2 | completo (pode mudar o modelo de dados: arquiteto + segurança) | médio |
 | E1-F1-H7 | Ver o histórico de tarefas feitas (tela nova: `design` primeiro, entra no artefato antes de implementar; depende do campo `feitaEm`, criado na E1-F1-H6) | 1 PR | design / médio, depois frontend / médio (arquiteto / forte decide a paginação e as tarefas sem data) | em revisão | E1-F1-H6 | completo (depende de `feitaEm`, dado guardado) | médio |
 | E1-F1-H8 | Tirar a data repetida dos cartões de Hoje e Amanhã (pedido da PO, D36) | 1 PR | frontend / leve (sem tela nova: `design` só confere o resultado) | a fazer | E1-F0-H4 | enxuto (só muda o que aparece; não toca em dados) | baixo |
+| E1-F1-H9 | Mostrar "Tudo feito por hoje" quando as tarefas de hoje acabam (ponta solta do aceite da H8, `produto`) | 1 PR | frontend / leve | a fazer | E1-F1-H6, E1-F1-H8 | enxuto (só muda um texto; não toca em dados) | baixo |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
 
 História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
@@ -285,6 +286,13 @@ História H8 (nome: "Tirar a data repetida dos cartões de Hoje e Amanhã"): Com
 - [ ] Marcar, desmarcar e editar continuam funcionando como antes; nada muda nos dados guardados.
 - [ ] Funciona no celular, sem rolagem lateral; leitor de tela continua lendo título e área.
 - Fluxo enxuto (uma só revisão), custo baixo. Em dúvida sobre algum bloco, o `produto` decide (pequeno).
+
+História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje acabam"): Como usuária, quero ver uma mensagem de conclusão quando termino tudo de hoje, para não achar que o dia estava vazio.
+- [ ] Se o bloco Hoje não tem pendentes e há alguma tarefa em "Feitas hoje", o bloco Hoje mostra "Tudo feito por hoje." no lugar de "Nada para hoje."
+- [ ] Se não há pendentes nem feitas hoje, continua "Nada para hoje."
+- [ ] Ao desmarcar uma feita, a mensagem some e a tarefa volta ao bloco; funciona no celular, sem rolagem lateral.
+- [ ] Tem teste automatizado.
+- Origem: observação do `qa` no PR da H8 (efeito da D31). Pequena, decidida pelo `produto`; ordem: logo depois da H8.
 
 ### E1-F5 Cadastrar rotinas com data fixa (D12)
 
