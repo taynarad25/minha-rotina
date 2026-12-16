@@ -9,17 +9,9 @@
 // Segurança: o título da usuária entra na tela só com textContent/value.
 import { atualizarTarefa, apagarTarefa } from '../dados/repositorio.js';
 import { criarCamposTarefa } from './componentes-form.js';
+import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 
 const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
-
-// Cria um botão simples de texto.
-function criarBotao(texto, classe) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = classe;
-  b.textContent = texto;
-  return b;
-}
 
 // Cria um parágrafo de erro geral (anunciado por leitor de tela).
 function criarErroGeral() {
@@ -30,22 +22,25 @@ function criarErroGeral() {
   return p;
 }
 
-// Nota: a mecânica da folha (fundo escurecido, inert, Tab preso, Esc, foco de volta) será extraída
-// para componentes-folha.js quando as rotinas (E1-F5) precisarem dela. Ainda não: só há uma folha.
 export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
   const campos = criarCamposTarefa('editar');
   let ocupado = false; // true enquanto grava ou apaga (trava contra duplo toque)
+  let fechada = false; // vira true quando a folha fecha (para não devolver foco a uma folha que sumiu)
   // Quem recebe o foco ao fechar (no Safari tocar num botão não o foca, então o dia.js informa qual é).
   const focoAnterior = focoAoFechar || document.activeElement;
 
-  // ---- Estrutura: fundo escurecido + folha (role=dialog) ----
-  const fundo = document.createElement('div');
-  fundo.className = 'fundo-folha';
-
-  const folha = document.createElement('div');
-  folha.className = 'folha';
-  folha.setAttribute('role', 'dialog');
-  folha.setAttribute('aria-modal', 'true');
+  // A mecânica da folha (fundo escurecido, inert, Tab preso, Esc, foco de volta) vem de
+  // componentes-folha.js. Aqui o Esc, na confirmação, só volta para a edição; e tocar no
+  // fundo NÃO cancela (para não perder o que ela digitou sem querer).
+  const f = criarFolha({
+    focoAoFechar: focoAnterior,
+    aoFechar: (resultado) => { fechada = true; if (aoFechar) aoFechar(resultado); },
+    estaOcupada: () => ocupado,
+    aoEsc: () => { if (!confirmacao.hidden) voltarParaEdicao(); else f.fechar('cancelou'); },
+    fundoFecha: false,
+  });
+  const folha = f.folha;
+  const fechar = f.fechar;
 
   // ---- Visão 1: formulário de edição ----
   const form = document.createElement('form');
@@ -55,13 +50,13 @@ export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
   tituloFolha.textContent = 'Editar tarefa';
 
   const erroSalvar = criarErroGeral();
-  const cancelar = criarBotao('Cancelar', 'botao-secundario');
-  const salvar = criarBotao('Salvar', 'botao-salvar');
+  const cancelar = criarBotaoFolha('Cancelar', 'botao-secundario');
+  const salvar = criarBotaoFolha('Salvar', 'botao-salvar');
   salvar.type = 'submit';
   const linhaBotoes = document.createElement('div');
   linhaBotoes.className = 'botoes-folha';
   linhaBotoes.append(cancelar, salvar);
-  const apagar = criarBotao('Apagar tarefa', 'botao-apagar-tarefa');
+  const apagar = criarBotaoFolha('Apagar tarefa', 'botao-apagar-tarefa');
 
   form.append(tituloFolha, ...campos.blocos, erroSalvar, linhaBotoes, apagar);
 
@@ -75,8 +70,8 @@ export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
   const aviso = document.createElement('p');
   aviso.textContent = 'Não dá para desfazer.';
   const erroApagar = criarErroGeral();
-  const manter = criarBotao('Manter', 'botao-salvar'); // o principal é o seguro
-  const confirmarApagar = criarBotao('Apagar', 'botao-perigo');
+  const manter = criarBotaoFolha('Manter', 'botao-salvar'); // o principal é o seguro
+  const confirmarApagar = criarBotaoFolha('Apagar', 'botao-perigo');
   const linhaConfirma = document.createElement('div');
   linhaConfirma.className = 'botoes-folha';
   linhaConfirma.append(manter, confirmarApagar);
@@ -84,61 +79,13 @@ export function abrirFolhaEditar({ tarefa, avisar, aoFechar, focoAoFechar }) {
 
   folha.setAttribute('aria-labelledby', tituloFolha.id);
   folha.append(form, confirmacao);
-  fundo.append(folha);
 
   // Preenche com os dados atuais. As áreas chegam de forma assíncrona; "definir" vale
   // mesmo antes disso (a área da tarefa fica marcada quando os chips aparecerem).
   campos.definir(tarefa);
 
-  // ---- Abrir: trava a tela de trás ----
-  const telasDeTras = [document.getElementById('telas'), document.getElementById('abas')].filter(Boolean);
-  for (const el of telasDeTras) el.inert = true; // as telas de trás (conteúdo e abas) não recebem foco nem toque
-  document.body.classList.add('folha-aberta'); // fundo não rola
-  document.body.append(fundo);
-  campos.inTitulo.focus();
-
-  // ---- Fechar ----
-  let fechada = false;
-  function fechar(resultado) {
-    if (fechada) return;
-    fechada = true;
-    document.removeEventListener('keydown', aoTeclar);
-    fundo.remove();
-    for (const el of telasDeTras) el.inert = false;
-    document.body.classList.remove('folha-aberta');
-    // Por padrão o foco volta a quem abriu; o dia.js pode mandar para outro lugar em aoFechar.
-    if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus({ preventScroll: true });
-    if (aoFechar) aoFechar(resultado);
-  }
-
-  // ---- Teclado: Esc fecha (ou volta, na confirmação) e Tab fica preso na folha ----
-  function aoTeclar(e) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      if (ocupado) return; // gravando ou apagando: espera terminar
-      if (!confirmacao.hidden) voltarParaEdicao();
-      else if (!ocupado) fechar('cancelou');
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const visao = confirmacao.hidden ? form : confirmacao;
-    const itens = [...visao.querySelectorAll('button, input, textarea')]
-      .filter((el) => !el.disabled && el.offsetParent !== null);
-    if (itens.length === 0) return;
-    const primeiro = itens[0];
-    const ultimo = itens[itens.length - 1];
-    if (!folha.contains(document.activeElement)) {
-      e.preventDefault();
-      primeiro.focus();
-    } else if (e.shiftKey && document.activeElement === primeiro) {
-      e.preventDefault();
-      ultimo.focus();
-    } else if (!e.shiftKey && document.activeElement === ultimo) {
-      e.preventDefault();
-      primeiro.focus();
-    }
-  }
-  document.addEventListener('keydown', aoTeclar);
+  // ---- Abrir: trava a tela de trás e põe o foco no título ----
+  f.abrir(campos.inTitulo);
 
   // ---- Aparência do Salvar ----
   function atualizarAparenciaSalvar() {

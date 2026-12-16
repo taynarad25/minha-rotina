@@ -8,7 +8,11 @@
 //   f.abrir(elementoComFocoInicial);
 //   f.fechar('salvou');   // aoFechar('salvou') é chamada depois que a folha some
 // "estaOcupada()" devolve true enquanto grava: Esc e toque no fundo são ignorados.
-export function criarFolha({ focoAoFechar, aoFechar, estaOcupada }) {
+// Opcionais:
+//   aoEsc()          = o que o Esc faz (padrão: fechar('cancelou')). Útil quando a folha tem
+//                      duas visões e o Esc deve só voltar da segunda para a primeira.
+//   fundoFecha       = false para o toque no fundo NÃO cancelar (padrão: true).
+export function criarFolha({ focoAoFechar, aoFechar, estaOcupada, aoEsc, fundoFecha = true }) {
   const fundo = document.createElement('div');
   fundo.className = 'fundo-folha';
   const folha = document.createElement('div');
@@ -36,11 +40,11 @@ export function criarFolha({ focoAoFechar, aoFechar, estaOcupada }) {
   function aoTeclar(e) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (!estaOcupada()) fechar('cancelou');
+      if (!estaOcupada()) { if (aoEsc) aoEsc(); else fechar('cancelou'); }
       return;
     }
     if (e.key !== 'Tab') return;
-    const itens = [...folha.querySelectorAll('button, input')].filter((el) => !el.disabled && !el.closest('[hidden]'));
+    const itens = [...folha.querySelectorAll('button, input, textarea')].filter((el) => !el.disabled && !el.closest('[hidden]'));
     if (itens.length === 0) { e.preventDefault(); return; }
     const primeiro = itens[0];
     const ultimo = itens[itens.length - 1];
@@ -56,7 +60,7 @@ export function criarFolha({ focoAoFechar, aoFechar, estaOcupada }) {
     }
   }
 
-  fundo.addEventListener('click', (e) => { if (e.target === fundo && !estaOcupada()) fechar('cancelou'); });
+  fundo.addEventListener('click', (e) => { if (fundoFecha && e.target === fundo && !estaOcupada()) fechar('cancelou'); });
 
   function abrir(focoInicial) {
     for (const el of telasDeTras) el.inert = true;
