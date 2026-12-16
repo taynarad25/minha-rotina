@@ -1,4 +1,4 @@
-# Como publicar o app no Cloudflare Pages
+# Como publicar o app no Cloudflare
 
 Este guia é para você fazer no navegador, uma vez só. Custa zero (plano gratuito). Depois disso, toda vez que um PR for aceito (merge) na `main`, o site atualiza sozinho em um ou dois minutos.
 
@@ -9,24 +9,24 @@ Este guia é para você fazer no navegador, uma vez só. Custa zero (plano gratu
 
 ## Passo a passo
 
-1. Abra https://dash.cloudflare.com/sign-up e crie uma conta gratuita (e-mail e senha, ou outro login que ele oferecer). Confirme o e-mail.
-2. No menu da esquerda, clique em **Workers & Pages**.
-3. Clique em **Create** (Criar) e depois na aba **Pages**.
-4. Clique em **Connect to Git** (Conectar ao Git) e escolha **GitHub**.
-5. O GitHub vai pedir autorização. Escolha **Only select repositories** (só repositórios selecionados) e marque somente `taynarad25/minha-rotina`. Confirme.
-6. Selecione o repositório `minha-rotina` e clique em **Begin setup**.
-7. Preencha assim (o resto deixe como está):
-   - **Project name**: `minha-rotina` (esse nome vira parte do endereço).
-   - **Production branch**: `main`.
-   - **Framework preset**: `None`.
-   - **Build command**: deixe vazio.
-   - **Build output directory**: `app`.
-   - **Environment variables** (variáveis de ambiente): não coloque nenhuma. Por enquanto o app não precisa de nenhuma.
-8. Clique em **Save and Deploy** (Salvar e publicar) e espere terminar (cerca de 1 minuto).
+O Cloudflare juntou "Workers" e "Pages". O caminho abaixo é o atual: o repositório já traz o arquivo `wrangler.jsonc`, que diz que o site é só a pasta `app/`.
+
+1. Entre em https://dash.cloudflare.com (se ainda não tiver conta, crie uma gratuita e confirme o e-mail).
+2. No menu (≡), toque em **Computação** e depois em **Workers e Pages**.
+3. Toque em **Criar aplicativo** e em **Do repositório Git**.
+4. Conecte o **GitHub**. Em acesso, escolha **Only select repositories** e marque somente `taynarad25/minha-rotina`.
+5. Na tela "Configure seu aplicativo":
+   - **Nome do projeto**: `minha-rotina` (vira parte do endereço; não troque depois).
+   - **Comando da build**: deixe vazio.
+   - **Comando de implantação**: deixe `npx wrangler deploy`.
+   - **Habilitar builds de preview**: desligue (evita endereços extras públicos para cada PR).
+   - **Proteger com Cloudflare Access**: deixe desligado (decisão D27: o login vem na E3).
+   - Não coloque variáveis de ambiente.
+6. Toque em **Implantar** e espere cerca de 1 minuto.
 
 ## O que você vai ver
 
-Um endereço parecido com `https://minha-rotina.pages.dev` (pode ter letras extras se o nome já existir). Abra no navegador: é o seu app.
+Um endereço parecido com `https://minha-rotina.SEU-USUARIO.workers.dev` (pode ter letras extras se o nome já existir). Abra no navegador: é o seu app.
 
 ## Como instalar no celular
 
@@ -45,7 +45,7 @@ Por isso, escolha o nome do projeto com calma: é melhor não mudar depois. A nu
 
 ## Como conferir que deu certo
 
-- [ ] O endereço `.pages.dev` abre o app com a tela do Dia.
+- [ ] O endereço `.workers.dev` abre o app com a tela do Dia.
 - [ ] Dá para criar uma tarefa na aba Nova, marcar como feita, editar e apagar.
 - [ ] Ao recarregar a página (F5), a tarefa criada continua lá.
 - [ ] No celular, aparece a opção de instalar e o ícone aparece na tela inicial.
@@ -55,7 +55,7 @@ Por isso, escolha o nome do projeto com calma: é melhor não mudar depois. A nu
 
 - **Voltar a uma versão anterior**: no Cloudflare, abra o projeto, aba **Deployments**, escolha uma publicação antiga e use **Rollback to this deployment** (ou o menu com três pontinhos). O Cloudflare guarda as versões anteriores.
 - **Tirar o site do ar**: em **Settings** do projeto, role até o fim e use **Delete project**. O código no GitHub não é afetado.
-- **Cortar o acesso ao GitHub**: em https://github.com/settings/installations, ache o Cloudflare Pages e remova.
+- **Cortar o acesso ao GitHub**: em https://github.com/settings/installations, ache o Cloudflare e remova.
 
 ## O que NUNCA fazer
 
