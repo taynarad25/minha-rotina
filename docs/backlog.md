@@ -294,7 +294,7 @@ Por que "completo" quando não é óbvio:
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
-- E1-F0-H4: completa por enquanto, porque o campo de data dos formulários muda (campo digitado, validação); se o campo não mudar (só exibição, dado guardado não muda), sugiro enxuta.
+- E1-F0-H4: completa por enquanto, porque o campo de data dos formulários muda (campo digitado, validação). O dado guardado não muda.
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
