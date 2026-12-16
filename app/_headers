@@ -1,0 +1,18 @@
+# Cabeçalhos de segurança do Cloudflare Pages (este arquivo não aparece no site).
+# Valem para todas as páginas.
+/*
+  # CSP: só carrega scripts, estilos e imagens do próprio site ('self').
+  # Sem 'unsafe-inline' em script. Estilos também sem inline (o app só usa
+  # element.style.setProperty, que é permitido).
+  # A E3 (nuvem) vai precisar acrescentar Firebase/Google em connect-src, script-src e frame-src.
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Service worker e manifesto: sempre conferir se há versão nova.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
