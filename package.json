@@ -2,6 +2,9 @@
   "name": "minha-rotina",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test \"testes/**/*.test.js\""
   }

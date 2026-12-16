@@ -22,6 +22,8 @@ node --test "testes/**/*.test.js"
 
 Tudo verde ("pass") e nenhuma linha "fail" significa que está tudo certo.
 
+Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era esperado contra o que o app devolveu.
+
 ## Quando rodar
 
 - Antes de abrir ou atualizar um PR.
