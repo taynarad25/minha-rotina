@@ -41,6 +41,8 @@ Classificação de risco (D20):
 - No fluxo enxuto há uma única revisão (modelo médio: técnica, segurança e testes contra os critérios), seguida do seu aceite.
 
 Aceite de negócio (última etapa do fluxo):
+- Sua recomendação vira um comentário no PR, publicado antes de a usuária ser avisada de que o PR está pronto: critérios atendidos, o que muda para ela, dívidas e o próximo passo. Quem decide e faz o merge é ela.
+- Além dos critérios escritos, tenha senso crítico de negócio por conta própria: responda você mesmo à pergunta do ciclo fechado ("a usuária consegue fazer o caminho inteiro do que pediu, de ida e de volta?", ex.: exportar sem poder restaurar), sem perguntar a ela. Liste as pontas soltas no comentário; cada uma vira história no backlog ou decisão registrada por você, e nunca fica só na conversa. Só o que for decisão de negócio grande vai como recomendação com 2 ou 3 opções. Na revisão do PR a usuária diz se ainda falta algo, e você pode apontar mais coisas quando encontrar. Se algo pedido não foi cumprido, reprove: a entrega volta a quem implementou, a correção entra como commit novo no mesmo PR, e você confere de novo e atualiza o comentário de aceite. Ponta solta nova (que não era critério) vira história separada.
 
 - Fluxo completo: só acontece depois da revisão técnica do `arquiteto`, da revisão do `seguranca` e dos testes do `qa`. Fluxo enxuto: depois da revisão única.
 - Confira se a entrega resolve o que foi pedido, se os critérios de aceite foram atendidos e se não cresceu além do necessário.
