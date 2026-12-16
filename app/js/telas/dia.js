@@ -7,7 +7,7 @@
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { ICONES_AREA } from './areas-visual.js';
 import { abrirFolhaEditar } from './editar.js';
-import { hoje, amanha, somarDias, formatarParaExibir } from '../dados/datas.js';
+import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
 
 // Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
 const CORES_AREA = {
@@ -125,27 +125,36 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   mostrarEstadoBotao(botao, feita);
   botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
 
-  const data = document.createElement('p');
-  data.className = 'data-tarefa';
+  const linhaData = document.createElement('p');
+  linhaData.className = 'data-tarefa';
+  // Histórico (H7): mostra a data da tarefa por extenso numa linha própria e a linha extra embaixo.
+  let linhaDataTarefa = null;
+  if (acoes.mostrarDataTarefa && dataValida(tarefa.data)) {
+    linhaDataTarefa = document.createElement('p');
+    linhaDataTarefa.className = 'data-tarefa';
+    linhaDataTarefa.textContent = formatarParaExibir(tarefa.data);
+  }
   if (acoes.linhaExtra) {
     // Feitas hoje: no lugar da data, "Feita às HH:MM".
-    data.textContent = acoes.linhaExtra(tarefa);
+    linhaData.textContent = acoes.linhaExtra(tarefa) || '';
   } else if (atrasada) {
     // Atrasada: texto "Atrasada" + data (ontem ou dia e mês), em marrom do guia.
     // O texto e o ícone garantem que a cor não é a única pista.
-    data.classList.add('data-atrasada');
-    data.append(criarIcone('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'icone-area'));
+    linhaData.classList.add('data-atrasada');
+    linhaData.append(criarIcone('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'icone-area'));
     const t = document.createElement('span');
     t.textContent = `Atrasada, ${dataAtrasada(tarefa.data)}`;
-    data.append(t);
+    linhaData.append(t);
   } else {
-    data.textContent = formatarParaExibir(tarefa.data);
+    linhaData.textContent = formatarParaExibir(tarefa.data);
   }
 
   // Corpo do cartão: o texto fica à direita do botão.
   const corpo = document.createElement('div');
   corpo.className = 'corpo-cartao';
-  corpo.append(etiqueta, titulo, data);
+  corpo.append(etiqueta, titulo);
+  if (linhaDataTarefa) corpo.append(linhaDataTarefa);
+  if (linhaData.textContent) corpo.append(linhaData); // sem texto (grupo sem hora), a linha nem entra
 
   li.append(corpo);
   return li;
@@ -205,8 +214,9 @@ function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia, acoes) {
 
 // ---- Feitas hoje (E1-F1-H6) ----
 // "HH:MM" de uma feitaEm ("AAAA-MM-DDTHH:MM:SS"); devolve null se o texto não tiver esse formato.
-function horaDaConclusao(feitaEm) {
-  return typeof feitaEm === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(feitaEm) ? feitaEm.slice(11, 16) : null;
+export function horaDaConclusao(feitaEm) {
+  // Data real, hora 00-23 e minuto 00-59; inválido = sem data de conclusão.
+  return feitaEmValida(feitaEm) ? feitaEm.slice(11, 16) : null;
 }
 
 // Tarefas feitas HOJE: feita, com feitaEm cujo dia (10 primeiros caracteres) é hoje.
@@ -244,7 +254,7 @@ function criarBlocoFeitasHoje(tarefas, areasPorId, acoes) {
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
 // avisar vem do abas.js (aviso curto na parte de baixo da tela).
-export function criarTela({ avisar, abrirProximas } = {}) {
+export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-dia';
 
@@ -279,17 +289,33 @@ export function criarTela({ avisar, abrirProximas } = {}) {
   );
   botaoProximas.addEventListener('click', () => { if (abrirProximas) abrirProximas(); });
 
-  secao.append(cabecalho, conteudo, botaoProximas, aviso);
-  secao.botaoProximas = botaoProximas; // o abas.js devolve o foco a ele ao voltar de Próximas
+  // Botão-linha "Ver tarefas feitas" (histórico), logo abaixo do de Próximas, no mesmo estilo.
+  const botaoFeitas = document.createElement('button');
+  botaoFeitas.type = 'button';
+  botaoFeitas.className = 'botao-proximas';
+  const textoFeitas = document.createElement('span');
+  textoFeitas.textContent = 'Ver tarefas feitas';
+  botaoFeitas.append(
+    criarIcone('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', 'icone-botao'),
+    textoFeitas,
+    criarIcone('<path d="M9 6l6 6-6 6"/>', 'icone-botao'),
+  );
+  botaoFeitas.addEventListener('click', () => { if (abrirFeitas) abrirFeitas(); });
+
+  secao.append(cabecalho, conteudo, botaoProximas, botaoFeitas, aviso);
+  // O abas.js devolve o foco ao botão certo ao voltar de cada subtela.
+  secao.botaoProximas = botaoProximas;
+  secao.botaoFeitas = botaoFeitas;
 
   // ---- Marcar / desmarcar ----
   // Ids que estão sendo gravados agora: um segundo toque nesse meio-tempo é ignorado.
   const gravando = new Set();
 
   // Grava "feita" no repositório. Devolve 'ok', 'sumiu' (tarefa apagada em outra aba) ou 'erro'.
-  async function gravarFeita(id, feita) {
+  async function gravarFeita(id, feita, feitaEm) {
     try {
-      const resultado = await atualizarTarefa(id, { feita });
+      // feitaEm (opcional): só o Desfazer de "Desmarcada" usa, para devolver a hora original.
+      const resultado = await atualizarTarefa(id, feitaEm ? { feita, feitaEm } : { feita });
       return resultado ? 'ok' : 'sumiu';
     } catch (erro) {
       console.error('Falha ao gravar a tarefa.');
@@ -304,6 +330,7 @@ export function criarTela({ avisar, abrirProximas } = {}) {
     gravando.add(id);
     // O estado "de antes" vem do botão (é a verdade da tela naquele instante).
     const antes = botao.getAttribute('aria-pressed') === 'true';
+    const feitaEmOriginal = tarefa.feitaEm; // guardado antes de desmarcar, para o Desfazer restaurar
     // Ids dos cartões do bloco de origem, na ordem da tela (para decidir onde pôr o foco depois).
     const blocoOrigem = botao.closest('section');
     const ordemBloco = [...blocoOrigem.querySelectorAll('.botao-feita')].map((b) => b.dataset.id);
@@ -333,7 +360,7 @@ export function criarTela({ avisar, abrirProximas } = {}) {
       aoAcionar: async () => {
         if (gravando.has(id)) return; // trava contra duplo toque no Desfazer
         gravando.add(id);
-        const r = await gravarFeita(id, antes);
+        const r = await gravarFeita(id, antes, feitaEmOriginal);
         gravando.delete(id);
         if (r === 'erro') avisar(ERRO_SALVAR);
         if (r === 'sumiu') avisar('Esta tarefa não existe mais.');

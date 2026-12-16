@@ -80,3 +80,10 @@ export function dataMaxima(base = hoje()) {
 export function dataDentroDoLimite(texto) {
   return dataValida(texto) && texto >= DATA_MINIMA && texto <= dataMaxima();
 }
+
+// Confere se um texto é um feitaEm válido: "AAAA-MM-DDTHH:MM:SS" com data real,
+// hora 00-23, minuto 00-59 e segundo 00-59. Qualquer outra coisa é inválida.
+export function feitaEmValida(texto) {
+  const m = typeof texto === 'string' && /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(texto);
+  return Boolean(m) && dataValida(m[1]) && +m[2] <= 23 && +m[3] <= 59 && +m[4] <= 59;
+}
