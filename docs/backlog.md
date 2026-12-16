@@ -25,7 +25,7 @@
 | E1 | Ter a tela do dia funcionando | a fazer |
 | E2 | Registrar a terapia no aparelho (dados sensíveis) | a fazer, esboçado (ver abaixo) |
 | E3 | Entrar com Google e guardar na nuvem | a fazer, detalhar depois |
-| E4 | Repetir tarefas e rotinas | a fazer, detalhar depois |
+| E4 | Repetir tarefas e repetições avançadas de rotinas (a rotina básica que se repete já está na E1, D40) | a fazer, detalhar depois |
 | E5 | Usar sem internet (Talvez) | a fazer, detalhar depois |
 | E6 | Ver o dia no Kindle (Talvez) | a fazer, detalhar depois |
 
@@ -54,16 +54,20 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 14 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 9, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
 | 15 | E1-F2-H6 Restaurar uma cópia dos dados (pedido da PO, 16/12; antecipada da ideia futura "importar cópia") | passo 14 | Sem restaurar, a cópia não protege: se o navegador apagar os dados, o arquivo não volta ao app. Vem logo depois da exportação. |
 | 15A | E1-F0-H5 Criar os testes automatizados (pedido da PO, 16/12, D35) | passos 3, 10, 14 e 15 (testa o que eles construíram) | Vem ANTES das rotinas: as rotinas vão mexer em dados e na cópia (exportar e restaurar), e o teste automático avisa na hora se algo que já funciona quebrar. Depois dela, `dev` e `qa` rodam os testes a cada PR. |
-| 16 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 17 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 16 | Rotinas aparecem na tela do dia. |
-| 18 | E1-F5-H2 Editar rotina | passo 16 | Corrigir erros. |
-| 19 | E1-F5-H3 Apagar rotina | passo 16 | Limpar rotinas. |
-| 20 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 21 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 20 | Visão por área. |
-| 22 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 17 | Hábito; só faz sentido com o "feita" funcionando. |
-| 23 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 16 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. Ordem da PO (16/12): rotinas por último. |
+| 17 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 16 | Visão por área. |
+| 18 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 | Deixa o uso diário a um toque, antes do bloco grande das rotinas. |
+| 19 | E1-F5-H4 Guardar rotinas que se repetem (só dados, sem tela; `arquiteto` decide o modelo) | passos 3, 14, 15 e 15A | Base das rotinas recorrentes (D40); mexe em dados e na cópia, por isso vem sozinha e com testes. |
+| 20 | E1-F5-H1 Criar rotina que se repete | passo 19 | Cria rotina com repetição, início e fim. `design` atualiza antes a aba Nova. |
+| 21 | E1-F5-H5 Ver a lista das minhas rotinas | passo 20 | Fecha a ponta solta: rotina que não ocorre hoje (ex.: seg/qua/sex numa terça) precisa de um lugar para ser vista, editada e apagada. Tela nova: `design` primeiro. |
+| 22 | E1-F1-H2 Ver as rotinas de hoje e marcar "Fui" | passo 20 | Rotinas aparecem na tela do dia. |
+| 23 | E1-F5-H6 Pular a rotina de hoje (cancelar só o dia) | passo 22 | Pedido da PO (exceção do dia), com Desfazer. |
+| 24 | E1-F1-H10 Ver em Atrasadas as rotinas esquecidas | passos 22 e 23 | Rotina sem Fui nem Pular nos últimos 3 dias entra em Atrasadas. |
+| 25 | E1-F5-H2 Editar rotina | passos 21 e 22 | Corrigir erros. |
+| 26 | E1-F5-H3 Apagar rotina | passo 21 | Limpar rotinas. |
+| 27 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 22 (inclui as rotinas de hoje) | Hábito; por último, porque o contador conta tarefas e rotinas. |
 
-Nota: os passos 15A (testes) e 10A (data repetida) entraram em 16/12 a pedido da PO; os números dos outros passos não mudaram. Os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
+Nota: os passos 15A (testes) e 10A (data repetida) entraram em 16/12 a pedido da PO. Em 16/12 (D40) as rotinas passaram a se repetir já na E1 e a PO as pôs por último: os passos 16 a 27 foram reordenados e o antigo passo 22 (progresso) virou o 27. Os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
 
 Núcleo útil (passos 1 a 15A): já resolve "esquecer prazos" e protege os dados (exportar e restaurar). O resto refina.
 
@@ -78,10 +82,11 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 25 histórias, ou cerca de 41 a 46h (a E1-F0-H4 ficou mais barata, cerca de 1h a 1h30, sem o cálculo de fuso; a E1-F2-H6 soma cerca de 2h; a E1-F0-H5, testes automatizados, cerca de 2h; a E1-F1-H8, data repetida, cerca de 1h).
-- Núcleo útil (passos 1 a 15A): cerca de 28 a 30h, ou 6 dias de férias (14 a 15 dias de 2h).
-- Etapa 1 inteira: cerca de 41 a 46h, ou 9 dias de férias (21 a 23 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 23, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 29 histórias, ou cerca de 48 a 55h (antes da D40 eram 25 histórias e 41 a 46h; a rotina que se repete trouxe 4 histórias novas e deixou as outras maiores). Bloco das rotinas (passos 19 a 26, D40): cerca de 14 a 16h (dados 2 a 3h, criar 2h, lista 1h30 a 2h, ver e Fui 2h, pular 1h30, atrasadas 1h30 a 2h, editar 2h, apagar 1h); o resto da E1 mantém as estimativas anteriores (a E1-F0-H4 cerca de 1h a 1h30; a E1-F2-H6 cerca de 2h; a E1-F0-H5, testes, cerca de 2h; a E1-F1-H8 cerca de 1h).
+- Núcleo útil (passos 1 a 15A): cerca de 28 a 30h, ou 6 dias de férias (14 a 15 dias de 2h). Não muda.
+- Passos 16 a 18 (áreas, tarefas por área, instalar): cerca de 5 a 6h.
+- Etapa 1 inteira: cerca de 48 a 55h, ou 10 a 11 dias de férias (24 a 28 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) a etapa 1 inteira fica no limite: provavelmente passa 1 dia das férias, e o app já vira útil de verdade nos passos 16 a 18 (instalado no celular) antes do bloco das rotinas. Quase não sobra tempo para antecipar a E2 (D18): ela só começa se as férias e os tokens permitirem, depois do passo 27, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
@@ -204,7 +209,8 @@ História H6 (nome: "Restaurar uma cópia dos dados"): Como usuária, quero reco
 | E1-F1-H7 | Ver o histórico de tarefas feitas (tela nova: `design` primeiro, entra no artefato antes de implementar; depende do campo `feitaEm`, criado na E1-F1-H6) | 1 PR | design / médio, depois frontend / médio (arquiteto / forte decide a paginação e as tarefas sem data) | em revisão | E1-F1-H6 | completo (depende de `feitaEm`, dado guardado) | médio |
 | E1-F1-H8 | Tirar a data repetida dos cartões de Hoje e Amanhã (pedido da PO, D36) | 1 PR | frontend / leve (sem tela nova: `design` só confere o resultado) | a fazer | E1-F0-H4 | enxuto (só muda o que aparece; não toca em dados) | baixo |
 | E1-F1-H9 | Mostrar "Tudo feito por hoje" quando as tarefas de hoje acabam (ponta solta do aceite da H8, `produto`) | 1 PR | frontend / leve | a fazer | E1-F1-H6, E1-F1-H8 | enxuto (só muda um texto; não toca em dados) | baixo |
-| E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
+| E1-F1-H2 | Ver as rotinas de hoje e marcar "Fui" (D40; passo 22) | 1 PR | design / médio (cartão de rotina no quadro Dia), depois frontend / médio | a fazer | E1-F5-H1 | completo (grava marcas) | médio |
+| E1-F1-H10 | Ver em Atrasadas as rotinas esquecidas (D40; passo 24) | 1 PR | frontend / médio | a fazer | E1-F1-H2, E1-F5-H6 | completo (lê e grava marcas) | médio |
 
 História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
 - [ ] Abas Dia, Áreas, Terapia e Nova visíveis e tocáveis com o polegar.
@@ -221,11 +227,27 @@ História H1: Como usuária, quero ver o que está atrasado, o que vence hoje e 
 - Fora desta história: ver tarefas futuras além de amanhã (será outra história, com tela própria).
 - [ ] Funciona no celular, sem rolagem lateral.
 
-História H2: Como usuária, quero ver minhas rotinas do dia e tocar em "Fui", para registrar que cumpri.
-- [ ] Rotinas do dia aparecem com título e o botão "Fui".
-- [ ] Tocar em "Fui" muda o estado e permanece após recarregar a página.
-- [ ] Nesta etapa a rotina é cadastrada com data fixa (sem repetição automática; ver E4 e D12).
-- [ ] Rotinas cadastradas em E1-F5 aparecem aqui no dia certo.
+História H2 (nome: "Ver as rotinas de hoje e marcar Fui"; D40): Como usuária, quero ver na tela Dia as rotinas que ocorrem hoje, como as tarefas, e tocar em "Fui", para registrar que cumpri.
+- [ ] As rotinas que ocorrem hoje (pela repetição, início e fim) aparecem no bloco Hoje, com a marca de rotina (ícone e texto "Rotina", sem depender só de cor), título, área e o botão "Fui". Rotina que não ocorre hoje não aparece.
+- [ ] Rotinas NÃO aparecem em Amanhã nem em Próximas (D40).
+- [ ] Tocar em "Fui" grava a marca do dia: o cartão fica com selo "Fui" e um "Desfazer"; permanece após recarregar. Marcar hoje não afeta amanhã.
+- [ ] Rotina com "Fui" continua em Hoje (não vai para "Feitas hoje" nem para o histórico de tarefas).
+- [ ] Rotina diária mostra uma só vez por dia; rotina de dias da semana só nos dias escolhidos.
+- [ ] Virada do dia: amanhã a rotina volta sem marca.
+- [ ] Funciona no celular, sem rolagem lateral; alvo de toque de 48px.
+- [ ] Tem teste automatizado (inclui virada de dia, dia da semana, início e fim).
+- Fluxo completo (grava dados). Custo médio. "Pular hoje" é a E1-F5-H6 e "Atrasadas" é a E1-F1-H10.
+- Mensagem de Hoje (H9) e contador (E1-F4-H1): as rotinas pendentes de hoje contam como pendentes (não mostrar "Tudo feito por hoje." com rotina pendente).
+
+História H10 (nome: "Ver em Atrasadas as rotinas esquecidas"; D40): Como usuária, quero que a rotina de um dia que passou sem eu marcar apareça em Atrasadas, para não esquecer de vez.
+- [ ] Ocorrência dos últimos 3 dias (ontem, anteontem e 3 dias atrás) sem "Fui" e sem "Pulou" aparece no bloco Atrasadas, junto das tarefas, com a marca de rotina e a data ("Atrasada, ontem" ou "Atrasada, 12 de dezembro", regra E1-F0-H4), da mais antiga para a mais nova.
+- [ ] Ocorrências de mais de 3 dias atrás não aparecem (somem em silêncio; limite é uma constante fácil de mudar).
+- [ ] Rotina diária esquecida por 3 dias mostra 3 cartões, um por dia.
+- [ ] Cada cartão atrasado tem "Fui" (marca aquele dia) e "Pular" (cancela aquele dia), ambos com Desfazer.
+- [ ] Nenhum atraso antes do dia de início da rotina nem de antes de ela existir; editar a rotina não gera atrasadas do passado (D40).
+- [ ] Bloco Atrasadas some quando não há nenhuma (tarefa ou rotina).
+- [ ] Tem teste automatizado (limite de 3 dias, dia sem repetição não conta, início).
+- Fluxo completo. Custo médio.
 
 História H4: Como usuária, quero ver tarefas de datas mais distantes, para saber o que vem pela frente além de amanhã.
 - [ ] Uma tela "Próximas", aberta a partir da tela do dia, lista as tarefas não feitas com data depois de amanhã, agrupadas por data, da mais próxima para a mais distante.
@@ -295,30 +317,66 @@ História H9 (nome: "Mostrar 'Tudo feito por hoje' quando as tarefas de hoje aca
 - Origem: observação do `qa` no PR da H8 (efeito da D31). Pequena, decidida pelo `produto`; ordem: logo depois da H8.
 - Ponta solta do aceite (`produto`, PR 41): a regra da H9 olha só "Hoje sem pendentes + algo em Feitas hoje". Duas consequências, aceitas por enquanto: (a) se a usuária marcar só uma tarefa atrasada ou de amanhã/próximas, Hoje mostra "Tudo feito por hoje." mesmo sem ter tido nada marcado para hoje; (b) se ainda há atrasadas pendentes, a mensagem aparece em Hoje e o bloco Atrasadas continua visível acima. Quando entrar o contador "X de Y" (E1-F4-H1, D31), a mensagem deve concordar com ele: mostrar "Tudo feito por hoje." só quando Y > 0 e X = Y (Y conta só as tarefas com data de hoje). Anotar nos critérios da E1-F4-H1 como "mensagem de Hoje e contador não podem se contradizer"; hoje não há contador, então não há contradição.
 
-### E1-F5 Cadastrar rotinas com data fixa (D12)
+### E1-F5 Cadastrar rotinas que se repetem (D40, substitui a D12)
+
+Rotina = algo recorrente (tomar remédio, academia seg/qua/sex, visita), que aparece na tela Dia como tarefa, com "Fui" por dia e "Pular hoje". Último bloco da E1 (ordem da PO, 16/12). Repetições na E1: "Uma vez", "Todo dia" e "Dias da semana". Na E4: "a cada N dias", várias vezes ao dia, pular um dia que ainda não chegou, lista "o que levar".
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F5-H1 | Criar rotina com título e data | 1 PR | frontend / médio | a fazer | E1-F2-H4, E1-F1-H3 | completo | médio |
-| E1-F5-H2 | Editar rotina | 1 PR | frontend / leve | a fazer | E1-F5-H1 | completo | baixo |
-| E1-F5-H3 | Apagar rotina | 1 PR | frontend / leve | a fazer | E1-F5-H1 | completo | baixo |
+| E1-F5-H4 | Guardar rotinas que se repetem (só dados, sem tela; passo 19) | 1 PR | arquiteto / forte (modelo e versão da cópia), depois dev / médio; `seguranca` revisa | a fazer | E1-F2-H4, E1-F2-H5, E1-F2-H6, E1-F0-H5 | completo (dados e cópia) | alto |
+| E1-F5-H1 | Criar rotina que se repete (passo 20) | 1 PR | design / médio (aba Nova), depois frontend / médio | a fazer | E1-F5-H4 | completo | médio |
+| E1-F5-H5 | Ver a lista das minhas rotinas (passo 21) | 1 PR | design / médio (tela nova), depois frontend / médio | a fazer | E1-F5-H1 | completo (lê dados do aparelho; abre editar e apagar) | médio |
+| E1-F5-H6 | Pular a rotina de hoje (cancelar só o dia; passo 23) | 1 PR | frontend / médio | a fazer | E1-F1-H2 | completo (grava marcas) | médio |
+| E1-F5-H2 | Editar rotina (passo 25) | 1 PR | frontend / médio | a fazer | E1-F5-H5, E1-F1-H2 | completo | médio |
+| E1-F5-H3 | Apagar rotina (passo 26) | 1 PR | frontend / leve | a fazer | E1-F5-H5 | completo | baixo |
 
-História H1: Como usuária, quero criar uma rotina para um dia específico, para vê-la na tela do dia e marcar "Fui".
-- [ ] Campos: título e data (obrigatórios); a rotina não repete sozinha (D12).
-- [ ] Não salva sem título e sem data.
-- [ ] A rotina fica gravada e permanece após recarregar.
-- [ ] Rotina com a data de hoje aparece na tela do dia (ver E1-F1-H2).
-- [ ] Usa a mesma aba "Nova" das tarefas, com a escolha "Tarefa" ou "Rotina".
-- [ ] Atualizar `limparRotina` em `validar-copia.js` e o teste de ida e volta da cópia quando surgirem novos campos de rotina.
+História H4 (nome: "Guardar rotinas que se repetem"): Como usuária, quero que o app saiba guardar uma rotina que se repete e o que marquei em cada dia, para a rotina voltar sozinha sem perder meu histórico.
+- [ ] Rotina guarda: título, área, observação opcional, repetição (uma vez, todo dia ou dias da semana escolhidos), data de início e fim opcional (fim nunca antes do início); marcas por dia ("Fui" ou "Pulou") guardadas separadas da rotina.
+- [ ] Função única, testável, diz se a rotina ocorre num dia (repetição, início, fim) e quais são as ocorrências pendentes dos últimos 3 dias.
+- [ ] Datas dentro do limite D25; título e observação com os limites de sempre; início não anterior a hoje ao criar.
+- [ ] A cópia (exportar e restaurar, D33 e D34) leva e devolve rotinas e marcas, campo a campo, ignorando campos desconhecidos (`__proto__` etc.); o `arquiteto` decide se a versão da cópia sobe (migração de cópias antigas, que só trazem `rotinas: []`, deve funcionar).
+- [ ] Marcas de rotina apagada, ou de dia fora da repetição, são recusadas ou ignoradas na restauração; nada vai à internet; nenhum dado de terapia.
+- [ ] Tem teste automatizado (ocorrência por dia da semana, início, fim, virada de dia, ida e volta da cópia, cópia antiga, arquivo hostil).
+- [ ] Atualizar `limparRotina` em `validar-copia.js` e o teste de ida e volta da cópia.
+- Sem tela nova; fluxo completo e custo alto (decisão de modelo). Se estourar, o `arquiteto` divide em "modelo e regra de ocorrência" e "cópia" (parte 1 de 2 e 2 de 2) e avisa a PO.
 
-História H2: Como usuária, quero editar uma rotina, para corrigir título ou data.
-- [ ] Dá para mudar título e data.
-- [ ] Se já estava marcada "Fui" e a data muda, a marca é zerada.
-- [ ] A mudança permanece após recarregar.
+História H1 (nome: "Criar rotina que se repete"): Como usuária, quero criar uma rotina que se repete, para vê-la na tela do dia nos dias certos.
+- [ ] Na aba Nova, a escolha "Tarefa" ou "Rotina" (mesma aba das tarefas).
+- [ ] Campos da rotina: título (obrigatório), área, observação opcional, repetição ("Uma vez", "Todo dia" ou "Dias da semana", com os dias escolhidos: ao menos um), data de início (padrão hoje; não pode ser antes de hoje) e data de fim opcional (não antes do início).
+- [ ] Não salva sem título, sem dia da semana escolhido (quando for dias da semana) ou com fim antes do início; aviso em texto simples.
+- [ ] Ao salvar, mostra "Rotina salva" e um resumo em palavras ("Todo dia, a partir de 17 de dezembro" ou "Seg, qua e sex, até 31 de janeiro"); permanece após recarregar.
+- [ ] Trocar entre Tarefa e Rotina não perde nem mistura o que foi digitado; toque duplo em Salvar cria uma só.
+- [ ] Tem teste automatizado.
+- `design` primeiro: a aba Nova com a escolha de repetição entra no artefato antes de construir (atualizar também `docs/design.md`, seção "Criar rotina", que ainda diz "não repete").
 
-História H3: Como usuária, quero apagar uma rotina, para tirar o que não vale mais.
-- [ ] Apagar pede confirmação.
-- [ ] A rotina some da tela do dia e não volta ao recarregar.
+História H5 (nome: "Ver a lista das minhas rotinas"): Como usuária, quero ver todas as minhas rotinas, mesmo as que não ocorrem hoje, para achar, corrigir ou apagar qualquer uma.
+- [ ] Botão-linha na tela Dia ("Minhas rotinas") abre a lista; cada cartão mostra título, área e o resumo da repetição ("Seg, qua e sex"), e se já terminou ("Terminou em 31 de janeiro").
+- [ ] Sem rotinas: "Nenhuma rotina ainda." com atalho para criar.
+- [ ] Tocar no cartão abre a folha de editar/apagar (histórias H2 e H3); até elas existirem, só leitura.
+- [ ] Funciona no celular, sem rolagem lateral; rotina com dados quebrados no aparelho não derruba a tela.
+- [ ] Tem teste automatizado.
+- Fecha a ponta solta: sem esta lista, rotina de seg/qua/sex não poderia ser editada nem apagada na terça.
+
+História H6 (nome: "Pular a rotina de hoje"): Como usuária, quero cancelar a rotina só de hoje, sem cancelar a rotina inteira, para o dia em que ela não vai acontecer.
+- [ ] Cada cartão de rotina em Hoje tem "Pular hoje", pelo menos 48px.
+- [ ] Ao pular, o cartão sai da lista, aparece "Desfazer" por alguns segundos e a marca "Pulou" daquele dia é gravada; a rotina em si não muda e amanhã volta normalmente.
+- [ ] Desfazer devolve o cartão; pular uma rotina que já tem "Fui" não é permitido (primeiro desfaz o "Fui").
+- [ ] Rotina pulada não vira atrasada e não conta como pendente.
+- [ ] Permanece após recarregar; tem teste automatizado.
+- Pular em Atrasadas é da E1-F1-H10. Pular um dia futuro: E4 (ideia nova, não decidida).
+
+História H2 (nome: "Editar rotina"): Como usuária, quero corrigir uma rotina, para ajustar título, dias ou período.
+- [ ] Dá para mudar título, área, observação, repetição, início e fim, com as mesmas regras do criar (início mantido se não for mexido, mesmo que já tenha passado).
+- [ ] A mudança vale de hoje em diante; marcas já gravadas ("Fui" e "Pulou") ficam como estão, e a edição não cria atrasadas do passado (D40).
+- [ ] Pôr uma data de fim faz a rotina parar de repetir sem perder o passado.
+- [ ] Permanece após recarregar; tem teste automatizado.
+
+História H3 (nome: "Apagar rotina"): Como usuária, quero apagar uma rotina, para tirar o que não vale mais.
+- [ ] Apagar pede confirmação e avisa: "a rotina e tudo o que você marcou nela serão apagados. Para só parar de repetir, ponha uma data de fim."
+- [ ] A rotina e suas marcas somem de Hoje, Atrasadas e da lista, e não voltam ao recarregar.
+- [ ] A cópia exportada depois não traz a rotina nem as marcas.
+- [ ] Tem teste automatizado.
+- Quando a remoção de áreas (E1-F3-H2) existir, as opções "manter" e "apagar" valem também para as rotinas da área (ver D39 e D24).
 
 ### E1-F3 Organizar por áreas
 
@@ -338,13 +396,13 @@ História H3: Como usuária, quero apagar uma rotina, para tirar o que não vale
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas") | 1 PR | frontend / leve | a fazer | E1-F2-H2, E1-F1-H2 | enxuto | baixo |
+| E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas"; por último na E1, passo 27) | 1 PR | frontend / leve | a fazer | E1-F2-H2, E1-F1-H2 | enxuto | baixo |
 | E1-F4-H2 | Instalar o app na tela inicial do celular | 1 PR | arquiteto (decide) e dev / médio | a fazer | E1-F0-H2 | completo | médio |
 
 Por que "completo" quando não é óbvio:
 - E1-F0-H2: base do app, com `sw.js` (cache) e `.gitignore`/segredos; tudo roda em cima dela.
-- E1-F2-H2, E1-F5-H2, E1-F5-H3: pequenas, mas gravam ou apagam dados guardados.
-- E1-F1-H2: o "Fui" grava estado guardado.
+- E1-F2-H2, E1-F5-H3: pequenas, mas gravam ou apagam dados guardados.
+- E1-F5-H1, H2, H4, H5, H6, E1-F1-H2, E1-F1-H10 (D40): rotinas gravam rotina e marcas por dia e entram na cópia dos dados.
 - E1-F2-H6: restaurar substitui os dados guardados e lê um arquivo externo não confiável.
 - E1-F1-H5: marcar, editar e apagar nas Próximas grava dados guardados.
 - E1-F3-H2: criar, renomear e remover área mexe em dados guardados (remover área com tarefas).
@@ -358,6 +416,8 @@ Por que "completo" quando não é óbvio:
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
 - [ ] Topo da tela do dia mostra "X de Y feitas" e atualiza ao marcar.
+- [ ] Rotinas (D40): a rotina de hoje com "Fui" conta em X e em Y; a rotina pendente de hoje conta em Y; a pulada não conta em nenhum. Atrasadas continuam fora do contador (D31).
+- [ ] Mensagem de Hoje e contador não podem se contradizer ("Tudo feito por hoje." só com Y > 0 e X = Y, e sem rotina pendente).
 - [ ] Sem pontos, sequências ou mensagens de cobrança.
 - [ ] Sem tarefas no dia, o contador não aparece.
 
