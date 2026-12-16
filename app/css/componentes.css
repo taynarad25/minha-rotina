@@ -153,3 +153,40 @@
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Atrasadas: marrom do guia (#8A5A12), sem vermelho; sempre com texto e ícone */
 .data-atrasada { display: flex; align-items: center; gap: 6px; color: #8A5A12; font-weight: bold; }
+
+/* Título do cartão: botão que abre a folha de edição (alvo de 48px sem mudar a altura do cartão) */
+.titulo-botao {
+  display: block; width: 100%; min-height: 48px; box-sizing: border-box;
+  margin: -11px 0 -7px; padding: 11px 0; text-align: left;
+  font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+}
+.titulo-botao:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; border-radius: 8px; }
+
+/* ---- Folha "Editar tarefa" (sobe sobre a tela do Dia) ---- */
+body.folha-aberta { overflow: hidden; } /* o fundo não rola */
+.fundo-folha {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(31, 41, 51, 0.55); /* tela do dia escurecida */
+}
+.folha {
+  box-sizing: border-box; width: 100%; max-width: 560px;
+  max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; /* rola dentro dela (teclado virtual) */
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo); border-radius: 16px 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.folha h2 { margin: 0 0 16px; }
+.folha .titulo-confirma { margin-bottom: 8px; }
+.folha [hidden] { display: none; }
+.botoes-folha { display: flex; gap: 12px; margin-bottom: 16px; }
+.botoes-folha > button { flex: 1; width: auto; }
+.botao-secundario, .botao-apagar-tarefa, .botao-perigo {
+  min-height: 48px; font: inherit; font-size: 18px; font-weight: bold; border-radius: 12px; cursor: pointer;
+}
+.botao-secundario { color: var(--acao); background: var(--cartao); border: 2px solid var(--acao); }
+.botao-apagar-tarefa { width: 100%; color: var(--casa); background: var(--cartao); border: 2px solid var(--casa); }
+.botao-perigo { color: #fff; background: var(--casa); border: 2px solid var(--casa); }
+.botao-secundario:focus-visible, .botao-apagar-tarefa:focus-visible, .botao-perigo:focus-visible, .folha .botao-salvar:focus-visible {
+  outline: 3px solid var(--texto); outline-offset: 2px;
+}
