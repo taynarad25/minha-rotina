@@ -95,7 +95,7 @@
 .erro-geral { color: var(--casa); font-weight: bold; margin: 0 0 8px; }
 /* Botão Salvar fixo logo acima da barra de abas */
 .barra-salvar {
-  position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom));
+  position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom) + var(--altura-convite, 0px));
   padding: 8px max(16px, calc((100% - var(--largura-max)) / 2 + 16px)); /* alinha com o conteúdo centralizado */
   background: var(--fundo); border-top: 1px solid var(--borda);
 }
@@ -110,7 +110,7 @@
 /* Aviso curto de sucesso */
 .aviso-curto {
   position: fixed; left: max(16px, calc((100% - var(--largura-max)) / 2 + 16px)); right: max(16px, calc((100% - var(--largura-max)) / 2 + 16px));
-  bottom: calc(56px + 16px + env(safe-area-inset-bottom));
+  bottom: calc(56px + 16px + env(safe-area-inset-bottom) + var(--altura-convite, 0px));
   padding: 12px 16px; background: var(--cartao); border: 2px solid var(--feito); border-radius: 12px;
   color: var(--feito); font-weight: bold; text-align: center;
   display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
@@ -338,3 +338,28 @@ body.folha-aberta { overflow: hidden; } /* o fundo não rola */
 .area-vazia .apoio { margin: 0; }
 .botao-ver-feitas { margin-top: 16px; }
 .botao-ver-feitas .icone-botao { flex: none; }
+
+/* ---- Convite para instalar o app (E1-F4-H2) ---- */
+/* Faixa fixa acima da barra de abas. A altura real é medida pelo JS e passada em --altura-convite;
+   o <main> soma essa altura ao espaço de baixo, para o fim da lista não ficar escondido. */
+main { padding-bottom: calc(56px + 16px + env(safe-area-inset-bottom) + var(--altura-convite, 0px)); }
+.convite-instalar {
+  position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom));
+  box-sizing: border-box; padding: 12px max(16px, calc((100% - var(--largura-max)) / 2 + 16px));
+  background: #E8EEF4; border-top: 2px solid var(--acao); color: var(--texto);
+}
+.convite-instalar[hidden] { display: none; }
+.convite-texto { margin: 0 0 8px; font-size: 16px; line-height: 24px; }
+.convite-botoes { display: flex; gap: 8px; }
+.convite-botoes.so-um { justify-content: flex-end; }
+.botao-convite {
+  min-height: 48px; min-width: 48px; padding: 0 16px; font: inherit; font-size: 16px; font-weight: bold;
+  border: 2px solid var(--acao); border-radius: 12px; cursor: pointer;
+}
+.convite-botoes:not(.so-um) .botao-convite { flex: 1; }
+.convite-botoes.so-um .botao-convite { min-width: 120px; }
+.botao-convite-principal { background: var(--acao); color: #fff; }
+.botao-convite-principal:active { background: #244A6E; }
+.botao-convite-secundario { background: #fff; color: var(--acao); }
+.botao-convite-secundario:active { background: #D6E0EA; }
+.botao-convite:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
