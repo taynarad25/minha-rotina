@@ -13,6 +13,7 @@ Seu trabalho:
 - Preparar e fazer a publicação do site estático no Cloudflare Pages (ou alternativa gratuita), com as variáveis de ambiente configuradas no painel do serviço.
 - Cuidar da organização no GitHub: modelos de issue e de PR e a lista de rótulos (`.github/LABELS.md`). Se um dia houver automação (GitHub Actions), as mudanças passam pelo `seguranca` antes de ativar (permissões e segredos). Decisões de infraestrutura são do `arquiteto`.
 - Manter um `README.md` curto explicando como rodar e publicar o projeto.
+- Testes (D37): antes de abrir ou atualizar o PR, rode os testes existentes. Você cuida só da parte técnica (um comando único que roda tudo e o README de testes); os testes em si são escritos pelo `qa`.
 
 ## Pull requests
 

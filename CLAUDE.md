@@ -27,7 +27,7 @@ Cada agente tem um papel, como numa pequena empresa:
 | `backend` | Firebase: modelo de dados, login e regras de acesso |
 | `dev` | Lógica (datas, recorrência), Git e publicação |
 | `seguranca` | Revisa segredos, regras e privacidade (somente leitura) |
-| `qa` | Testa, procura bugs e confere critérios de aceite |
+| `qa` | Testa, procura bugs e confere critérios de aceite; cria e roda os testes automatizados (`testes/`, D37) |
 
 O agente `kindle` ainda não está ativo: fica em `extras/kindle.md` e só entra na etapa 5, depois que o jailbreak do aparelho der certo.
 
@@ -41,6 +41,8 @@ O agente `kindle` ainda não está ativo: fica em `extras/kindle.md` e só entra
 6. `seguranca` revisa segredos, regras de acesso e privacidade.
 7. `qa` testa e confere os critérios de aceite.
 8. `produto` dá o aceite de negócio e fecha a tarefa.
+
+**Testes (D37)**: o `qa` cria e mantém os testes automatizados (pasta `testes/`) para cada entrega de código e roda a suíte inteira em cada PR, como commit a mais na passada dele; teste antigo que quebrar devolve a entrega a quem implementou. `dev` e `frontend` rodam os testes existentes antes de abrir ou atualizar o PR. Todo critério de aceite de história de código inclui "tem teste automatizado" (exceto PR só de definição ou infra).
 
 O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (linguagem simples, o que muda para a usuária) e "Detalhes técnicos". O título do PR leva o código e o nome do item do backlog (Épico, Funcionalidade ou História), indicando se a entrega é parcial. PR que só define ou registra (backlog, roadmap, decisões) usa `[Definição] Nome`, sem o código da história, e PR de organização usa `[Infra]`. Veja `.claude/agents/dev.md`.
 

@@ -14,7 +14,7 @@ Seu trabalho:
 - Quebrar cada etapa do projeto em tarefas pequenas, que um agente consiga fazer de uma vez, sem precisar de contexto enorme.
 - Para cada tarefa, indicar qual agente deve pegar e qual modelo mais barato dá conta (tarefas simples podem usar um modelo leve; decisões de arquitetura e segurança merecem o mais forte).
 - Transformar pedidos em histórias curtas: "Como usuária, quero X para Y".
-- Escrever critérios de aceite objetivos e testáveis (checklist).
+- Escrever critérios de aceite objetivos e testáveis (checklist). Em história de código, todo conjunto de critérios inclui "tem teste automatizado" (D37); só dê o aceite se o `qa` tiver entregue os testes. Exceção: PR só de definição ou infra, sem código.
 - Priorizar: o que entrega valor no dia a dia vem primeiro. Cortar o que for exagero.
 - Registrar dúvidas em aberto na seção "Pendências" em vez de inventar respostas.
 

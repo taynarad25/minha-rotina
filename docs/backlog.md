@@ -16,6 +16,7 @@
   - O agente lê só os arquivos necessários e evita reler docs inteiros (usa trechos).
   - Revisões proporcionais ao risco (D20): cada história é marcada "fluxo enxuto" (uma só revisão) ou "fluxo completo" (8 passos). As tabelas da E1 já trazem a coluna "Fluxo"; onde faltar a marca, vale completo. E2, E3 e tudo que toca em dados, PIN ou segredos é sempre completo.
   - Se a tarefa estourar o custo previsto, parar, quebrar em duas e avisar a PO.
+- **Critério padrão de testes (D37):** todo critério de aceite de história de código inclui, mesmo sem estar escrito, "tem teste automatizado" (criado pelo `qa`, na passada dele, como commit a mais no PR). O `produto` só dá o aceite se tiver. Exceção: PR só de definição ou infra, sem código.
 
 ## Épicos
 
@@ -46,11 +47,13 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7, 12 e 13 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura. Marcar e editar já estão construídos e mergeados. |
 | 9 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 12 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Cria o campo `feitaEm`. |
 | 10 | E1-F0-H4 Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12, mudou: por extenso, não DD/MM/AAAA) | passos 6, 7 e 9 (corrige o que elas já mostram) | Vem antes do histórico, que mostra muitas datas: assim ele já nasce no formato certo. |
+| 10A | E1-F1-H8 Tirar a data repetida dos cartões de Hoje e Amanhã (pedido da PO, 16/12, D36) | passo 10 | Pequena e de baixo risco; melhor antes do histórico, que reaproveita o cartão. |
 | 11 | E1-F1-H7 Ver o histórico de tarefas feitas | passos 9 e 10 | Histórico completo de todas as feitas (pedido da PO, D28/D29); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 9 e as datas do passo 10. |
 | 12 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
 | 13 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
 | 14 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 9, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
 | 15 | E1-F2-H6 Restaurar uma cópia dos dados (pedido da PO, 16/12; antecipada da ideia futura "importar cópia") | passo 14 | Sem restaurar, a cópia não protege: se o navegador apagar os dados, o arquivo não volta ao app. Vem logo depois da exportação. |
+| 15A | E1-F0-H5 Criar os testes automatizados (pedido da PO, 16/12, D35) | passos 3, 10, 14 e 15 (testa o que eles construíram) | Vem ANTES das rotinas: as rotinas vão mexer em dados e na cópia (exportar e restaurar), e o teste automático avisa na hora se algo que já funciona quebrar. Depois dela, `dev` e `qa` rodam os testes a cada PR. |
 | 16 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
 | 17 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 16 | Rotinas aparecem na tela do dia. |
 | 18 | E1-F5-H2 Editar rotina | passo 16 | Corrigir erros. |
@@ -60,9 +63,9 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 22 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 12 e 17 | Hábito; só faz sentido com o "feita" funcionando. |
 | 23 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
-Nota: os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
+Nota: os passos 15A (testes) e 10A (data repetida) entraram em 16/12 a pedido da PO; os números dos outros passos não mudaram. Os passos 8, 9, 10 e 11 (H5, H6, F0-H4, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 12 e 13 (marcar, editar) já estão prontos e mergeados.
 
-Núcleo útil (passos 1 a 15): já resolve "esquecer prazos" e protege os dados (exportar e restaurar). O resto refina.
+Núcleo útil (passos 1 a 15A): já resolve "esquecer prazos" e protege os dados (exportar e restaurar). O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -75,9 +78,9 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 23 histórias, ou cerca de 38 a 43h (a E1-F0-H4 ficou mais barata, cerca de 1h a 1h30, sem o cálculo de fuso; a E1-F2-H6 soma cerca de 2h).
-- Núcleo útil (passos 1 a 15): cerca de 25 a 27h, ou 5 a 6 dias de férias (13 a 14 dias de 2h).
-- Etapa 1 inteira: cerca de 38 a 43h, ou 8 a 9 dias de férias (19 a 22 dias de 2h), mais 5 dias de uso real para o critério de saída.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 25 histórias, ou cerca de 41 a 46h (a E1-F0-H4 ficou mais barata, cerca de 1h a 1h30, sem o cálculo de fuso; a E1-F2-H6 soma cerca de 2h; a E1-F0-H5, testes automatizados, cerca de 2h; a E1-F1-H8, data repetida, cerca de 1h).
+- Núcleo útil (passos 1 a 15A): cerca de 28 a 30h, ou 6 dias de férias (14 a 15 dias de 2h).
+- Etapa 1 inteira: cerca de 41 a 46h, ou 9 dias de férias (21 a 23 dias de 2h), mais 5 dias de uso real para o critério de saída.
 - Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 23, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
@@ -88,6 +91,7 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
 | E1-F0-H4 | Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | em revisão | enxuto (só exibição; dado guardado e formulários não mudam) | baixo a médio |
+| E1-F0-H5 | Criar os testes automatizados (ver D35; precisa de E1-F2-H4, E1-F0-H4, E1-F2-H5, E1-F2-H6) | 1 PR | qa / médio (escreve os testes; `dev` apoia só com o comando único e o README de testes) | a fazer | completo (testa leitura, gravação e cópia dos dados; não altera o app) | médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -114,8 +118,22 @@ História H4 (nome: "Mostrar as datas por extenso de forma consistente"): Como u
 - [ ] Testes cobrem a formatação, a data inválida (31/02) e tarefas antigas com a mesma data.
 - Fora desta história: fixar horário de Brasília ou escolher fuso (decisão da PO: segue o relógio do aparelho).
 - Decidido pela PO (16/12): o campo de data dos formulários Nova e Editar **não muda**: continua o calendário nativo, que segue o idioma do aparelho (no celular em português já aparece DD/MM/AAAA; o "mm/dd/yyyy" visto no computador era o Chrome em inglês). Nenhum critério de campo digitado.
-- Observação para a PO: nos blocos Hoje e Amanhã a data do cartão repete o que o título do bloco já diz. Sugestão: mostrar a data no cartão só onde o bloco não a diz (Atrasadas, Próximas, Feitas hoje, histórico). Aguardando decisão.
+- Decidido pela PO (16/12, D36): a data repetida nos cartões de Hoje e Amanhã sai. Virou a história pequena E1-F1-H8 (abaixo). Esta história (H4) não muda por isso.
 - Custo baixo a médio: toca em várias telas, mas sem cálculo de fuso; deve caber em 1 PR.
+
+História H5 (nome: "Criar os testes automatizados"): Como usuária, quero que o projeto confira sozinho se o que já funciona continua funcionando, para não descobrir um defeito só depois de perder dados ou ver uma data errada. Motivo (PO, 16/12): ela achava que os testes já existiam; até aqui eram feitos à mão, fora do repositório.
+- Fluxo COMPLETO e custo médio (1 PR, cerca de 2h). Posição: logo depois de restaurar a cópia (passo 15A), antes das rotinas, porque as rotinas vão mexer em dados e na cópia; assim já nascem protegidas. Dono: `qa` (D37), com o `dev` apoiando só na parte técnica (comando único e README). Dependências: datas (E1-F0-H4), armazenamento (E1-F2-H4), exportar (E1-F2-H5) e restaurar (E1-F2-H6, que traz `validar-copia.js`).
+- Base: os scripts já escritos pelo `frontend`/`qa` (ex.: `unit.mjs`, com `localStorage` falso) devem ser reaproveitados e passar para o repositório (pasta `testes/`). O `qa` escreve e mantém os casos; o `dev` entrega o comando único e o README.
+- [ ] Um único comando, descrito no README (ex.: `node --test testes/`), roda todos os testes e mostra no fim "tudo passou" ou o que falhou. Sem instalar nada: só Node nativo, sem npm pesado nem build (se precisar de algo extra, o `arquiteto` decide e a PO é avisada).
+- [ ] Datas: formatação por extenso (`formatarParaExibir`, com e sem ano atual), data inválida (ex.: 31/02) recusada e limites de datas aceitas (D25: de 2020 a 10 anos para frente).
+- [ ] Cópia (`validar-copia.js`): cópia válida aceita; arquivo quebrado recusado; arquivo hostil (campos extras, `__proto__`, terapia, área inexistente, textos enormes) recusado ou limpo; ida e volta (exportar e depois restaurar devolve os mesmos dados).
+- [ ] Repositório e armazenamento: tudo ou nada (se a gravação falha no meio, os dados antigos continuam intactos); dados permanecem ao reler; tarefa antiga sem `feitaEm` continua lida.
+- [ ] Os testes não tocam em dados reais (usam um armazenamento falso) e não enviam nada para a internet.
+- [ ] Prova de que funcionam: ao quebrar de propósito uma regra (ex.: aceitar 31/02), pelo menos um teste falha.
+- [ ] O `CLAUDE.md`, o `dev.md` e o `frontend.md` mandam rodar os testes antes de abrir ou atualizar cada PR, e o `qa` a criar os testes e rodar a suíte inteira na sua passada (regra do projeto: D35 e D37; já registrada nesses arquivos).
+- [ ] Tem uma frase no README sobre quando rodar e como ler o resultado, em linguagem simples.
+- Fora desta história: testes de tela no navegador (clicar e ver), publicação automática (CI) e medidor de cobertura. Ficam como ideia futura, só com ok da PO.
+- Para a PO: isto não muda nada do que você vê no app; é uma rede de proteção. Se algum PR futuro falhar nos testes, ele volta a quem implementou antes de chegar a você.
 - Nota: o histórico (E1-F1-H7) deve nascer já usando o formato desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 já está por extenso e segue a mesma regra.
 
 ### E1-F2 Cadastrar e marcar tarefas
@@ -184,6 +202,7 @@ História H6 (nome: "Restaurar uma cópia dos dados"): Como usuária, quero reco
 | E1-F1-H5 | Marcar como feita e editar nas Próximas (pedido da PO; o `design` atualiza antes os quadros Próximas no artefato) | 1 PR | frontend / médio | em revisão | E1-F1-H4, E1-F2-H3 | completo (grava dados) | baixo a médio |
 | E1-F1-H6 | Ver as tarefas feitas hoje na tela Dia (bloco novo: `design` primeiro, entra no artefato, quadro Dia, antes de implementar; muda o modelo de dados, `arquiteto` decide) | 1 PR | design / médio, arquiteto / forte, depois frontend / médio | em revisão | E1-F1-H4, E1-F2-H2 | completo (pode mudar o modelo de dados: arquiteto + segurança) | médio |
 | E1-F1-H7 | Ver o histórico de tarefas feitas (tela nova: `design` primeiro, entra no artefato antes de implementar; depende do campo `feitaEm`, criado na E1-F1-H6) | 1 PR | design / médio, depois frontend / médio (arquiteto / forte decide a paginação e as tarefas sem data) | em revisão | E1-F1-H6 | completo (depende de `feitaEm`, dado guardado) | médio |
+| E1-F1-H8 | Tirar a data repetida dos cartões de Hoje e Amanhã (pedido da PO, D36) | 1 PR | frontend / leve (sem tela nova: `design` só confere o resultado) | a fazer | E1-F0-H4 | enxuto (só muda o que aparece; não toca em dados) | baixo |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
 
 História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
@@ -259,6 +278,14 @@ História H7 (nome: "Ver o histórico de tarefas feitas"): Como usuária, quero 
 - Fluxo completo: depende do `feitaEm` (dados guardados, E1-F1-H6) e pode mexer na leitura dos dados; `seguranca` revisa. Custo médio.
 - Passo do `design` primeiro: a tela nova entra no artefato antes de implementar.
 
+História H8 (nome: "Tirar a data repetida dos cartões de Hoje e Amanhã"): Como usuária, quero que o cartão não repita a data que o título do bloco já diz, para a tela ficar mais limpa.
+- [ ] Nos blocos "Hoje" e "Amanhã" (tela Dia), o cartão mostra título e área, sem a data.
+- [ ] Onde o bloco não diz a data, o cartão continua mostrando: Atrasadas, Feitas hoje, Próximas (inclusive os blocos por data, se o título do grupo não a trouxer) e histórico.
+- [ ] Os cartões de Hoje e Amanhã continuam com a mesma altura mínima de toque (48px) e sem pular de lugar.
+- [ ] Marcar, desmarcar e editar continuam funcionando como antes; nada muda nos dados guardados.
+- [ ] Funciona no celular, sem rolagem lateral; leitor de tela continua lendo título e área.
+- Fluxo enxuto (uma só revisão), custo baixo. Em dúvida sobre algum bloco, o `produto` decide (pequeno).
+
 ### E1-F5 Cadastrar rotinas com data fixa (D12)
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
@@ -316,6 +343,8 @@ Por que "completo" quando não é óbvio:
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
 - E1-F0-H4: enxuta: só mexe na exibição das datas; o dado guardado e os formulários não mudam.
+- E1-F1-H8: enxuta: só tira a data de dois tipos de cartão; não toca em dados.
+- E1-F0-H5: completa: os testes cobrem dados, cópia e arquivo externo não confiável, e mudam as regras do projeto (`CLAUDE.md`, `dev.md`, `qa.md`).
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
