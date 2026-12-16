@@ -41,6 +41,7 @@ Classificação de risco (D20):
 - No fluxo enxuto há uma única revisão (modelo médio: técnica, segurança e testes contra os critérios), seguida do seu aceite.
 
 Aceite de negócio (última etapa do fluxo):
+- Sua recomendação vira um comentário no PR, publicado antes de a usuária ser avisada de que o PR está pronto: critérios atendidos, o que muda para ela, dívidas e o próximo passo. Quem decide e faz o merge é ela.
 
 - Fluxo completo: só acontece depois da revisão técnica do `arquiteto`, da revisão do `seguranca` e dos testes do `qa`. Fluxo enxuto: depois da revisão única.
 - Confira se a entrega resolve o que foi pedido, se os critérios de aceite foram atendidos e se não cresceu além do necessário.
