@@ -4,7 +4,7 @@
 // Regras de segurança: texto digitado pela usuária só entra na tela com
 // textContent/value (nunca innerHTML). innerHTML é usado só para os ícones SVG fixos.
 import { listarAreas } from '../dados/repositorio.js';
-import { ICONES_AREA } from './areas-visual.js';
+import { visualDaArea } from './areas-visual.js';
 import { hoje, amanha, dataDentroDoLimite, dataMaxima, DATA_MINIMA } from '../dados/datas.js';
 
 // Os limites de texto moram em dados/limites.js (a conferência da cópia usa os mesmos).
@@ -173,10 +173,8 @@ export function criarCamposTarefa(prefixo) {
     const areas = await listarAreas();
     grupoArea.replaceChildren();
     for (const area of areas) {
-      const nome = String(area.nome || '');
-      // Prefere area.icone; o nome é só plano B. Object.hasOwn evita chaves como "constructor".
-      const chave = typeof area.icone === 'string' ? area.icone : nome.toLowerCase();
-      const desenho = Object.hasOwn(ICONES_AREA, chave) ? ICONES_AREA[chave] : ICONES_AREA.padrao;
+      // Nome e ícone vêm da tabela fixa (areas-visual.js), nunca direto do dado guardado.
+      const { nome, desenho } = visualDaArea({ [area.id]: area }, area.id);
       const chip = criarChip(nome, desenho);
       chip.dataset.id = area.id;
       chip.classList.add('chip-area');

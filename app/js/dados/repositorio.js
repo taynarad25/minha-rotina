@@ -6,7 +6,7 @@
 import * as armazenamento from './armazenamento-local.js';
 import { agoraLocal, feitaEmValida } from './datas.js';
 import { conferirTexto, foiConferido } from './validar-copia.js';
-import { CORES, ICONES, NOME_SEM_AREA, normalizarNome, corValida, iconeValido, completarVisual } from './areas.js';
+import { ICONES, NOME_SEM_AREA, normalizarNome, corValida, iconeValido, completarVisual, proximaCorLivre } from './areas.js';
 import { MAX_NOME_AREA } from './limites.js';
 
 // ---- Tarefas ----
@@ -57,14 +57,6 @@ function conferirNome(nomeDigitado, idDaPropria) {
   return { nome };
 }
 
-// A primeira cor ainda não usada; se todas já foram usadas, a menos usada (a primeira em empate).
-// Assim, com 6 ou mais áreas, as cores voltam ao começo da lista.
-function corPadraoNova() {
-  const usos = Object.fromEntries(CORES.map((cor) => [cor, 0]));
-  for (const area of armazenamento.listar('areas')) usos[completarVisual(area).cor] += 1;
-  return CORES.reduce((melhor, cor) => (usos[cor] < usos[melhor] ? cor : melhor), CORES[0]);
-}
-
 // Cria uma área. Devolve { ok: true, area } ou { ok: false, motivo }, com motivo:
 // 'nome-vazio' | 'nome-grande' | 'nome-repetido' | 'visual-invalido'.
 // Erro de gravação (armazenamento cheio) continua LANÇANDO erro: a tela mostra "Não consegui guardar".
@@ -77,7 +69,7 @@ export async function criarArea({ nome, cor, icone } = {}) {
   }
   const area = armazenamento.criar('areas', {
     nome: conferido.nome,
-    cor: cor === undefined ? corPadraoNova() : cor,
+    cor: cor === undefined ? proximaCorLivre(armazenamento.listar('areas')) : cor,
     icone: icone === undefined ? ICONES[0] : icone,
   });
   return { ok: true, area };

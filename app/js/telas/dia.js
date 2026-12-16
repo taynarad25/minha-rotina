@@ -5,18 +5,10 @@
 // Segurança: título e nome de área vêm da usuária, então entram na tela só com
 // textContent. innerHTML é usado apenas nos desenhos de ícone, que são fixos (nossos).
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
-import { ICONES_AREA } from './areas-visual.js';
+import { visualDaArea } from './areas-visual.js';
 import { abrirFolhaEditar } from './editar.js';
 import { criarBlocoDados } from './bloco-dados.js';
 import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
-
-// Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
-const CORES_AREA = {
-  faculdade: 'var(--faculdade)',
-  trabalho: 'var(--trabalho)',
-  casa: 'var(--casa)',
-};
-const COR_PADRAO = 'var(--texto-secundario)';
 
 // Cria um <svg> decorativo (o texto ao lado já diz o que é).
 export function criarIcone(desenho, classe) {
@@ -41,21 +33,6 @@ function dataPorExtenso() {
   return formatarParaExibir(hoje(), { comDiaDaSemana: true });
 }
 
-// Descobre nome, ícone e cor da área de uma tarefa.
-// Se a área não existe mais (ou a tarefa não tem área), cai em "Sem área".
-export function descreverArea(areaId, areasPorId) {
-  const area = typeof areaId === 'string' && Object.hasOwn(areasPorId, areaId) ? areasPorId[areaId] : null;
-  if (!area) return { nome: 'Sem área', desenho: ICONES_AREA.padrao, cor: COR_PADRAO };
-  const nome = String(area.nome || '').trim() || 'Sem área';
-  // Prefere area.icone; o nome é o plano B. Object.hasOwn evita chaves como "constructor".
-  const chave = typeof area.icone === 'string' ? area.icone : nome.toLowerCase();
-  return {
-    nome,
-    desenho: Object.hasOwn(ICONES_AREA, chave) ? ICONES_AREA[chave] : ICONES_AREA.padrao,
-    cor: Object.hasOwn(CORES_AREA, nome.toLowerCase()) ? CORES_AREA[nome.toLowerCase()] : COR_PADRAO,
-  };
-}
-
 // "ontem" ou "12 de dezembro" (com o ano se não for o ano atual).
 function dataAtrasada(texto) {
   if (texto === somarDias(hoje(), -1)) return 'ontem';
@@ -72,7 +49,7 @@ export const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 //   semData                  -> (opcional) true = não mostra a data (blocos Hoje e Amanhã)
 // "acoes" é obrigatório: tanto o Dia quanto as Próximas passam as ações.
 export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
-  const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
+  const { nome, desenho, cor } = visualDaArea(areasPorId, tarefa.areaId);
   const feita = tarefa.feita === true;
 
   const li = document.createElement('li');

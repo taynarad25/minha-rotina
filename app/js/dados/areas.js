@@ -66,3 +66,12 @@ export function completarVisual(area) {
     icone: iconeValido(icone) ? icone : padrao.icone,
   };
 }
+
+// Cor sugerida para uma área NOVA: a primeira ainda não usada; se todas já foram usadas,
+// a menos usada (a primeira da lista em caso de empate). Assim, com 6 ou mais áreas,
+// as cores voltam ao começo da lista. Recebe a lista de áreas atual.
+export function proximaCorLivre(areas) {
+  const usos = Object.fromEntries(CORES.map((cor) => [cor, 0]));
+  for (const area of areas) usos[completarVisual(area).cor] += 1;
+  return CORES.reduce((melhor, cor) => (usos[cor] < usos[melhor] ? cor : melhor), CORES[0]);
+}
