@@ -22,7 +22,11 @@ body {
   background: var(--fundo);
   color: var(--texto);
 }
+/* Largura máxima do conteúdo: em telas largas (computador) fica centralizado, com margem moderada */
+:root { --largura-max: 720px; }
 main {
+  max-width: var(--largura-max);
+  margin: 0 auto;
   padding: 16px;
   /* Reserva espaço da barra fixa (56px) para o conteúdo não ficar escondido */
   padding-bottom: calc(56px + 16px + env(safe-area-inset-bottom));
