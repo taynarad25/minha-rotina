@@ -173,6 +173,8 @@ export function criarCamposTarefa(prefixo) {
     const areas = await listarAreas();
     grupoArea.replaceChildren();
     for (const area of areas) {
+      // Área sem nome (dado quebrado) é ignorada: não vira um chip "Sem área" com o id dela.
+      if (!area || typeof area.nome !== 'string' || !area.nome.trim()) continue;
       // Nome e ícone vêm da tabela fixa (areas-visual.js), nunca direto do dado guardado.
       const { nome, desenho } = visualDaAreaUnica(area);
       const chip = criarChip(nome, desenho);
@@ -183,7 +185,7 @@ export function criarCamposTarefa(prefixo) {
     }
     // Na criação, a primeira área já vem selecionada (lista vazia: salva com areaId null).
     // Na edição, vale a área que a tarefa já tem.
-    if (!areaDefinida && areas.length > 0) areaId = areas[0].id;
+    if (!areaDefinida && grupoArea.children.length > 0) areaId = grupoArea.children[0].dataset.id;
     escolherArea(areaId);
   }
   // "pronto" resolve quando as áreas foram desenhadas (nunca rejeita).
