@@ -9,6 +9,9 @@
 // Segurança: todo texto entra com textContent (a data vem do arquivo, mas já foi conferida).
 import { formatarParaExibir } from '../dados/datas.js';
 
+// Mensagem única para falha ao gravar (usada aqui e no bloco-dados.js).
+export const ERRO_GRAVAR = 'Não consegui guardar a cópia. Seus dados continuam como estavam. Libere espaço no aparelho e tente de novo.';
+
 // "1 tarefa" / "2 tarefas" (zero aparece como "0 tarefas").
 function contar(n, singular, plural) {
   return `${n} ${n === 1 ? singular : plural}`;
@@ -134,7 +137,7 @@ export function abrirFolhaRestaurar({ resumo, aoSubstituir, focoAoFechar, aoFech
     try {
       resultado = await aoSubstituir();
     } catch (_) {
-      resultado = { ok: false, mensagem: 'Não consegui guardar a cópia. Seus dados continuam como estavam. Libere espaço no aparelho e tente de novo.' };
+      resultado = { ok: false, mensagem: ERRO_GRAVAR };
     }
     ocupado = false;
     if (resultado.ok) {

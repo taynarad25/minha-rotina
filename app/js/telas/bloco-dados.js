@@ -9,8 +9,8 @@
 // Todo texto entra na tela com textContent. innerHTML só nos ícones, que são nossos.
 import { baixarCopia } from '../exportar.js';
 import { conferirCopia, restaurarCopia } from '../dados/repositorio.js';
-import { LIMITE_BYTES } from '../dados/validar-copia.js';
-import { abrirFolhaRestaurar } from './folha-restaurar.js';
+import { LIMITE_TAMANHO_ARQUIVO } from '../dados/limites.js';
+import { abrirFolhaRestaurar, ERRO_GRAVAR } from './folha-restaurar.js';
 
 // Mensagens calmas (design.md): sempre dizem que os dados continuam como estavam.
 const ERROS = {
@@ -18,7 +18,6 @@ const ERROS = {
   'versao-nova': 'Esta cópia vem de uma versão mais nova do app. Seus dados continuam como estavam. Atualize o app (feche e abra de novo) e tente outra vez.',
   vazia: 'Esta cópia está vazia, então não troquei nada. Seus dados continuam como estavam. Escolha outra cópia.',
   grande: 'Este arquivo é grande demais para ser uma cópia do app. Seus dados continuam como estavam. Escolha um arquivo baixado por este app (nome minha-rotina-...json).',
-  gravar: 'Não consegui guardar a cópia. Seus dados continuam como estavam. Libere espaço no aparelho e tente de novo.',
 };
 
 // Cria um <svg> decorativo (o texto do botão já diz o que ele faz).
@@ -116,7 +115,7 @@ export function criarBlocoDados({ avisar, aoRestaurar } = {}) {
     lendo = true;
     try {
       // Limite de 2 MB já pelo tamanho do arquivo (antes de ler). A conferência repete o limite.
-      if (arquivo.size > LIMITE_BYTES) { mostrarMensagem(ERROS.grande, { erro: true }); return; }
+      if (arquivo.size > LIMITE_TAMANHO_ARQUIVO) { mostrarMensagem(ERROS.grande, { erro: true }); return; }
       let texto;
       try {
         texto = await arquivo.text(); // lido só no aparelho, sem rede
@@ -135,7 +134,7 @@ export function criarBlocoDados({ avisar, aoRestaurar } = {}) {
         focoAoFechar: botaoRestaurar,
         aoSubstituir: async () => {
           const r = await restaurarCopia(conferida.dados);
-          return r.ok ? { ok: true } : { ok: false, mensagem: ERROS.gravar };
+          return r.ok ? { ok: true } : { ok: false, mensagem: ERRO_GRAVAR };
         },
         aoFechar: (resultado) => {
           if (resultado !== 'restaurou') return; // cancelou: nada mudou

@@ -59,6 +59,7 @@ export async function montarCopia() {
 // ---- Restaurar cópia (D34): dois passos, para a tela poder pedir confirmação no meio ----
 // Passo 1: só CONFERE o texto do arquivo. Não grava nada e nunca lança erro.
 // Devolve { ok: true, dados, resumo } ou { ok: false, motivo, erro } (veja validar-copia.js).
+// É async de propósito, como as outras funções daqui: na E3 (nuvem) a assinatura não muda.
 export async function conferirCopia(texto) {
   return conferirTexto(texto);
 }

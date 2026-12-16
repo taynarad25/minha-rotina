@@ -273,6 +273,7 @@ História H1: Como usuária, quero criar uma rotina para um dia específico, par
 - [ ] A rotina fica gravada e permanece após recarregar.
 - [ ] Rotina com a data de hoje aparece na tela do dia (ver E1-F1-H2).
 - [ ] Usa a mesma aba "Nova" das tarefas, com a escolha "Tarefa" ou "Rotina".
+- [ ] Atualizar `limparRotina` em `validar-copia.js` e o teste de ida e volta da cópia quando surgirem novos campos de rotina.
 
 História H2: Como usuária, quero editar uma rotina, para corrigir título ou data.
 - [ ] Dá para mudar título e data.
@@ -370,6 +371,10 @@ Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já
 Ainda abertas:
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
+
+## Dívida técnica
+
+- Extrair `folha-base.js` (abrir, inert, Tab, Esc) quando surgir a terceira folha; hoje o mesmo código se repete em `editar.js` e `folha-restaurar.js`.
 
 ## Pendências
 

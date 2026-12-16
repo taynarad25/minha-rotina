@@ -11,9 +11,8 @@
 // Nada aqui lança erro para quem chamou: o resultado é sempre um objeto { ok, ... }.
 import { VERSAO } from './armazenamento-local.js';
 import { dataDentroDoLimite, feitaEmValida } from './datas.js';
-import { MAX_TITULO, MAX_OBSERVACAO, MAX_NOME_AREA } from './limites.js';
+import { MAX_TITULO, MAX_OBSERVACAO, MAX_NOME_AREA, LIMITE_TAMANHO_ARQUIVO } from './limites.js';
 
-export const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB: maior que isso não é uma cópia deste app
 const MAX_ITENS = 5000; // itens por lista
 const MAX_ID = 100;     // tamanho do id
 const MAX_ICONE = 30;   // tamanho do nome do ícone da área
@@ -153,7 +152,7 @@ export function conferirTexto(texto) {
   try {
     if (typeof texto !== 'string') recusar('o arquivo não é texto');
     // O limite vale aqui também: não confiamos que a tela já olhou o tamanho.
-    if (texto.length > LIMITE_BYTES) recusar('arquivo grande demais', 'grande');
+    if (texto.length > LIMITE_TAMANHO_ARQUIVO) recusar('arquivo grande demais', 'grande');
 
     let bruto;
     try {
