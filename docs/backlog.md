@@ -43,19 +43,22 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 5 | E1-F2-H1 Criar tarefa com título, área e data | passos 3 e 4 | Primeiro valor: registrar um prazo. |
 | 6 | E1-F1-H1 Ver atrasadas, hoje e amanhã | passo 5 | Maior dor: esquecer prazos. |
 | 7 | E1-F1-H4 Ver as tarefas futuras | passo 6 | Enxergar datas distantes; tela nova, o `design` entra primeiro. |
-| 8 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. |
-| 9 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
-| 10 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
-| 11 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 12 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 11 | Rotinas aparecem na tela do dia. |
-| 13 | E1-F5-H2 Editar rotina | passo 11 | Corrigir erros. |
-| 14 | E1-F5-H3 Apagar rotina | passo 11 | Limpar rotinas. |
-| 15 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 16 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 15 | Visão por área. |
-| 17 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 8 e 12 | Hábito; só faz sentido com o "feita" funcionando. |
-| 18 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7 e 10 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura; precisa da folha de edição (passo 10). |
+| 9 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. |
+| 10 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
+| 11 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
+| 12 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 13 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 12 | Rotinas aparecem na tela do dia. |
+| 14 | E1-F5-H2 Editar rotina | passo 12 | Corrigir erros. |
+| 15 | E1-F5-H3 Apagar rotina | passo 12 | Limpar rotinas. |
+| 16 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 17 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 16 | Visão por área. |
+| 18 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 9 e 13 | Hábito; só faz sentido com o "feita" funcionando. |
+| 19 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
-Núcleo útil (passos 1 a 10): já resolve "esquecer prazos" e protege os dados. O resto refina.
+Nota: o passo 8 (E1-F1-H5) está logo depois do passo 7, como pediu a PO. Ele depende de E1-F2-H3 (passo 10) e do "marcar como feita" (passo 9), que já estão prontos e mergeados.
+
+Núcleo útil (passos 1 a 11): já resolve "esquecer prazos" e protege os dados. O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -68,18 +71,18 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 18 histórias, ou cerca de 29 a 34h.
-- Núcleo útil (passos 1 a 10): cerca de 16 a 18h, ou 3 a 4 dias de férias (8 a 9 dias de 2h).
-- Etapa 1 inteira: cerca de 29 a 34h, ou 6 a 7 dias de férias (15 a 17 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 18, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 19 histórias, ou cerca de 31 a 36h.
+- Núcleo útil (passos 1 a 11): cerca de 18 a 20h, ou 4 dias de férias (9 a 10 dias de 2h).
+- Etapa 1 inteira: cerca de 31 a 36h, ou 6 a 8 dias de férias (16 a 18 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 19, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
 | Código | Nome | PR | Agente / modelo | Status | Fluxo | Custo |
 |---|---|---|---|---|---|---|
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
-| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | em revisão | completo | baixo |
-| E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | em revisão | enxuto | médio |
+| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
+| E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -91,10 +94,10 @@ Critérios de aceite:
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | em revisão | E1-F0-H2 | completo | médio |
-| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | em revisão | E1-F2-H4, E1-F1-H3 | completo | médio |
-| E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | em revisão | E1-F1-H1 | completo | baixo |
-| E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | em revisão | E1-F2-H1 | completo | médio |
+| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | feita | E1-F0-H2 | completo | médio |
+| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | feita | E1-F2-H4, E1-F1-H3 | completo | médio |
+| E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | feita | E1-F1-H1 | completo | baixo |
+| E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | feita | E1-F2-H1 | completo | médio |
 | E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | a fazer | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
 
 História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
@@ -129,9 +132,10 @@ História H5: Como usuária, quero baixar uma cópia dos meus dados, para não p
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | em revisão | E1-F0-H2 | enxuto | baixo |
-| E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | em revisão | E1-F2-H1 | enxuto | médio |
+| E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | feita | E1-F0-H2 | enxuto | baixo |
+| E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | feita | E1-F2-H1 | enxuto | médio |
 | E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | em revisão | E1-F1-H1 | enxuto (só lê dados) | médio |
+| E1-F1-H5 | Marcar como feita e editar nas Próximas (pedido da PO; o `design` atualiza antes os quadros Próximas no artefato) | 1 PR | frontend / médio | a fazer | E1-F1-H4, E1-F2-H3 | completo (grava dados) | baixo a médio |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
 
 História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.
@@ -164,6 +168,19 @@ História H4: Como usuária, quero ver tarefas de datas mais distantes, para sab
 - [ ] Continua legível e fluida com muitas tarefas.
 - [ ] Só lê dados; não grava nada.
 - Passo do `design` primeiro: a tela entra no artefato do protótipo antes de implementar.
+- Nota: a H4 continua só de leitura; marcar e editar ficam na H5.
+
+História H5: Como usuária, quero marcar como feita e editar as tarefas direto na tela Próximas, para não precisar ir à tela do dia só para isso.
+- Passo do `design` primeiro: atualizar os quadros Próximas no artefato (cartão com caixa de marcar e título tocável) antes de construir.
+- [ ] A caixa redonda marca e desmarca, como na tela Dia.
+- [ ] Tocar no título abre a mesma folha de edição (editar e apagar, com confirmação ao apagar).
+- [ ] Ao marcar, a tarefa feita some da lista Próximas e aparece "Desfazer" por alguns segundos (opção recomendada; ver pergunta aberta abaixo).
+- [ ] Mudar a data para hoje, amanhã ou atrasada tira a tarefa das Próximas e ela aparece na tela Dia.
+- [ ] Sem mais tarefas futuras, a mensagem "Nenhuma tarefa futura" aparece (estado vazio atualiza).
+- [ ] Teclado e leitor de tela funcionam como na tela Dia.
+- [ ] Reaproveita o cartão e a folha de edição existentes (sem criar componente novo).
+- [ ] As mudanças permanecem após recarregar.
+- Pergunta aberta para a PO: o que acontece com a tarefa marcada nas Próximas? (A) Some da lista, com "Desfazer" por alguns segundos: lista sempre limpa, igual à ideia de "só o que falta"; recomendada. (B) Fica riscada no fim do grupo da data: dá para ver o que já fez e desmarcar sem pressa, mas a lista cresce. Até a PO escolher, vale a A.
 
 ### E1-F5 Cadastrar rotinas com data fixa (D12)
 
@@ -214,6 +231,7 @@ Por que "completo" quando não é óbvio:
 - E1-F0-H2: base do app, com `sw.js` (cache) e `.gitignore`/segredos; tudo roda em cima dela.
 - E1-F2-H2, E1-F5-H2, E1-F5-H3: pequenas, mas gravam ou apagam dados guardados.
 - E1-F1-H2: o "Fui" grava estado guardado.
+- E1-F1-H5: marcar, editar e apagar nas Próximas grava dados guardados.
 - E1-F3-H2: criar, renomear e remover área mexe em dados guardados (remover área com tarefas).
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
@@ -234,7 +252,7 @@ História H2: Como usuária, quero abrir o app pelo ícone na tela inicial, para
 
 ## E2 Registrar a terapia no aparelho (esboço, sem critérios de aceite)
 
-Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5): é o portão E2-F0-H1 abaixo. Decisões da PO sobre a E2 já tomadas: D13 a D16, e D18 (começa nas férias, depois do passo 18 do E1). Critérios de aceite ainda a detalhar. Não entra no E1. O formato do registro com a terapeuta segue pendente e não bloqueia a base de PIN e criptografia.
+Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes de começar, `arquiteto` e `seguranca` validam a base (PIN, criptografia, chave própria, ver D10 item 5): é o portão E2-F0-H1 abaixo. Decisões da PO sobre a E2 já tomadas: D13 a D16, e D18 (começa nas férias, depois do passo 19 do E1). Critérios de aceite ainda a detalhar. Não entra no E1. O formato do registro com a terapeuta segue pendente e não bloqueia a base de PIN e criptografia.
 
 Todas as histórias da E2 são **fluxo completo** (dados sensíveis de terapia); custo em tokens segue o padrão do modelo (leve = baixo, médio = médio, forte = alto).
 
@@ -269,6 +287,7 @@ Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falt
 Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já estão em D13 a D16.
 
 Ainda abertas:
+- E1-F1-H5: tarefa marcada nas Próximas some com "Desfazer" (recomendado) ou fica riscada no fim do grupo? Detalhes na história.
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
 
