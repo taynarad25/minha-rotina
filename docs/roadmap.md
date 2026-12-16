@@ -14,7 +14,7 @@ Tempo: 5h por dia ou mais nos próximos 10 dias (férias); fora das férias, no 
 - E1-F1 Ver o dia
 - E1-F2 Cadastrar e marcar tarefas
 - E1-F3 Organizar por áreas
-- E1-F4 Facilitar o hábito [NOVA]: instalar na tela inicial e ver o progresso do dia ("2 de 5 feitas", sem pontos nem cobrança)
+- E1-F4 Facilitar o hábito [NOVA]: convite para instalar na tela inicial (o app já está instalado no celular; ícone provisório mantido, D42) e ver o progresso do dia ("2 de 5 feitas", sem pontos nem cobrança)
 
 Rotinas NÃO fazem parte da E1 (correção de 16/12): entram na E4, junto com a repetição, no fim.
 

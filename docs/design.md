@@ -225,6 +225,52 @@ Só leitura nesta entrega (opção A da PO, se confirmada): nada de marcar, edit
 - Para o artefato, desenhar 6 quadros: (1) Áreas com 3 áreas e "Sem área"; (2) Áreas sem nenhuma área; (3) área com atrasada e futuras mais Feitas com "Ver todas..."; (4) área "Nada pendente" com Feitas; (5) área sem tarefas; (6) o cartão pendente e o feito lado a lado, mostrando que não têm caixa tocável. Para o notebook, a mesma coluna de 720px centrada.
 - E-ink futuro: a contagem e "Atrasada" já são texto; nada depende de cor.
 
+## Convite para instalar o app (E1-F4-H2, D42)
+
+Faixa fixa logo acima da barra de abas, em todas as abas e só no navegador (nunca com o app já instalado). Não é aviso que bloqueia: a tela de trás continua rolando e tocável. Duas variantes, nunca juntas.
+
+### Peças e medidas
+- Posição: `position: fixed`, `bottom: calc(56px + env(safe-area-inset-bottom))`, largura total; o fundo vai de ponta a ponta e o conteúdo fica na coluna de 720px centrada (mesma conta de margem do `.aviso-curto`), padding lateral 16px, sem rolagem lateral.
+- Estrutura (empilhada, igual nas duas variantes): texto em cima, linha de botões embaixo. Padding vertical 12px; 8px entre texto e botões.
+- Altura: não é fixa, o texto pode ter 1 ou 2 linhas. Referência a 360px de largura: Android 2 linhas de texto (48px) + 8 + botões 48 + 24 de padding = 128px; iPhone 3 linhas (72px) + 8 + 48 + 24 = 152px. Em 400px ou mais, o texto do Android cabe em 1 linha (104px). Máximo esperado: 160px.
+- Cores (tokens): fundo #E8EEF4 (azul bem claro, novo token "convite"); borda de cima 2px #2F5D8A; texto #1F2933 (contraste uns 12:1). Sem ícone decorativo, sem animação de entrada.
+- Tipografia: texto 16px / linha 24px, peso normal; botões 16px, negrito.
+- Botões (todos com altura 48px, largura mínima 48px, cantos 12px, 8px entre eles):
+  - "Instalar" (só Android): principal, fundo #2F5D8A, texto branco. Pressionado: #244A6E.
+  - "Agora não" (nas duas variantes): secundário, fundo branco, borda 2px #2F5D8A, texto #2F5D8A. Pressionado: fundo #D6E0EA.
+  - Android: dois botões de largura igual, lado a lado ("Instalar" à esquerda). iPhone: um botão só, alinhado à direita, largura mínima 120px.
+- Foco: anel de 3px #1F2933 com 2px de afastamento (como as abas e os outros botões; o azul sumiria no fundo azul claro).
+- Nunca vermelho, sem contador, sem "você ainda não instalou".
+
+### Textos
+- Android (Chrome, Samsung Internet): "Instale o app para abrir a rotina com um toque." Botões "Instalar" e "Agora não".
+- iPhone (Safari): "No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início." Botão "Agora não". Sem botão "Instalar" (o Safari não oferece). Dica só em texto; não desenhar o ícone de Compartilhar (some do rótulo falado e pode ficar diferente do real).
+
+### Comportamento
+- Toques: instalar = 1 no "Instalar" mais a confirmação do próprio navegador; dispensar = 1. "Agora não" some a faixa e não volta (guardado só no aparelho). Instalou (aceitou ou o app avisou que foi instalado): a faixa some na hora, sem recarregar e sem mensagem de comemoração.
+- Se ela recusar na janela do navegador: a faixa some (conta como "Agora não").
+- Não empurra nem cobre o conteúdo: enquanto a faixa existe, o `body` soma a altura dela ao espaço de baixo (`padding-bottom`), então o último cartão e o botão "Baixar cópia dos meus dados" aparecem inteiros ao rolar até o fim. A altura real é medida pelo código e passada como variável CSS `--altura-convite` (via `style.setProperty`, que a CSP aceita; nada de atributo `style` no HTML).
+- Outros elementos fixos sobem junto: o botão Salvar da aba Nova (`.barra-salvar`) e o aviso curto ("Feita. Desfazer") somam `var(--altura-convite, 0px)` ao seu `bottom`, para não ficarem atrás da faixa. A faixa fica abaixo das folhas (cobertas pelo fundo escurecido, inertes como as abas).
+- Recomendado: enquanto um campo de texto tem foco (teclado aberto, aba Nova e folhas), a faixa fica escondida e volta ao sair do campo; com Salvar e abas, a faixa deixaria pouco espaço visível em tela pequena.
+- Não aparece em: app aberto como instalado, notebook sem suporte de instalação, navegador sem o evento (que não seja iPhone).
+
+### Acessibilidade
+- Contêiner `<section role="region" aria-label="Instalar o app">`. Sem `role="alert"`, sem `aria-live`, sem `aria-modal`, sem `autofocus`: aparece em silêncio e nunca rouba o foco.
+- Ordem no DOM: depois das telas, antes do aviso curto e da barra de abas (Tab chega nela depois do conteúdo).
+- Rótulos: "Instalar" com `aria-label="Instalar o app"`; "Agora não" com `aria-label="Agora não mostrar este convite"` (os dois contêm o texto visível). Textos via `textContent`.
+- Enter e Espaço ativam. Ao tocar "Agora não" ou ao instalar, a faixa sai do DOM e o foco vai para a aba atual (a que tem `aria-current="page"`), para o teclado não se perder. Se o foco não estava na faixa, não mexe no foco.
+- Informação nunca só por cor: tudo é texto e botões com rótulo.
+- E-ink e versão leve: não aparece.
+
+### Quadros para o artefato
+1. Dia com o convite do Android (360px): lista até o fim visível acima da faixa, faixa de 2 linhas, "Instalar" e "Agora não".
+2. Dia com a dica do iPhone (360px): faixa de 3 linhas e "Agora não".
+3. Faixa do Android em tela larga (notebook ou 400px): texto em 1 linha, coluna de 720px.
+4. Estados do botão: normal, pressionado e com foco, para "Instalar" e "Agora não".
+5. Aba Nova com a faixa: Salvar fica logo acima da faixa; mais a versão com teclado aberto (faixa escondida).
+6. Fim da lista na aba Dia rolada até o fim: "Baixar cópia..." inteiro acima da faixa (mostra o espaço extra).
+7. Depois de "Agora não" ou de instalar: a tela Dia sem faixa, abas no lugar.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -248,6 +294,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Ver tarefas de uma área | 2 (aba Áreas, escolher a área); só leitura nesta entrega |
 | Criar ou renomear uma área | 3 (Gerenciar, Nova área ou Renomear, Salvar), mais digitar o nome |
 | Remover área com tarefas | 4 (Gerenciar, Remover, escolher manter ou apagar); sem tarefas, 2 |
+| Instalar o app pelo convite | 1 (botão "Instalar") mais a confirmação do navegador; "Agora não" = 1 |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
 
 ## Versão e-ink (futura)
