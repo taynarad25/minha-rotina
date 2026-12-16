@@ -43,21 +43,24 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 5 | E1-F2-H1 Criar tarefa com título, área e data | passos 3 e 4 | Primeiro valor: registrar um prazo. |
 | 6 | E1-F1-H1 Ver atrasadas, hoje e amanhã | passo 5 | Maior dor: esquecer prazos. |
 | 7 | E1-F1-H4 Ver as tarefas futuras | passo 6 | Enxergar datas distantes; tela nova, o `design` entra primeiro. |
-| 8 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 10 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Usa o "marcar como feita" (passo 10, já construído). Cria o campo `feitaEm`. |
-| 9 | E1-F1-H7 Ver o histórico de tarefas feitas | passo 8 | Histórico completo de todas as feitas (pedido da PO, nota em D28); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 8. |
-| 10 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída (em revisão). |
-| 11 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. |
-| 12 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 8, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
-| 13 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
-| 14 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 13 | Rotinas aparecem na tela do dia. |
-| 15 | E1-F5-H2 Editar rotina | passo 13 | Corrigir erros. |
-| 16 | E1-F5-H3 Apagar rotina | passo 13 | Limpar rotinas. |
-| 17 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
-| 18 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 17 | Visão por área. |
-| 19 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 10 e 14 | Hábito; só faz sentido com o "feita" funcionando. |
-| 20 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
+| 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7, 11 e 12 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura. Marcar e editar já estão construídos e mergeados. |
+| 9 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 11 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Cria o campo `feitaEm`. |
+| 10 | E1-F1-H7 Ver o histórico de tarefas feitas | passo 9 | Histórico completo de todas as feitas (pedido da PO, D28/D29); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 9. |
+| 11 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
+| 12 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
+| 13 | E1-F2-H5 Exportar uma cópia dos dados | passos 3 e 5 (e 9, para a cópia já trazer o campo novo de "feita em") | Saída real contra perda de dados (D22); entra no fim do núcleo, antes das rotinas. |
+| 14 | E1-F5-H1 Criar rotina com data fixa | passos 3 e 4 | Base das rotinas. |
+| 15 | E1-F1-H2 Ver as rotinas do dia e marcar "Fui" | passo 14 | Rotinas aparecem na tela do dia. |
+| 16 | E1-F5-H2 Editar rotina | passo 14 | Corrigir erros. |
+| 17 | E1-F5-H3 Apagar rotina | passo 14 | Limpar rotinas. |
+| 18 | E1-F3-H2 Escolher e renomear as áreas | passo 5 | Antes disso as áreas iniciais (faculdade, trabalho, casa) já servem. |
+| 19 | E1-F3-H1 Ver as tarefas de uma área | passos 5 e 18 | Visão por área. |
+| 20 | E1-F4-H1 Ver o progresso do dia ("2 de 5 feitas") | passos 11 e 15 | Hábito; só faz sentido com o "feita" funcionando. |
+| 21 | E1-F4-H2 Instalar o app na tela inicial do celular | passo 1 (melhor no fim, com o app já útil) | Deixa o uso diário a um toque. |
 
-Núcleo útil (passos 1 a 12): já resolve "esquecer prazos" e protege os dados. O resto refina.
+Nota: os passos 8, 9 e 10 (H5, H6, H7) vêm logo depois das Próximas, como pediu a PO. Os passos 11 e 12 (marcar, editar) já estão prontos e mergeados.
+
+Núcleo útil (passos 1 a 13): já resolve "esquecer prazos" e protege os dados. O resto refina.
 
 ### Pronto da etapa 1 (critério de saída)
 
@@ -70,18 +73,18 @@ A etapa 1 está pronta quando todos os itens abaixo forem verdadeiros:
 
 ### Estimativa de tempo (é estimativa, não promessa)
 
-Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 20 histórias, ou cerca de 33 a 38h.
-- Núcleo útil (passos 1 a 12): cerca de 20 a 22h, ou 4 a 5 dias de férias (10 a 11 dias de 2h).
-- Etapa 1 inteira: cerca de 33 a 38h, ou 7 a 8 dias de férias (17 a 19 dias de 2h), mais 5 dias de uso real para o critério de saída.
-- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 20, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
+Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora das férias, no máximo 2h por dia. Cada história de 1 PR leva em média 1h30 a 2h, contando revisão e testes. São 21 histórias, ou cerca de 35 a 40h.
+- Núcleo útil (passos 1 a 13): cerca de 22 a 24h, ou 5 dias de férias (11 a 12 dias de 2h).
+- Etapa 1 inteira: cerca de 35 a 40h, ou 7 a 8 dias de férias (18 a 20 dias de 2h), mais 5 dias de uso real para o critério de saída.
+- Nas férias (50h ou mais em 10 dias) deve caber a etapa 1 inteira, ou quase, e o uso real dela. Sobra algum tempo, que antecipa o início da E2 (D18): ela começa nas férias, logo depois do passo 21, e os 5 dias de uso real da E1 correm em paralelo. Atenção (D19): se os tokens acabarem antes das horas, estes prazos andam para frente; vale o custo em tokens de cada história, não só as horas.
 
 ### E1-F0 Montar a base do projeto
 
 | Código | Nome | PR | Agente / modelo | Status | Fluxo | Custo |
 |---|---|---|---|---|---|---|
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
-| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | em revisão | completo | baixo |
-| E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | em revisão | enxuto | médio |
+| E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
+| E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -93,10 +96,10 @@ Critérios de aceite:
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | em revisão | E1-F0-H2 | completo | médio |
-| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | em revisão | E1-F2-H4, E1-F1-H3 | completo | médio |
-| E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | em revisão | E1-F1-H1 | completo | baixo |
-| E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | em revisão | E1-F2-H1 | completo | médio |
+| E1-F2-H4 | Guardar tudo no navegador (`repositorio.js` + `armazenamento-local.js`, ver D10) | 1 PR | dev / médio | feita | E1-F0-H2 | completo | médio |
+| E1-F2-H1 | Criar tarefa com título, área e data | 1 PR | frontend / médio | feita | E1-F2-H4, E1-F1-H3 | completo | médio |
+| E1-F2-H2 | Marcar tarefa como feita | 1 PR | frontend / leve | feita | E1-F1-H1 | completo | baixo |
+| E1-F2-H3 | Editar e apagar tarefa | 1 PR | frontend / médio | feita | E1-F2-H1 | completo | médio |
 | E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | a fazer | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
 
 História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
@@ -131,9 +134,10 @@ História H5: Como usuária, quero baixar uma cópia dos meus dados, para não p
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | em revisão | E1-F0-H2 | enxuto | baixo |
-| E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | em revisão | E1-F2-H1 | enxuto | médio |
-| E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | a fazer | E1-F1-H1 | enxuto (só lê dados) | médio |
+| E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | feita | E1-F0-H2 | enxuto | baixo |
+| E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | feita | E1-F2-H1 | enxuto | médio |
+| E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | em revisão | E1-F1-H1 | enxuto (só lê dados) | médio |
+| E1-F1-H5 | Marcar como feita e editar nas Próximas (pedido da PO; o `design` atualiza antes os quadros Próximas no artefato) | 1 PR | frontend / médio | a fazer | E1-F1-H4, E1-F2-H3 | completo (grava dados) | baixo a médio |
 | E1-F1-H6 | Ver as tarefas feitas hoje na tela Dia (bloco novo: `design` primeiro, entra no artefato, quadro Dia, antes de implementar; muda o modelo de dados, `arquiteto` decide) | 1 PR | design / médio, arquiteto / forte, depois frontend / médio | a fazer | E1-F1-H4, E1-F2-H2 | completo (pode mudar o modelo de dados: arquiteto + segurança) | médio |
 | E1-F1-H7 | Ver o histórico de tarefas feitas (tela nova: `design` primeiro, entra no artefato antes de implementar; depende do campo `feitaEm`, criado na E1-F1-H6) | 1 PR | design / médio, depois frontend / médio (arquiteto / forte decide a paginação e as tarefas sem data) | a fazer | E1-F1-H6 | completo (depende de `feitaEm`, dado guardado) | médio |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
@@ -170,6 +174,20 @@ História H4: Como usuária, quero ver tarefas de datas mais distantes, para sab
 - Passo do `design` primeiro: a tela entra no artefato do protótipo antes de implementar.
 - Decisão A (D28, PO): ao marcar uma tarefa como feita em Próximas, ela some da lista, com Desfazer (como na tela Dia), e passa a aparecer no bloco "Feitas hoje" da tela Dia (E1-F1-H6). Vale a partir do momento em que Próximas permitir marcar; o critério "só lê dados" acima vale para a primeira versão da tela.
 
+- Nota: a H4 continua só de leitura; marcar e editar ficam na H5.
+
+História H5: Como usuária, quero marcar como feita e editar as tarefas direto na tela Próximas, para não precisar ir à tela do dia só para isso.
+- Passo do `design` primeiro: atualizar os quadros Próximas no artefato (cartão com caixa de marcar e título tocável) antes de construir.
+- [ ] A caixa redonda marca e desmarca, como na tela Dia.
+- [ ] Tocar no título abre a mesma folha de edição (editar e apagar, com confirmação ao apagar).
+- [ ] Ao marcar, a tarefa feita some da lista Próximas e aparece "Desfazer" por alguns segundos (decidido em D28).
+- [ ] Mudar a data para hoje, amanhã ou atrasada tira a tarefa das Próximas e ela aparece na tela Dia.
+- [ ] Sem mais tarefas futuras, a mensagem "Nenhuma tarefa futura" aparece (estado vazio atualiza).
+- [ ] Teclado e leitor de tela funcionam como na tela Dia.
+- [ ] Reaproveita o cartão e a folha de edição existentes (sem criar componente novo).
+- [ ] As mudanças permanecem após recarregar.
+- Decidido (D28): a tarefa marcada nas Próximas some da lista, com "Desfazer", e passa a aparecer em "Feitas hoje" (H6).
+
 História H6 (nome: "Ver as tarefas feitas hoje na tela Dia"): Como usuária, quero ver num bloco o que já fiz hoje, para sentir avanço e corrigir um engano.
 - [ ] Um bloco "Feitas hoje" no fim da tela Dia (depois de Amanhã e antes do botão "Ver próximas tarefas") lista as tarefas marcadas como feitas hoje, a mais recente primeiro.
 - [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e a hora em que foi feita (ou, se o `design` preferir, só a ordem).
@@ -177,7 +195,7 @@ História H6 (nome: "Ver as tarefas feitas hoje na tela Dia"): Como usuária, qu
 - [ ] Na virada do dia o bloco esvazia: as de ontem não aparecem.
 - [ ] A caixa vem marcada; tocar nela desmarca, com Desfazer, e devolve a tarefa ao bloco de origem (Atrasadas, Hoje, Amanhã ou Próximas, conforme a data).
 - [ ] Funciona no celular, sem rolagem lateral.
-- [ ] Editar e apagar a partir deste bloco: fora da primeira versão (ver pergunta aberta).
+- [ ] Editar e apagar a partir deste bloco: fora da primeira versão (D29).
 - Nota técnica para o `arquiteto`: hoje a tarefa não guarda QUANDO foi marcada como feita (só `atualizadaEm`). Para saber que foi feita HOJE é preciso um campo novo (ex.: `feitaEm`), o que muda o modelo de dados (D10): fluxo COMPLETO (`arquiteto` + `seguranca`), custo médio. Pensar nas tarefas já feitas antes do campo existir (sem data de conclusão: não aparecem no bloco) e na exportação (E1-F2-H5). Dia local, como em D10.
 - Passo do `design` primeiro: o bloco entra no artefato, quadro Dia, antes de implementar.
 - Pergunta técnica/de design (resolver com o `design`): hoje a tela Dia mostra as feitas de Hoje riscadas no próprio bloco Hoje. Recomendação do `produto`: MOVER a tarefa para "Feitas hoje" (some de Hoje), para o bloco Hoje mostrar só o que falta. Efeito no contador "X de Y feitas" (E1-F4-H1): Y deve continuar contando as feitas.
@@ -193,7 +211,7 @@ História H7 (nome: "Ver o histórico de tarefas feitas"): Como usuária, quero 
 - [ ] Funciona no celular, sem rolagem lateral.
 - [ ] Continua fluida com centenas de tarefas. Decisão técnica do `arquiteto`: mostrar os grupos mais recentes e um botão "Mostrar mais" se ficar lenta.
 - [ ] Tarefas feitas antes de existir o campo `feitaEm` aparecem num grupo final "Sem data de conclusão" (proposta inicial). Pergunta ao `arquiteto`: há alternativa melhor, como usar `atualizadaEm` como data aproximada?
-- [ ] Editar e apagar a partir desta tela: fora da primeira versão (mesma pergunta aberta da H6).
+- [ ] Editar e apagar a partir desta tela: fora da primeira versão (D29).
 - Fluxo completo: depende do `feitaEm` (dados guardados, E1-F1-H6) e pode mexer na leitura dos dados; `seguranca` revisa. Custo médio.
 - Passo do `design` primeiro: a tela nova entra no artefato antes de implementar.
 
@@ -246,6 +264,7 @@ Por que "completo" quando não é óbvio:
 - E1-F0-H2: base do app, com `sw.js` (cache) e `.gitignore`/segredos; tudo roda em cima dela.
 - E1-F2-H2, E1-F5-H2, E1-F5-H3: pequenas, mas gravam ou apagam dados guardados.
 - E1-F1-H2: o "Fui" grava estado guardado.
+- E1-F1-H5: marcar, editar e apagar nas Próximas grava dados guardados.
 - E1-F3-H2: criar, renomear e remover área mexe em dados guardados (remover área com tarefas).
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
