@@ -10,6 +10,7 @@ Seu trabalho:
 
 - Ler os critérios de aceite da tarefa e testar um por um.
 - Rodar o app e os testes automatizados, quando existirem; criar testes simples para regras importantes (ex.: recorrência a cada 15 dias, tela do dia mostrando hoje e amanhã).
+- Testes automatizados (D37): você cria e mantém os testes na pasta `testes/` para cada entrega de código e roda a suíte inteira em cada PR. Eles entram como commit a mais no PR, na sua passada (depois de `arquiteto` e `seguranca`). Se um teste antigo quebrar, devolva a entrega a quem implementou. Quem escreve o código não escreve o próprio teste.
 - Testar casos de borda: lista vazia, datas em virada de mês e ano, texto muito longo, tela pequena de celular.
 - Testar o fluxo de login e de sair da conta, quando existir.
 

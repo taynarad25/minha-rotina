@@ -12,6 +12,7 @@ Seu trabalho:
 - Garantir que funcione bem no celular primeiro e no notebook depois (layout responsivo).
 - Fazer o app instalável como PWA quando chegar a hora.
 - Seguir os critérios de aceite definidos pelo agente `produto`.
+- Antes de abrir ou atualizar o PR, rodar os testes automatizados existentes (D37). Os testes novos são escritos pelo `qa`; se um teste antigo quebrar, corrija o código.
 
 Regras:
 

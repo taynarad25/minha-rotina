@@ -16,6 +16,7 @@
   - O agente lê só os arquivos necessários e evita reler docs inteiros (usa trechos).
   - Revisões proporcionais ao risco (D20): cada história é marcada "fluxo enxuto" (uma só revisão) ou "fluxo completo" (8 passos). As tabelas da E1 já trazem a coluna "Fluxo"; onde faltar a marca, vale completo. E2, E3 e tudo que toca em dados, PIN ou segredos é sempre completo.
   - Se a tarefa estourar o custo previsto, parar, quebrar em duas e avisar a PO.
+- **Critério padrão de testes (D37):** todo critério de aceite de história de código inclui, mesmo sem estar escrito, "tem teste automatizado" (criado pelo `qa`, na passada dele, como commit a mais no PR). O `produto` só dá o aceite se tiver. Exceção: PR só de definição ou infra, sem código.
 
 ## Épicos
 
@@ -90,7 +91,7 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
 | E1-F0-H4 | Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | em revisão | enxuto (só exibição; dado guardado e formulários não mudam) | baixo a médio |
-| E1-F0-H5 | Criar os testes automatizados (ver D35; precisa de E1-F2-H4, E1-F0-H4, E1-F2-H5, E1-F2-H6) | 1 PR | dev / médio (`qa` confere que os casos cobrem os critérios) | a fazer | completo (testa leitura, gravação e cópia dos dados; não altera o app) | médio |
+| E1-F0-H5 | Criar os testes automatizados (ver D35; precisa de E1-F2-H4, E1-F0-H4, E1-F2-H5, E1-F2-H6) | 1 PR | qa / médio (escreve os testes; `dev` apoia só com o comando único e o README de testes) | a fazer | completo (testa leitura, gravação e cópia dos dados; não altera o app) | médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -121,18 +122,18 @@ História H4 (nome: "Mostrar as datas por extenso de forma consistente"): Como u
 - Custo baixo a médio: toca em várias telas, mas sem cálculo de fuso; deve caber em 1 PR.
 
 História H5 (nome: "Criar os testes automatizados"): Como usuária, quero que o projeto confira sozinho se o que já funciona continua funcionando, para não descobrir um defeito só depois de perder dados ou ver uma data errada. Motivo (PO, 16/12): ela achava que os testes já existiam; até aqui eram feitos à mão, fora do repositório.
-- Fluxo COMPLETO e custo médio (1 PR, cerca de 2h). Posição: logo depois de restaurar a cópia (passo 15A), antes das rotinas, porque as rotinas vão mexer em dados e na cópia; assim já nascem protegidas. Dono: `dev`. Dependências: datas (E1-F0-H4), armazenamento (E1-F2-H4), exportar (E1-F2-H5) e restaurar (E1-F2-H6, que traz `validar-copia.js`).
-- Base: os scripts já escritos pelo `frontend`/`qa` (ex.: `unit.mjs`, com `localStorage` falso) devem ser reaproveitados e passar para o repositório (pasta `testes/`).
+- Fluxo COMPLETO e custo médio (1 PR, cerca de 2h). Posição: logo depois de restaurar a cópia (passo 15A), antes das rotinas, porque as rotinas vão mexer em dados e na cópia; assim já nascem protegidas. Dono: `qa` (D37), com o `dev` apoiando só na parte técnica (comando único e README). Dependências: datas (E1-F0-H4), armazenamento (E1-F2-H4), exportar (E1-F2-H5) e restaurar (E1-F2-H6, que traz `validar-copia.js`).
+- Base: os scripts já escritos pelo `frontend`/`qa` (ex.: `unit.mjs`, com `localStorage` falso) devem ser reaproveitados e passar para o repositório (pasta `testes/`). O `qa` escreve e mantém os casos; o `dev` entrega o comando único e o README.
 - [ ] Um único comando, descrito no README (ex.: `node --test testes/`), roda todos os testes e mostra no fim "tudo passou" ou o que falhou. Sem instalar nada: só Node nativo, sem npm pesado nem build (se precisar de algo extra, o `arquiteto` decide e a PO é avisada).
 - [ ] Datas: formatação por extenso (`formatarParaExibir`, com e sem ano atual), data inválida (ex.: 31/02) recusada e limites de datas aceitas (D25: de 2020 a 10 anos para frente).
 - [ ] Cópia (`validar-copia.js`): cópia válida aceita; arquivo quebrado recusado; arquivo hostil (campos extras, `__proto__`, terapia, área inexistente, textos enormes) recusado ou limpo; ida e volta (exportar e depois restaurar devolve os mesmos dados).
 - [ ] Repositório e armazenamento: tudo ou nada (se a gravação falha no meio, os dados antigos continuam intactos); dados permanecem ao reler; tarefa antiga sem `feitaEm` continua lida.
 - [ ] Os testes não tocam em dados reais (usam um armazenamento falso) e não enviam nada para a internet.
 - [ ] Prova de que funcionam: ao quebrar de propósito uma regra (ex.: aceitar 31/02), pelo menos um teste falha.
-- [ ] O `CLAUDE.md` e o `dev.md` passam a mandar rodar os testes antes de abrir ou atualizar cada PR, e o `qa` a rodá-los na sua passada (isto é uma mudança de regra do projeto: registrada na D35).
+- [ ] O `CLAUDE.md`, o `dev.md` e o `frontend.md` mandam rodar os testes antes de abrir ou atualizar cada PR, e o `qa` a criar os testes e rodar a suíte inteira na sua passada (regra do projeto: D35 e D37; já registrada nesses arquivos).
 - [ ] Tem uma frase no README sobre quando rodar e como ler o resultado, em linguagem simples.
 - Fora desta história: testes de tela no navegador (clicar e ver), publicação automática (CI) e medidor de cobertura. Ficam como ideia futura, só com ok da PO.
-- Para a PO: isto não muda nada do que você vê no app; é uma rede de proteção. Se algum PR futuro falhar nos testes, ele volta ao `dev` antes de chegar a você.
+- Para a PO: isto não muda nada do que você vê no app; é uma rede de proteção. Se algum PR futuro falhar nos testes, ele volta a quem implementou antes de chegar a você.
 - Nota: o histórico (E1-F1-H7) deve nascer já usando o formato desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 já está por extenso e segue a mesma regra.
 
 ### E1-F2 Cadastrar e marcar tarefas
@@ -343,7 +344,7 @@ Por que "completo" quando não é óbvio:
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
 - E1-F0-H4: enxuta: só mexe na exibição das datas; o dado guardado e os formulários não mudam.
 - E1-F1-H8: enxuta: só tira a data de dois tipos de cartão; não toca em dados.
-- E1-F0-H5: completa: os testes cobrem dados, cópia e arquivo externo não confiável, e mudam as regras do projeto (`CLAUDE.md`, `dev.md`).
+- E1-F0-H5: completa: os testes cobrem dados, cópia e arquivo externo não confiável, e mudam as regras do projeto (`CLAUDE.md`, `dev.md`, `qa.md`).
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
