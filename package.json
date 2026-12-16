@@ -1,0 +1,8 @@
+{
+  "name": "minha-rotina",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"testes/**/*.test.js\""
+  }
+}
