@@ -117,10 +117,10 @@ export function iniciarAbas(main, nav) {
   window.addEventListener('popstate', (e) => {
     if (ignorarPopstate) { ignorarPopstate = false; return; }
     if (emProximas && !(e.state && e.state.proximas)) mostrarDiaDeProximas();
-    else if (!emProximas && e.state && e.state.proximas) abrirProximas2();
+    else if (!emProximas && e.state && e.state.proximas) reabrirProximasPeloHistorico();
   });
   // "Avançar" do aparelho até Próximas: abre sem criar outra entrada no histórico.
-  function abrirProximas2() {
+  function reabrirProximasPeloHistorico() {
     rolagemDia = 0; // o Dia não estava na tela: ao voltar, começa do topo
     emProximas = true;
     // Esconde TODAS as telas (o "Avançar" pode vir de outra aba) e marca a aba Dia.

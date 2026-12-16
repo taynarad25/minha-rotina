@@ -5,7 +5,7 @@
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { abrirFolhaEditar } from './editar.js';
 import { hoje, amanha, lerData } from '../dados/datas.js';
-import { criarCartao, criarIcone } from './dia.js';
+import { criarCartao, criarIcone, ERRO_SALVAR } from './dia.js';
 
 // "Sexta-feira, 18 de dezembro" (com " de AAAA" se o ano não for o atual).
 function rotuloData(texto) {
@@ -77,7 +77,7 @@ export function criarTela({ voltar, avisar } = {}) {
       resultado = 'erro';
     }
     gravando.delete(id);
-    if (resultado === 'erro') { if (avisar) avisar('Não foi possível salvar neste aparelho.'); return; }
+    if (resultado === 'erro') { if (avisar) avisar(ERRO_SALVAR); return; }
     if (resultado === 'sumiu' && avisar) avisar('Esta tarefa não existe mais.');
     await atualizar(); // a tarefa marcada já não passa no filtro e some da lista
     if (resultado === 'sumiu') return;
@@ -90,7 +90,7 @@ export function criarTela({ voltar, avisar } = {}) {
           if (!(await atualizarTarefa(id, { feita: false })) && avisar) avisar('Esta tarefa não existe mais.');
         } catch (erro) {
           console.error('Falha ao gravar a tarefa.');
-          if (avisar) avisar('Não foi possível salvar neste aparelho.');
+          if (avisar) avisar(ERRO_SALVAR);
         }
         await atualizar();
         // Se a tarefa voltou à lista, o foco vai para a caixa dela.
