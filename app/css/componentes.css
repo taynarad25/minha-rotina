@@ -306,3 +306,35 @@ body.folha-aberta { overflow: hidden; } /* o fundo não rola */
 @media (max-width: 380px) {
   .botoes-empilham { flex-direction: column; }
 }
+
+/* ---- Aba Áreas com lista e tela de uma área (E1-F3-H1) ---- */
+/* Linha da lista: o cartão todo é um botão (alvo maior que 48px). O padding sai do cartão e vai
+   para o botão, para o toque valer em qualquer ponto. */
+.apoio-areas { margin: 0; color: var(--texto-secundario); }
+.lista-areas { margin-top: 8px; }
+.linha-area-toque { padding: 0; overflow: hidden; }
+.linha-area-botao {
+  flex: 1; min-width: 0; min-height: 72px; box-sizing: border-box; padding: 16px;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  font: inherit; color: var(--texto); background: none; border: 0; cursor: pointer;
+}
+.linha-area-botao:active { background: #F1EEE8; } /* pressionado */
+.linha-area-botao:focus-visible { outline: 3px solid var(--acao); outline-offset: -3px; border-radius: 12px; }
+.textos-linha-area { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.contagem-area { font-size: 16px; color: var(--texto-secundario); } /* sem número em destaque e sem cor de alerta */
+.seta-linha-area { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--texto-secundario); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tela de uma área: título com ícone; cartão só leitura sem cara de botão */
+.titulo-area { display: flex; align-items: center; gap: 10px; }
+.titulo-area span { min-width: 0; } /* nome de 60 letras quebra em linhas */
+.tela-area .cartao-tarefa { cursor: default; }
+.marca-leitura { /* ✓ desenhado das feitas (não é botão) */
+  flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--feito); color: #fff; font-size: 18px; font-weight: bold;
+}
+.area-vazia { margin-top: 24px; }
+.area-vazia .frase { margin: 0 0 4px; font-size: 18px; color: var(--texto-secundario); }
+.area-vazia .apoio { margin: 0; }
+.botao-ver-feitas { margin-top: 16px; }
+.botao-ver-feitas .icone-botao { flex: none; }

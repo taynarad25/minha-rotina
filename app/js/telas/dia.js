@@ -60,8 +60,8 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
-  if (acoes.somenteCaixa) {
-    // Cartão "só caixa" (Feitas hoje, D29): o título é só texto, sem editar nem apagar.
+  if (acoes.somenteCaixa || acoes.somenteLeitura) {
+    // Cartão "só caixa" (Feitas hoje, D29) ou "só leitura" (tela de uma área): o título é só texto, sem editar nem apagar.
     titulo.append(textoTitulo);
   } else {
     const botaoTitulo = document.createElement('button');
@@ -78,22 +78,33 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   // Botão de marcar: alvo de 48x48 com a caixa de 32px dentro.
   // Rótulo FIXO "Feita: título" + aria-pressed: o leitor diz "Feita: título, botão alternado,
   // pressionado/não pressionado". O rótulo nunca muda, só o aria-pressed.
-  const botao = document.createElement('button');
-  botao.type = 'button';
-  botao.className = 'botao-feita';
-  botao.dataset.id = String(tarefa.id);
-  // "acoes.rotuloMarcar" troca o rótulo: Próximas usa "Marcar [título] como feita"; Feitas hoje
-  // usa "Feita: [título], às HH:MM". Em ambos o rótulo é fixo; só o aria-pressed muda.
-  botao.setAttribute('aria-label', acoes.rotuloMarcar
-    ? acoes.rotuloMarcar(String(tarefa.titulo || ''), tarefa)
-    : `Feita: ${String(tarefa.titulo || '')}`);
-  const caixa = document.createElement('span');
-  caixa.className = 'caixa-feita';
-  caixa.setAttribute('aria-hidden', 'true');
-  botao.append(caixa);
-  li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
-  mostrarEstadoBotao(botao, feita);
-  botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
+  // Cartão "só leitura" (E1-F3-H1): não tem botão. Só as feitas mostram um ✓ desenhado (não tocável).
+  if (acoes.somenteLeitura) {
+    if (feita) {
+      const marca = document.createElement('span');
+      marca.className = 'marca-leitura';
+      marca.setAttribute('aria-hidden', 'true');
+      marca.textContent = '✓';
+      li.append(marca);
+    }
+  } else {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'botao-feita';
+    botao.dataset.id = String(tarefa.id);
+    // "acoes.rotuloMarcar" troca o rótulo: Próximas usa "Marcar [título] como feita"; Feitas hoje
+    // usa "Feita: [título], às HH:MM". Em ambos o rótulo é fixo; só o aria-pressed muda.
+    botao.setAttribute('aria-label', acoes.rotuloMarcar
+      ? acoes.rotuloMarcar(String(tarefa.titulo || ''), tarefa)
+      : `Feita: ${String(tarefa.titulo || '')}`);
+    const caixa = document.createElement('span');
+    caixa.className = 'caixa-feita';
+    caixa.setAttribute('aria-hidden', 'true');
+    botao.append(caixa);
+    li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
+    mostrarEstadoBotao(botao, feita);
+    botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
+  }
 
   const linhaData = document.createElement('p');
   linhaData.className = 'data-tarefa';
@@ -124,6 +135,13 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   // Corpo do cartão: o texto fica à direita do botão.
   const corpo = document.createElement('div');
   corpo.className = 'corpo-cartao';
+  if (acoes.somenteLeitura) {
+    // Sem botão para dizer o estado, o leitor de tela ouve "Pendente: " ou "Feita: " antes do texto.
+    const estado = document.createElement('span');
+    estado.className = 'so-leitor';
+    estado.textContent = feita ? 'Feita: ' : 'Pendente: ';
+    corpo.append(estado);
+  }
   corpo.append(etiqueta, titulo);
   if (linhaDataTarefa) corpo.append(linhaDataTarefa);
   if (linhaData.textContent) corpo.append(linhaData); // sem texto (grupo sem hora), a linha nem entra
