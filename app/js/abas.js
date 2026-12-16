@@ -108,7 +108,7 @@ export function iniciarAbas(main, nav) {
   function prepararSubtela(nome, aba) {
     const tela = subtelas[nome].tela;
     if (nome === 'area') tela.definirArea(areaAberta);
-    if (nome === 'feitas') tela.definirOrigem(aba === 'areas' ? 'Áreas' : 'Dia');
+    if (nome === 'feitas') tela.definirOrigem(aba === 'areas' ? 'Área' : 'Dia');
   }
 
   // "dados" é opcional: { areaId } para a subtela 'area'. Vai junto no histórico do navegador,

@@ -80,7 +80,8 @@ export function criarTela({ voltar, avisar } = {}) {
   // Quem abre esta tela diz de onde veio ('Dia' ou 'Áreas'): o Voltar mostra o destino certo.
   secao.definirOrigem = (nome) => {
     textoVoltar.textContent = nome;
-    botaoVoltar.setAttribute('aria-label', nome === 'Dia' ? 'Voltar para o Dia' : `Voltar para ${nome}`);
+    // 'Área' = veio da tela de uma área: o Voltar leva de volta a ela (não à lista de Áreas).
+    botaoVoltar.setAttribute('aria-label', nome === 'Dia' ? 'Voltar para o Dia' : nome === 'Área' ? 'Voltar para a área' : `Voltar para ${nome}`);
   };
 
   let visiveis = GRUPOS_POR_VEZ; // quantos grupos estão na tela agora
