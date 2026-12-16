@@ -45,3 +45,4 @@ Visual: o protótipo da tela do dia (artefato Design) é o padrão visual do app
 - Resumo semanal de prazos [NOVA, não decidida].
 - Prazos da semana em calendário [NOVA, não decidida].
 - Modo noturno (tema escuro, botão para alternar) [NOVA, pedida pela PO em 15/12; fica para depois, D26].
+- Idioma e fuso por pessoa, para o caso de o app ficar público com login [NOVA, ideia da PO em 16/12; decidir na E3, ver D32]: hoje os textos e as datas por extenso são em português do Brasil e o dia e a hora seguem o relógio do aparelho.
