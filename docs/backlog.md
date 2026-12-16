@@ -181,8 +181,21 @@ História H6 (nome: "Ver as tarefas feitas hoje na tela Dia"): Como usuária, qu
 - Nota técnica para o `arquiteto`: hoje a tarefa não guarda QUANDO foi marcada como feita (só `atualizadaEm`). Para saber que foi feita HOJE é preciso um campo novo (ex.: `feitaEm`), o que muda o modelo de dados (D10): fluxo COMPLETO (`arquiteto` + `seguranca`), custo médio. Pensar nas tarefas já feitas antes do campo existir (sem data de conclusão: não aparecem no bloco) e na exportação (E1-F2-H5). Dia local, como em D10.
 - Passo do `design` primeiro: o bloco entra no artefato, quadro Dia, antes de implementar.
 - Pergunta técnica/de design (resolver com o `design`): hoje a tela Dia mostra as feitas de Hoje riscadas no próprio bloco Hoje. Recomendação do `produto`: MOVER a tarefa para "Feitas hoje" (some de Hoje), para o bloco Hoje mostrar só o que falta. Efeito no contador "X de Y feitas" (E1-F4-H1): Y deve continuar contando as feitas.
-- Fora desta história (ideia futura, "Talvez", não decidida): histórico completo de tarefas feitas de dias anteriores, em tela própria.
-- Pergunta aberta (PO): neste bloco, só ver e desmarcar na primeira versão (recomendado) ou também editar e apagar?
+- O histórico completo de tarefas feitas de dias anteriores deixou de ser ideia futura: a PO pediu e virou a história E1-F1-H7 (abaixo).
+- Pergunta aberta (PO): neste bloco, só ver e desmarcar na primeira versão (recomendado) ou também editar e apagar? Vale "só ver e desmarcar" até ela decidir.
+
+História H7 (nome: "Ver o histórico de tarefas feitas"): Como usuária, quero ver todas as tarefas que já fiz, de todo o tempo, para lembrar o que concluí e corrigir um engano.
+- [ ] Na tela Dia, um botão-linha "Ver tarefas feitas", ao lado ou abaixo de "Ver próximas tarefas", abre a tela do histórico.
+- [ ] A lista mostra as tarefas feitas da mais recente para a mais antiga, agrupadas pelo dia em que foram feitas: "Hoje", "Ontem", "Segunda-feira, 14 de dezembro"; com o ano quando não for o atual (ex.: "Segunda-feira, 14 de dezembro de 2026" só se não for este ano).
+- [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e a data da tarefa.
+- [ ] A caixa vem marcada; tocar nela desmarca, com Desfazer, e a tarefa volta às listas normais (Atrasadas, Hoje, Amanhã ou Próximas, conforme a data); some do histórico.
+- [ ] Sem tarefas feitas, aparece "Nenhuma tarefa feita ainda."
+- [ ] Funciona no celular, sem rolagem lateral.
+- [ ] Continua fluida com centenas de tarefas. Decisão técnica do `arquiteto`: mostrar os grupos mais recentes e um botão "Mostrar mais" se ficar lenta.
+- [ ] Tarefas feitas antes de existir o campo `feitaEm` aparecem num grupo final "Sem data de conclusão" (proposta inicial). Pergunta ao `arquiteto`: há alternativa melhor, como usar `atualizadaEm` como data aproximada?
+- [ ] Editar e apagar a partir desta tela: fora da primeira versão (mesma pergunta aberta da H6).
+- Fluxo completo: depende do `feitaEm` (dados guardados, E1-F1-H6) e pode mexer na leitura dos dados; `seguranca` revisa. Custo médio.
+- Passo do `design` primeiro: a tela nova entra no artefato antes de implementar.
 
 ### E1-F5 Cadastrar rotinas com data fixa (D12)
 
@@ -237,6 +250,7 @@ Por que "completo" quando não é óbvio:
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
+- E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
 - [ ] Topo da tela do dia mostra "X de Y feitas" e atualiza ao marcar.
@@ -289,7 +303,7 @@ Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falt
 Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já estão em D13 a D16.
 
 Ainda abertas:
-- Bloco "Feitas hoje" (E1-F1-H6): só ver e desmarcar na primeira versão (recomendado) ou também editar e apagar?
+- Telas de feitas (bloco "Feitas hoje", E1-F1-H6, e histórico, E1-F1-H7): só ver e desmarcar (recomendado, vale até ela decidir) ou também editar e apagar?
 - Bloco "Feitas hoje": mover a tarefa feita para ele (recomendado) ou manter riscada também em Hoje? Resolve com o `design`.
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
