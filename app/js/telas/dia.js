@@ -92,15 +92,20 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
-  // O título é um botão (alvo de 48px): abre a folha "Editar tarefa".
+  // Cartão "só caixa" (Feitas hoje, D29): o título é só texto, sem editar nem apagar.
   const botaoTitulo = document.createElement('button');
   botaoTitulo.type = 'button';
   botaoTitulo.className = 'titulo-botao';
   botaoTitulo.dataset.id = String(tarefa.id);
   botaoTitulo.setAttribute('aria-label', `Editar: ${String(tarefa.titulo || '')}`);
-  botaoTitulo.append(textoTitulo);
-  botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
-  titulo.append(botaoTitulo);
+  if (acoes.somenteCaixa) {
+    titulo.append(textoTitulo);
+  } else {
+    // O título é um botão (alvo de 48px): abre a folha "Editar tarefa".
+    botaoTitulo.append(textoTitulo);
+    botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
+    titulo.append(botaoTitulo);
+  }
 
   // Botão de marcar: alvo de 48x48 com a caixa de 32px dentro.
   // Rótulo FIXO "Feita: título" + aria-pressed: o leitor diz "Feita: título, botão alternado,
@@ -111,7 +116,7 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   botao.dataset.id = String(tarefa.id);
   // Nas Próximas, "acoes.rotuloMarcar" troca o rótulo por "Marcar [título] como feita".
   botao.setAttribute('aria-label', acoes.rotuloMarcar
-    ? acoes.rotuloMarcar(String(tarefa.titulo || ''))
+    ? acoes.rotuloMarcar(String(tarefa.titulo || ''), tarefa)
     : `Feita: ${String(tarefa.titulo || '')}`);
   const caixa = document.createElement('span');
   caixa.className = 'caixa-feita';
@@ -123,7 +128,10 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
 
   const data = document.createElement('p');
   data.className = 'data-tarefa';
-  if (atrasada) {
+  if (acoes.linhaExtra) {
+    // Feitas hoje: no lugar da data, "Feita às HH:MM".
+    data.textContent = acoes.linhaExtra(tarefa);
+  } else if (atrasada) {
     // Atrasada: texto "Atrasada" + data (ontem ou dia e mês), em marrom do guia.
     // O texto e o ícone garantem que a cor não é a única pista.
     data.classList.add('data-atrasada');
@@ -196,6 +204,44 @@ function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia, acoes) {
   return bloco;
 }
 
+// ---- Feitas hoje (E1-F1-H6) ----
+// "HH:MM" de uma feitaEm ("AAAA-MM-DDTHH:MM:SS"); devolve null se o texto não tiver esse formato.
+function horaDaConclusao(feitaEm) {
+  return typeof feitaEm === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(feitaEm) ? feitaEm.slice(11, 16) : null;
+}
+
+// Tarefas feitas HOJE: feita, com feitaEm cujo dia (10 primeiros caracteres) é hoje.
+// Tarefas antigas, sem feitaEm, não entram (D30). A mais recente vem primeiro.
+function feitasHoje(tarefas, dataHoje) {
+  return tarefas
+    .filter((t) => t.feita === true && horaDaConclusao(t.feitaEm) && t.feitaEm.slice(0, 10) === dataHoje)
+    .sort((a, b) => (a.feitaEm < b.feitaEm ? 1 : a.feitaEm > b.feitaEm ? -1 : 0));
+}
+
+// Bloco "Feitas hoje": só existe se houver alguma (devolve null; sem mensagem de vazio).
+// Os cartões só têm a caixa tocável: não editam nem apagam (D29).
+function criarBlocoFeitasHoje(tarefas, areasPorId, acoes) {
+  if (tarefas.length === 0) return null;
+  const bloco = document.createElement('section');
+  bloco.className = 'bloco-dia bloco-feitas';
+  bloco.setAttribute('role', 'group'); // leitor de tela: grupo com o título do bloco
+  bloco.setAttribute('aria-labelledby', 'titulo-feitas-hoje');
+  const h2 = document.createElement('h2');
+  h2.id = 'titulo-feitas-hoje';
+  h2.textContent = 'Feitas hoje';
+  const lista = document.createElement('ul');
+  lista.className = 'lista-cartoes';
+  const acoesFeitas = {
+    aoMarcar: acoes.aoMarcar,
+    somenteCaixa: true,
+    linhaExtra: (t) => `Feita às ${horaDaConclusao(t.feitaEm)}`,
+    rotuloMarcar: (titulo, t) => `Desmarcar: ${titulo}, feita às ${horaDaConclusao(t.feitaEm)}`,
+  };
+  for (const t of tarefas) lista.append(criarCartao(t, areasPorId, acoesFeitas));
+  bloco.append(h2, lista);
+  return bloco;
+}
+
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
 // avisar vem do abas.js (aviso curto na parte de baixo da tela).
@@ -259,6 +305,10 @@ export function criarTela({ avisar, abrirProximas } = {}) {
     gravando.add(id);
     // O estado "de antes" vem do botão (é a verdade da tela naquele instante).
     const antes = botao.getAttribute('aria-pressed') === 'true';
+    // Ids dos cartões do bloco de origem, na ordem da tela (para decidir onde pôr o foco depois).
+    const blocoOrigem = botao.closest('section');
+    const ordemBloco = [...blocoOrigem.querySelectorAll('.botao-feita')].map((b) => b.dataset.id);
+    const posicao = ordemBloco.indexOf(String(id));
     const depois = !antes;
     mostrarEstadoBotao(botao, depois); // resposta imediata, antes de gravar
     const resultado = await gravarFeita(id, depois);
@@ -275,25 +325,26 @@ export function criarTela({ avisar, abrirProximas } = {}) {
       atualizar({ manterRolagem: true });
       return;
     }
-    // Deu certo: redesenha (a tarefa pode mudar de lugar ou sair de Atrasadas).
-    await atualizar({ manterRolagem: true, idFoco: String(id) });
-    if (!avisar) return;
-    if (depois) {
-      // O Desfazer dura ~5 s e volta ao estado anterior.
-      // Ele só vale para a ÚLTIMA ação: um aviso novo troca este (não há pilha de avisos).
-      avisar('Marcado como feito.', {
-        acao: 'Desfazer',
-        duracao: 5000,
-        aoAcionar: async () => {
-          const r = await gravarFeita(id, antes);
-          if (r === 'erro') avisar(ERRO_SALVAR);
-          if (r === 'sumiu') avisar('Esta tarefa não existe mais.');
-          await atualizar({ manterRolagem: true, idFoco: String(id) });
-        },
-      });
-    } else {
-      avisar('Desmarcada.');
-    }
+    // Deu certo: redesenha. A tarefa muda de bloco (vai para "Feitas hoje" ou volta ao de origem).
+    await atualizar({ manterRolagem: true });
+    // Aviso com Desfazer (vale só para a ÚLTIMA ação; um aviso novo troca este).
+    const botaoDesfazer = avisar && avisar(depois ? 'Feita.' : 'Desmarcada.', {
+      acao: 'Desfazer',
+      duracao: 5000,
+      aoAcionar: async () => {
+        const r = await gravarFeita(id, antes);
+        if (r === 'erro') avisar(ERRO_SALVAR);
+        if (r === 'sumiu') avisar('Esta tarefa não existe mais.');
+        await atualizar({ manterRolagem: true, idFoco: String(id) });
+      },
+    });
+    // Foco: próximo cartão do mesmo bloco de onde a tarefa saiu; se não sobrou, o botão Desfazer.
+    const candidatos = [...ordemBloco.slice(posicao + 1), ...ordemBloco.slice(0, posicao).reverse()];
+    const botoes = [...conteudo.querySelectorAll('.botao-feita')];
+    const vizinho = candidatos.map((i) => botoes.find((b) => b.dataset.id === i)).find(Boolean);
+    if (vizinho) vizinho.focus({ preventScroll: true });
+    else if (botaoDesfazer) botaoDesfazer.focus({ preventScroll: true });
+    else conteudo.focus({ preventScroll: true });
   }
 
   // ---- Editar / apagar (folha do editar.js) ----
@@ -348,12 +399,15 @@ export function criarTela({ avisar, abrirProximas } = {}) {
       const dataAmanha = amanha();
       const validas = tarefas.filter((t) => typeof t.data === 'string');
 
-      const atrasadas = validas.filter((t) => t.data < dataHoje && t.feita !== true);
+      // Hoje, Amanhã e Atrasadas mostram só o que FALTA; o que foi feito vai para "Feitas hoje" (D31).
+      const pendentes = validas.filter((t) => t.feita !== true);
+      const atrasadas = pendentes.filter((t) => t.data < dataHoje);
 
       conteudo.replaceChildren(
         ...[criarBlocoAtrasadas(atrasadas, areasPorId, acoes)].filter(Boolean),
-        criarBloco('Hoje', validas.filter((t) => t.data === dataHoje), areasPorId, 'Nada para hoje.', acoes),
-        criarBloco('Amanhã', validas.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.', acoes),
+        criarBloco('Hoje', pendentes.filter((t) => t.data === dataHoje), areasPorId, 'Nada para hoje.', acoes),
+        criarBloco('Amanhã', pendentes.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.', acoes),
+        ...[criarBlocoFeitasHoje(feitasHoje(tarefas, dataHoje), areasPorId, acoes)].filter(Boolean),
       );
 
       // Sem piscar: a rolagem e o foco voltam ao que eram.

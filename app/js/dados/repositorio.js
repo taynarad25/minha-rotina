@@ -4,11 +4,27 @@
 // já nascem prontas, e só o armazenamento é trocado.
 
 import * as armazenamento from './armazenamento-local.js';
+import { agoraLocal } from './datas.js';
 
 // ---- Tarefas ----
 export async function listarTarefas() { return armazenamento.listar('tarefas'); }
 export async function criarTarefa(tarefa) { return armazenamento.criar('tarefas', tarefa); }
-export async function atualizarTarefa(id, mudancas) { return armazenamento.atualizar('tarefas', id, mudancas); }
+// Regra do campo "feitaEm" (D30): o dia e a hora locais em que a tarefa foi marcada como feita.
+//  - marcar feita (feita: true): grava feitaEm, mas só se a tarefa ainda não tiver (reenviar não muda a hora);
+//  - desmarcar (feita: false): apaga o campo;
+//  - editar título, data, área ou observação: não mexe em feitaEm.
+// Fica aqui (e não nas telas) para toda tela que marca tarefa seguir a mesma regra.
+export async function atualizarTarefa(id, mudancas) {
+  const novas = { ...mudancas };
+  if (mudancas.feita === true) {
+    const atual = armazenamento.listar('tarefas').find((t) => t.id === id);
+    if (atual && typeof atual.feitaEm === 'string' && atual.feitaEm) delete novas.feitaEm; // já tem: mantém
+    else novas.feitaEm = agoraLocal();
+  } else if (mudancas.feita === false) {
+    novas.feitaEm = null; // null = "sem data de conclusão" (ler null, undefined e ausente do mesmo jeito)
+  }
+  return armazenamento.atualizar('tarefas', id, novas);
+}
 export async function apagarTarefa(id) { return armazenamento.apagar('tarefas', id); }
 
 // ---- Rotinas ----
