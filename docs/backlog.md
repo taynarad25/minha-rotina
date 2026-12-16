@@ -198,7 +198,7 @@ História H6 (nome: "Ver as tarefas feitas hoje na tela Dia"): Como usuária, qu
 - [ ] Editar e apagar a partir deste bloco: fora da primeira versão (D29).
 - Nota técnica para o `arquiteto`: hoje a tarefa não guarda QUANDO foi marcada como feita (só `atualizadaEm`). Para saber que foi feita HOJE é preciso um campo novo (ex.: `feitaEm`), o que muda o modelo de dados (D10): fluxo COMPLETO (`arquiteto` + `seguranca`), custo médio. Pensar nas tarefas já feitas antes do campo existir (sem data de conclusão: não aparecem no bloco) e na exportação (E1-F2-H5). Dia local, como em D10.
 - Passo do `design` primeiro: o bloco entra no artefato, quadro Dia, antes de implementar.
-- Pergunta técnica/de design (resolver com o `design`): hoje a tela Dia mostra as feitas de Hoje riscadas no próprio bloco Hoje. Recomendação do `produto`: MOVER a tarefa para "Feitas hoje" (some de Hoje), para o bloco Hoje mostrar só o que falta. Efeito no contador "X de Y feitas" (E1-F4-H1): Y deve continuar contando as feitas.
+- Decidido (D31, PO): a tarefa feita sai do bloco de origem (inclusive Hoje) e vai para "Feitas hoje". Contador "X de Y": X = feitas hoje com data de hoje; Y = X + pendentes de Hoje. Campo `feitaEm`: D30.
 - O histórico completo de tarefas feitas de dias anteriores deixou de ser ideia futura: a PO pediu e virou a história E1-F1-H7 (abaixo).
 - Decidido pela PO (16/12): na primeira versão basta ver e desmarcar (editar e apagar ficam fora; D29).
 
@@ -322,7 +322,6 @@ Decisões já tomadas estão em `docs/decisoes.md`. Abaixo, só o que ainda falt
 Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já estão em D13 a D16.
 
 Ainda abertas:
-- Bloco "Feitas hoje": mover a tarefa feita para ele (recomendado) ou manter riscada também em Hoje? Resolve com o `design`.
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
 

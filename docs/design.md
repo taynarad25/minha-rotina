@@ -54,6 +54,14 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 - Ao marcar a última, a lista mostra "Nenhuma tarefa futura" (mesmo estado vazio).
 - Foco: após marcar, o foco vai ao próximo cartão (ou ao botão Desfazer se for o único); Enter e Espaço marcam e abrem como na tela Dia.
 
+## Feitas hoje (E1-F1-H6, D28, D29)
+
+- Bloco no fim da tela Dia: depois de Amanhã, antes de "Ver próximas tarefas". Título 20px "Feitas hoje", como os outros blocos. Só aparece se houver feita hoje (sem mensagem de vazio).
+- Cartão = o da tela Dia no estado feito (caixa ✓ marcada de 48x48px, título riscado, fundo #F1F4F0, etiqueta/ícone/barra da área). Linha extra em 16px, #52606D: "Feita às 14:32" (hora local). Ordem: mais recente primeiro.
+- Marcar (em Atrasadas, Hoje ou Amanhã): o cartão sai do bloco de origem e entra no topo de Feitas hoje; aviso "Feita. Desfazer" (igual às Próximas, `aria-live="polite"`). Hoje mostra só o que falta.
+- Desmarcar em Feitas hoje: o cartão volta ao bloco de origem pela data; aviso "Desmarcada. Desfazer". Sem editar/apagar neste bloco (D29); tocar no título não abre nada.
+- Foco: após marcar ou desmarcar, vai ao próximo cartão do mesmo bloco, ou ao botão Desfazer se não houver. Enter/Espaço marcam. Leitor de tela: bloco é um grupo com o título; cada caixa diz "Desmarcar: [título], feita às 14:32".
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -69,6 +77,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Marcar tarefa como feita | 1 (caixa do cartão) |
 | Marcar rotina com "Fui" | 1 |
 | Desfazer o feito | 1 |
+| Ver o que já fiz hoje | 0 (bloco "Feitas hoje", rolar) |
 | Criar tarefa (aba Nova, título, salvar) | 3 |
 | Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
