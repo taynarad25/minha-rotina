@@ -32,6 +32,14 @@ export function hoje() {
   return formatarData(new Date());
 }
 
+// Agora, no relógio local, como "AAAA-MM-DDTHH:MM:SS" (ex.: "2026-12-16T14:30:05").
+// Sem fuso de propósito (D30): o dia é os 10 primeiros caracteres; a hora ordena como texto.
+export function agoraLocal() {
+  const d = new Date();
+  const hora = `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}:${doisDigitos(d.getSeconds())}`;
+  return `${formatarData(d)}T${hora}`;
+}
+
 // Amanhã, no dia local.
 export function amanha() {
   return somarDias(hoje(), 1);

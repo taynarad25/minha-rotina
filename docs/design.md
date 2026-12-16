@@ -60,7 +60,7 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 - Cartão = o da tela Dia no estado feito (caixa ✓ marcada de 48x48px, título riscado, fundo #F1F4F0, etiqueta/ícone/barra da área). Linha extra em 16px, #52606D: "Feita às 14:32" (hora local). Ordem: mais recente primeiro.
 - Marcar (em Atrasadas, Hoje ou Amanhã): o cartão sai do bloco de origem e entra no topo de Feitas hoje; aviso "Feita. Desfazer" (igual às Próximas, `aria-live="polite"`). Hoje mostra só o que falta.
 - Desmarcar em Feitas hoje: o cartão volta ao bloco de origem pela data; aviso "Desmarcada. Desfazer". Sem editar/apagar neste bloco (D29); tocar no título não abre nada.
-- Foco: após marcar ou desmarcar, vai ao próximo cartão do mesmo bloco, ou ao botão Desfazer se não houver. Enter/Espaço marcam. Leitor de tela: bloco é um grupo com o título; cada caixa diz "Desmarcar: [título], feita às 14:32".
+- Foco: após marcar ou desmarcar, vai ao próximo cartão do mesmo bloco, ou ao botão Desfazer se não houver. Enter/Espaço marcam. Leitor de tela: bloco é um grupo com o título; cada caixa diz "Feita: [título], às 14:32" (rótulo fixo; só o estado alternado muda).
 
 ## Tom
 
