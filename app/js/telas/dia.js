@@ -18,7 +18,7 @@ const CORES_AREA = {
 const COR_PADRAO = 'var(--texto-secundario)';
 
 // Cria um <svg> decorativo (o texto ao lado já diz o que é).
-function criarIcone(desenho, classe) {
+export function criarIcone(desenho, classe) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
@@ -42,7 +42,7 @@ function dataPorExtenso() {
 
 // Descobre nome, ícone e cor da área de uma tarefa.
 // Se a área não existe mais (ou a tarefa não tem área), cai em "Sem área".
-function descreverArea(areaId, areasPorId) {
+export function descreverArea(areaId, areasPorId) {
   const area = typeof areaId === 'string' && Object.hasOwn(areasPorId, areaId) ? areasPorId[areaId] : null;
   if (!area) return { nome: 'Sem área', desenho: ICONES_AREA.padrao, cor: COR_PADRAO };
   const nome = String(area.nome || '').trim() || 'Sem área';
@@ -69,7 +69,9 @@ const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 // Monta um cartão (<li>) de tarefa. "acoes" traz o que fazer nos toques:
 //   aoMarcar(tarefa, botao)  -> botão redondo
 //   aoEditar(tarefa, botao)  -> título (abre a folha de edição)
-function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
+// MODO SOMENTE LEITURA: se "acoes" for null (usado pela tela Próximas), o cartão não tem
+// caixa de marcar e o título é só texto (nada clicável nem focável).
+export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
   const feita = tarefa.feita === true;
 
@@ -90,15 +92,22 @@ function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
+  if (!acoes) {
+    // Somente leitura: título é texto simples dentro do <p>.
+    titulo.append(textoTitulo);
+    li.classList.add('cartao-leitura');
+  }
   // O título é um botão (alvo de 48px): abre a folha "Editar tarefa".
   const botaoTitulo = document.createElement('button');
   botaoTitulo.type = 'button';
   botaoTitulo.className = 'titulo-botao';
   botaoTitulo.dataset.id = String(tarefa.id);
   botaoTitulo.setAttribute('aria-label', `Editar: ${String(tarefa.titulo || '')}`);
-  botaoTitulo.append(textoTitulo);
-  botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
-  titulo.append(botaoTitulo);
+  if (acoes) {
+    botaoTitulo.append(textoTitulo);
+    botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
+    titulo.append(botaoTitulo);
+  }
 
   // Botão de marcar: alvo de 48x48 com a caixa de 32px dentro.
   // Rótulo FIXO "Feita: título" + aria-pressed: o leitor diz "Feita: título, botão alternado,
@@ -112,9 +121,11 @@ function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   caixa.className = 'caixa-feita';
   caixa.setAttribute('aria-hidden', 'true');
   botao.append(caixa);
-  li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
-  mostrarEstadoBotao(botao, feita);
-  botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
+  if (acoes) {
+    li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
+    mostrarEstadoBotao(botao, feita);
+    botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
+  }
 
   const data = document.createElement('p');
   data.className = 'data-tarefa';
@@ -194,7 +205,7 @@ function criarBloco(nomeBloco, tarefas, areasPorId, mensagemVazia, acoes) {
 // Devolve a <section> da tela. Ela tem o método "atualizar()", chamado pelo abas.js
 // sempre que a aba Dia é aberta (inclusive depois de salvar uma tarefa na aba Nova).
 // avisar vem do abas.js (aviso curto na parte de baixo da tela).
-export function criarTela({ avisar } = {}) {
+export function criarTela({ avisar, abrirProximas } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-dia';
 
@@ -215,7 +226,22 @@ export function criarTela({ avisar } = {}) {
   aviso.className = 'aviso-dados';
   aviso.textContent = 'Seus dados ficam só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, perde tudo.';
 
-  secao.append(cabecalho, conteudo, aviso);
+  // Botão-linha "Ver próximas tarefas": fica fora de "conteudo" (que é refeito a cada
+  // atualização), assim o foco dele não se perde. Visualmente vem depois do bloco Amanhã.
+  const botaoProximas = document.createElement('button');
+  botaoProximas.type = 'button';
+  botaoProximas.className = 'botao-proximas';
+  const textoProximas = document.createElement('span');
+  textoProximas.textContent = 'Ver próximas tarefas';
+  botaoProximas.append(
+    criarIcone('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'icone-botao'),
+    textoProximas,
+    criarIcone('<path d="M9 6l6 6-6 6"/>', 'icone-botao'),
+  );
+  botaoProximas.addEventListener('click', () => { if (abrirProximas) abrirProximas(); });
+
+  secao.append(cabecalho, conteudo, botaoProximas, aviso);
+  secao.botaoProximas = botaoProximas; // o abas.js devolve o foco a ele ao voltar de Próximas
 
   // ---- Marcar / desmarcar ----
   // Ids que estão sendo gravados agora: um segundo toque nesse meio-tempo é ignorado.

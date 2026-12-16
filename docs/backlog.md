@@ -131,7 +131,7 @@ História H5: Como usuária, quero baixar uma cópia dos meus dados, para não p
 |---|---|---|---|---|---|---|---|
 | E1-F1-H3 | Navegar entre as abas Dia, Áreas, Terapia e Nova | 1 PR | frontend / leve | em revisão | E1-F0-H2 | enxuto | baixo |
 | E1-F1-H1 | Ver atrasadas, hoje e amanhã | 1 PR | frontend / médio | em revisão | E1-F2-H1 | enxuto | médio |
-| E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | a fazer | E1-F1-H1 | enxuto (só lê dados) | médio |
+| E1-F1-H4 | Ver as tarefas futuras (tela nova: `design` primeiro, a tela entra no artefato antes de implementar) | 1 PR | design / médio, depois frontend / médio | em revisão | E1-F1-H1 | enxuto (só lê dados) | médio |
 | E1-F1-H2 | Ver as rotinas do dia e marcar "Fui" | 1 PR | frontend / médio | a fazer | E1-F5-H1 | completo | médio |
 
 História H3: Como usuária, quero trocar entre as abas, para chegar rápido ao que preciso.

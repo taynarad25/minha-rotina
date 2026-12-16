@@ -190,3 +190,32 @@ body.folha-aberta { overflow: hidden; } /* o fundo não rola */
 .botao-secundario:focus-visible, .botao-apagar-tarefa:focus-visible, .botao-perigo:focus-visible, .folha .botao-salvar:focus-visible {
   outline: 3px solid var(--texto); outline-offset: 2px;
 }
+
+/* ---- Botão "Ver próximas tarefas" (tela do Dia) ---- */
+.botao-proximas {
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+  margin-top: 16px; min-height: 56px; padding: 0 16px; border-radius: 12px;
+  font: inherit; font-size: 18px; font-weight: bold; text-align: left;
+  color: var(--acao); background: var(--cartao); border: 2px solid var(--acao); cursor: pointer;
+}
+.botao-proximas span { flex: 1; min-width: 0; }
+.icone-botao { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.botao-proximas:focus-visible, .botao-voltar:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+
+/* ---- Tela Próximas (subtela do Dia) ---- */
+.tela-proximas { max-width: 560px; margin: 0 auto; overflow-wrap: anywhere; }
+.tela-proximas h1 { margin: 8px 0; }
+.tela-proximas h1:focus { outline: none; }
+.tela-proximas h2 { margin: 24px 0 12px; }
+.tela-proximas .apoio { margin: 0; color: var(--texto-secundario); }
+.botao-voltar {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 48px; min-width: 48px; padding: 0 12px 0 0;
+  font: inherit; font-size: 18px; font-weight: bold; color: var(--acao); background: none; border: 0; cursor: pointer;
+}
+/* Cartão somente leitura: sem aparência de clicável; o texto não pode vazar para o lado */
+.cartao-leitura { cursor: default; }
+.cartao-leitura .texto-titulo { min-width: 0; overflow-wrap: anywhere; }
+.proximas-vazio { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 48px; color: var(--texto-secundario); }
+.proximas-vazio svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.proximas-vazio .frase { margin: 12px 0 4px; font-size: 18px; color: var(--texto); }
+.proximas-vazio .apoio { margin: 0; }
