@@ -119,9 +119,14 @@ export function iniciarAbas(main, nav) {
   });
   // "Avançar" do aparelho até Próximas: abre sem criar outra entrada no histórico.
   function abrirProximas2() {
-    rolagemDia = window.scrollY;
+    rolagemDia = 0; // o Dia não estava na tela: ao voltar, começa do topo
     emProximas = true;
-    telas.dia.hidden = true;
+    // Esconde TODAS as telas (o "Avançar" pode vir de outra aba) e marca a aba Dia.
+    for (const aba of ABAS) {
+      telas[aba.id].hidden = true;
+      if (aba.id === 'dia') botoes[aba.id].setAttribute('aria-current', 'page');
+      else botoes[aba.id].removeAttribute('aria-current');
+    }
     proximas.hidden = false;
     proximas.atualizar();
     window.scrollTo(0, 0);
