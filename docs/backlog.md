@@ -338,7 +338,7 @@ História H1 (nome: "Ver as tarefas de uma área"): Como usuária, quero abrir u
 
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
-| E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas"; por último na E1, passo 19) | 1 PR | frontend / leve | a fazer | E1-F2-H2, E1-F1-H6 | enxuto | baixo |
+| E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas"; por último na E1, passo 19) | 1 PR | frontend / leve | em revisão (PR 54; aceite do `produto` recomendado, 16/12) | E1-F2-H2, E1-F1-H6 | enxuto | baixo |
 | E1-F4-H2 | Mostrar um convite para instalar o app | 1 PR | design (tela) depois frontend / médio | a fazer | E1-F0-H2 | enxuto (reclassificada pelo `arquiteto`, 16/12; volta a completo se mexer em `sw.js`, `_headers` ou manifesto) | médio |
 
 História E1-F4-H2 (nome: "Mostrar um convite para instalar o app"): Como usuária, quero que o app me convide a instalá-lo na tela inicial, para abrir a rotina com um toque.
@@ -422,6 +422,16 @@ Decisões para a PO (E1-F4-H2), recomendação em negrito:
 - Dica de instalação no app: (A) **não fazer, o guia basta e ela já instalou**; (B) um aviso de uma linha na primeira abertura, com botão "Instalar" quando o celular oferecer (1 PR pequeno, enxuto).
 - Ícone: (A) **manter o provisório até a E1 acabar e escolher o definitivo junto com o `design` (entra na lista "Talvez/ajustes visuais")**; (B) desenhar o definitivo agora (1 PR pequeno de troca de imagens).
 Se ela escolher B em qualquer um, vira história nova (ex.: E1-F4-H3 "Mostrar um convite para instalar" ou "Trocar o ícone do app"), com critérios e teste quando houver código.
+
+### Fechamento da E1 (`produto`, 16/12, PR 54 é a última história)
+
+- Aceite do `produto` no PR 54 (decisões pequenas): (a) ciclo fechado: o contador acompanha marcar, desmarcar, editar e apagar; nada a fechar. (b) Dívida conhecida: o contador conta só tarefas; as rotinas entram na E4-F1-H4. (c) Dívida: teste de tela só manual (sem teste de DOM no projeto), já anotada nos PRs 50 e 52. Nenhuma história nova.
+- Critérios de saída (seção "Pronto da etapa 1"): [x] histórias construídas (com o PR 54 mergeado); [ ] app publicado e instalado: instalado sim, falta ela conferir o convite no Samsung; [ ] 5 dias seguidos de uso real: AINDA NÃO; [ ] sem erro que impeça o uso: depende do uso real; [ ] sem segredo e com o aviso "dados só neste aparelho": conferir de relance (o `seguranca` já revisou cada PR).
+- Sobrou na E1, sem urgência: E1-F3-H5 (marcar e editar na tela da área) e E1-F3-H6 (filtrar o histórico por área), só se ela sentir falta no uso; E1-F0-H5 e outras linhas ainda com status "em revisão" ou "a fazer" nesta tabela embora já mergeadas (faxina de status: conferir contra os PRs mergeados e marcar "feita"); ícone definitivo e botão "Rever o convite" ficam como ideias (Talvez).
+- O que a usuária precisa fazer para encerrar a E1: (1) mergear o PR 54; (2) usar o app por 5 dias seguidos com tarefas reais, fechando e reabrindo, e exportando uma cópia ao fim; (3) no Samsung, conferir: convite de instalar (some no app instalado), contador "X de Y feitas hoje" ao marcar e desmarcar, faixa do convite sem atrapalhar com o teclado; (4) dizer ao `produto` se algo atrapalhou; o que sobrar vira história.
+- Próximo (recomendação, decisão de negócio da PO): ver as opções abaixo.
+  - A (recomendada): começar a E2 pelo portão E2-F0-H1 (`arquiteto` e `seguranca` validam a terapia no aparelho, sem código) enquanto ela faz os 5 dias de uso real. Aproveita as férias (D18) e o portão é só definição, sem risco para os dados. O código da E2 só começa depois do portão e do aceite dela.
+  - B: esperar os 5 dias de uso real e a faxina de pontas antes de abrir a E2. Mais calmo, mas gasta dias de férias sem avanço.
 
 ### Depois do E1 (checagens do fluxo)
 - Cada PR passa por arquiteto, seguranca e qa antes do aceite do produto.
