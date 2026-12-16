@@ -108,6 +108,82 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
   - Opção B: juntar a cópia com o que já está aqui (mantém o mais recente de cada item). Protege contra perda, mas é mais difícil de explicar e pode trazer de volta tarefas que a usuária apagou.
   - Recomendação: A, com o aviso acima. Limitação que segue valendo (tom honesto, sem prometer): sem nuvem, os dois aparelhos só ficam iguais baixando e restaurando à mão; a sincronização automática é da etapa com Firebase.
 
+## Gerenciar áreas (E1-F3-H2, D24)
+
+Telas já no artefato: Gerenciar áreas, Nova área (folha), Remover área (folha). Faltam no artefato: Renomear área, estados de erro e vazio, linha "Sem área" (ver "Ajustes ao artefato", no fim desta seção).
+
+### Chegada
+- Dois caminhos, ambos 1 toque a partir da aba Áreas ou da Dia: botão "Gerenciar" no cabeçalho da aba Áreas (secundário, 48px) e engrenagem do canto da tela Dia (D26, `aria-label="Gerenciar áreas"`).
+- Cabeçalho: "Voltar" (48px, volta à aba Áreas) e título 24px "Gerenciar áreas". Coluna de 720px centrada, sem rolagem lateral. Aba Áreas continua marcada.
+
+### Tela Gerenciar áreas
+- Uma linha por área, no cartão padrão (mín. 72px, barra lateral 6px na cor da área, ícone 24px, nome 18px/600). Ordem: a de criação.
+- Em cada linha, dois botões secundários de 48px de altura (borda 2px #2F5D8A, texto 16px/700 #2F5D8A): "Renomear" e "Remover". Rótulos acessíveis com o nome: `aria-label="Renomear Casa"`, `aria-label="Remover Casa"`.
+- Nome longo (até 60 letras) quebra em mais linhas, nunca é cortado nem some atrás dos botões. Em tela estreita (menos de 360px) os dois botões passam para uma linha própria, abaixo do nome, lado a lado.
+- Última linha, sempre presente: "Sem área" (ícone losango, barra contínua cinza #52606D), sem botões, com texto de apoio 16px #52606D: "Guarda as tarefas sem área. Não pode ser renomeada nem removida." Só aparece se houver ao menos uma tarefa sem área; senão, a linha some (nada para guardar).
+- Botão principal "Nova área" (azul, largura total, 48px) depois da lista.
+- Teclado e foco: Tab percorre Renomear, Remover de cada linha, depois Nova área; Enter e Espaço ativam; anel de foco 3px #2F5D8A. A lista é uma `<ul>`.
+
+### Nova área (folha)
+- Abre por baixo, fundo escurecido, telas de trás inertes, Tab preso, Esc = Cancelar (mesma mecânica das outras folhas). `role="dialog"`, `aria-modal`, rotulada pelo título.
+- Conteúdo, de cima para baixo: título 20px "Nova área"; campo "Nome" (rótulo 16px/600, input 48px, `maxlength` 60, placeholder "Ex.: Academia"); grupo "Cor" (5 quadrados de 48x48px); grupo "Ícone" (6 quadrados de 48x48px); botões "Cancelar" e "Salvar" lado a lado, 48px (no celular estreito, empilhados com Cancelar em cima).
+- Cor: azul #2F5D8A, verde-azulado #1F6B6B, marrom #8A5A12, roxo #6B4A8C, vinho suave #8A3D5C. Escolhida = borda 4px escura + ✓ branco (nunca só a cor). Padrão: a primeira cor ainda não usada. Cada quadrado tem nome acessível ("Azul", "Verde-azulado", "Marrom", "Roxo", "Vinho") e `aria-pressed`; o grupo é `role="group"` rotulado "Cor".
+- Ícone: livro, maleta, casinha, coração, estrela, folha. Escolhido = borda 3px azul. Nomes acessíveis "Livro", "Maleta", "Casa", "Coração", "Estrela", "Folha"; grupo rotulado "Ícone"; `aria-pressed`. Padrão: o primeiro.
+- Teclado: Tab entra em cada opção, Enter ou Espaço escolhe (setas também podem mover dentro do grupo).
+- Foco inicial: no campo Nome. Salvar: Enter no campo também salva.
+- Salvar: o botão fica sempre ativo (botão cinza desativado não explica o motivo). Sem nome (vazio ou só espaços): mensagem fixa abaixo do campo, 16px, ícone ⚠ #8A5A12: "Escreva um nome para a área." e o foco volta ao campo. Nome igual a outra área (sem diferenciar maiúscula/minúscula) ou "Sem área": "Já existe uma área com esse nome." (`role="status"`).
+- Sucesso: a folha fecha, a linha nova aparece no fim da lista, aviso neutro com ✓ "Área Academia criada." (`aria-live="polite"`, ~6 s, sem Desfazer, sem som). O foco vai ao botão "Renomear" da área nova.
+- Cancelar, Esc ou toque fora: fecha sem mudar nada; o foco volta ao botão "Nova área".
+- Erro ao guardar: mensagem fixa abaixo dos botões, ⚠ #8A5A12: "Não consegui guardar. Seus dados continuam como estavam. Tente de novo." A folha continua aberta.
+- Toques: criar = 3 a partir da aba Áreas (Gerenciar, Nova área, Salvar) mais digitar o nome; cor e ícone são opcionais.
+
+### Renomear área (mesma folha)
+- Mesma folha, com título "Renomear área" e o campo Nome já preenchido (texto selecionado). Mostra também Cor e Ícone da área, com a escolha atual marcada (recomendado, ver pergunta à PO). Botão "Salvar" (rótulo igual; vale "Salvar" nos dois casos).
+- Regras e erros iguais à Nova área; o nome atual da própria área não conta como repetido.
+- Sucesso: aviso "Área renomeada para Moradia." (polite, ~6 s). Tarefas já criadas acompanham o novo nome, cor e ícone em todas as telas (Dia, Próximas, Feitas, Áreas). Foco volta ao "Renomear" daquela área.
+- Toques: renomear = 3 (Gerenciar, Renomear da área, Salvar) mais digitar.
+
+### Remover área
+- Toque em "Remover" de uma área:
+  - Área sem tarefas (nenhuma, nem feita): remove direto, sem folha. Aviso "Área Academia removida." (polite, ~6 s, sem Desfazer). A linha some; o foco vai ao "Renomear" da linha seguinte (ou ao botão "Nova área" se não houver). Toques: 2.
+  - Área com tarefas: abre a folha de confirmação (mesma mecânica; `role="dialog"`, `aria-modal`; leitor lê título e texto; foco inicial em "Cancelar", o caminho seguro).
+- Folha, textos exatos:
+  - Título 20px: "Remover Casa?"
+  - Texto 16px: "Casa tem 4 tarefas. O que você quer fazer com elas?" (singular: "Casa tem 1 tarefa. O que você quer fazer com ela?"). A conta inclui as já feitas; se houver feitas, acrescentar: "Contando as que já estão feitas."
+  - Botão 1, principal azul, 48px: "Remover a área e manter as tarefas". Abaixo, 16px #52606D: "As tarefas ficam em Sem área e continuam aparecendo na tela do dia."
+  - Botão 2, secundário (borda azul, fundo branco; NÃO vermelho), 48px: "Remover a área e apagar as tarefas". Abaixo, 16px #52606D, com ícone ⚠ #8A5A12: "As 4 tarefas serão apagadas. Não dá para desfazer."
+  - Botão 3, neutro (borda #B9B0A2, texto #52606D), 48px: "Cancelar".
+  - Os textos de apoio ficam ligados ao botão (`aria-describedby`); botões empilhados, largura total, 12px entre grupos.
+- Esc ou toque fora = Cancelar: nada muda, foco volta ao "Remover" daquela área.
+- Durante a gravação: os três botões desabilitados, o escolhido mostra "Removendo..." (sem animação obrigatória).
+- Sucesso, manter: aviso "Área Casa removida. 4 tarefas ficaram em Sem área." (polite, ~6 s, sem Desfazer). Sucesso, apagar: "Área Casa removida e 4 tarefas apagadas." Sem tom de alerta nem vermelho. Foco como na área sem tarefas.
+- Erro ao gravar: mensagem fixa dentro da folha, ⚠ #8A5A12, `role="status"`: "Não consegui remover. Seus dados continuam como estavam. Tente de novo." A folha continua aberta.
+- Toques: remover mantendo tarefas = 4 (Gerenciar, Remover, Remover e manter); apagando = 4; sem tarefas = 2.
+- Rotinas (E4, D39): quando existirem, o texto da folha passa a falar também das rotinas ("Casa tem 4 tarefas e 2 rotinas"). Não desenhar agora.
+
+### Estados vazios e erros da lista
+- Nenhuma área (todas removidas): na Gerenciar, no lugar da lista, texto 18px #52606D "Nenhuma área ainda." e 16px "Crie uma para organizar suas tarefas." com o botão "Nova área". Na aba Áreas, o mesmo texto; se houver tarefas sem área, aparece só o cartão "Sem área".
+- Dados quebrados no aparelho (área sem nome ou com ícone desconhecido): nunca derrubam a tela; mostra "Sem área" como nome e o ícone losango, e a linha continua com Remover.
+- Tela Dia e demais telas: tarefa sem área mostra a etiqueta "SEM ÁREA" com losango e cinza, como já faz o código.
+
+### Ajustes ao artefato e ao código (apontados, nada alterado)
+1. Renomear abre hoje a folha "Nova área" com campo vazio. Falta o quadro "Renomear área" (título, nome preenchido, escolhas atuais marcadas).
+2. Falta a linha "Sem área" na Gerenciar (critério da história: grupo sempre com nome e ícone próprios, não removível).
+3. "Salvar" aparece cinza e desativado com a frase "Salvar fica ativo quando o nome for preenchido". Trocar por botão azul sempre ativo e mensagem ao tocar sem nome (acima). Tirar a frase de apoio, que não é texto de tela.
+4. Cores do artefato: o verde #3B6B4F é a cor de "Feito" e o cinza #52606D é a de "Sem área"; confundem o significado. Trocar por roxo #6B4A8C e vinho suave #8A3D5C. Nenhuma cor tem nome no quadro; acrescentar nomes acessíveis.
+5. Os quadros de cor e ícone no artefato são `div` sem foco; devem ser botões (ou radio) com `aria-pressed`.
+6. Texto de remover: o artefato não menciona tarefas já feitas nem o singular; usar as regras acima. Falta o quadro de área sem tarefas (remove direto, só aviso).
+7. Código: hoje a cor da área vem do NOME (`CORES_AREA` em `dia.js`: faculdade, trabalho, casa; qualquer outra vira cinza) e só existem os ícones livro, maleta, casinha e losango. Para Cor e Ícone escolhidos valerem, a área precisa guardar `cor` (campo novo opcional, também em `validar-copia.js`, sem subir a versão da cópia) e os ícones coração, estrela e folha precisam ser desenhados em `areas-visual.js`. Sem isso, renomear "Casa" faria a área perder a cor. Esse ponto é do `arquiteto` e do `frontend`.
+8. Tela Áreas (`areas.js`) ainda é "Em construção"; a lista de áreas com pendentes (como no artefato) vem na E1-F3-H1. A Gerenciar pode ser entregue antes, acessada pela engrenagem do Dia.
+9. Este guia (tabela "Áreas") lista "Rotina" como área, mas a D11 define só Faculdade, Trabalho e Casa. Tratar "Rotina" como área só se a PO pedir; não criar por padrão.
+
+### Pergunta para a PO (negócio)
+Ao renomear uma área, ela também pode mudar a cor e o ícone?
+- A: só o nome. Mais simples; cor e ícone ficam como foram escolhidos ao criar.
+- B (recomendada): nome, cor e ícone na mesma folha. Pouco custo a mais, é a mesma tela de criar, e a área pode ser "refeita" sem remover e perder o vínculo com as tarefas.
+- C: criar sempre só com nome e deixar cor e ícone automáticos. Menos telas, porém tira a escolha que o título da história promete ("escolher").
+Recomendação: B.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -129,6 +205,8 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Restaurar cópia dos dados | 3 (Restaurar cópia, escolher o arquivo, Substituir meus dados) |
 | Criar tarefa (aba Nova, título, salvar) | 3 |
 | Ver tarefas de uma área | 2 (aba Áreas, escolher a área) |
+| Criar ou renomear uma área | 3 (Gerenciar, Nova área ou Renomear, Salvar), mais digitar o nome |
+| Remover área com tarefas | 4 (Gerenciar, Remover, escolher manter ou apagar); sem tarefas, 2 |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
 
 ## Versão e-ink (futura)
