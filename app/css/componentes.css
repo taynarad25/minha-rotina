@@ -236,3 +236,13 @@ body.folha-aberta { overflow: hidden; } /* o fundo não rola */
 
 /* ---- Tela Tarefas feitas: botão "Mostrar mais" (usa o estilo do botão-linha) ---- */
 .botao-mostrar-mais { justify-content: center; margin-top: 24px; }
+
+/* ---- Restaurar cópia (D34) ---- */
+.botao-restaurar { margin-top: 12px; }
+.resumo-copia { margin: 0 0 12px; padding: 12px; font-size: 16px; background: var(--cartao-feito); border-radius: 12px; }
+.aviso-restaurar { margin: 0 0 16px; font-size: 16px; color: #8A5A12; } /* âmbar escuro, nunca vermelho */
+.folha .mensagem-copia { margin-top: 0; }
+/* Celular estreito: os dois botões da folha ficam empilhados, Cancelar em cima */
+@media (max-width: 380px) {
+  .botoes-restaurar { flex-direction: column; }
+}
