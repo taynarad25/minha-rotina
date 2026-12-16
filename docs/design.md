@@ -74,9 +74,9 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 ## Baixar cópia dos dados (E1-F2-H5, D22)
 
 - Onde (recomendado): bloco "Meus dados" no fim da tela Dia, junto do aviso "Seus dados ficam só neste aparelho...", logo abaixo dele (o aviso explica o risco e o botão é a saída). Alternativa: no fim de Gerenciar áreas (2 toques, mais escondido).
-- Bloco: título 20px "Meus dados", aviso existente, texto de apoio 16px #52606D "Guarde o arquivo num lugar seguro: ele traz suas tarefas e áreas.", botão secundário.
+- Bloco: título 20px "Meus dados", aviso existente, texto de apoio 16px #52606D "Ele traz suas tarefas, rotinas e áreas. O arquivo fica sem proteção no seu aparelho: guarde em lugar seguro e apague se não precisar mais.", botão secundário.
 - Botão: largura total, 48px, texto 16px "Baixar cópia dos meus dados", ícone de seta para baixo, fundo branco, borda 2px #2F5D8A, texto #2F5D8A (secundário, para não competir com as tarefas). Sem confirmação antes: 1 toque.
-- Sucesso: aviso "Cópia baixada. Procure o arquivo na pasta Downloads." (`aria-live="polite"`, ~6 s, sem Desfazer, sem som, cor neutra com ✓). No celular o arquivo vai para Downloads.
+- Sucesso: aviso "Cópia baixada. Procure o arquivo na pasta Downloads. Ele não tem proteção: apague quando não precisar mais." (`aria-live="polite"`, ~6 s, sem Desfazer, sem som, cor neutra com ✓). No celular o arquivo vai para Downloads.
 - Erro: mensagem fixa abaixo do botão, 16px, ícone ⚠ em #8A5A12 (nunca vermelho): "Não consegui baixar. Seu navegador pode ter bloqueado o download. Tente de novo ou permita downloads para este site." (`role="status"`). O botão continua ativo.
 - Foco e leitor de tela: o foco fica no botão depois de baixar; Enter e Espaço ativam; anel de foco 3px visível. Rótulo fixo "Baixar cópia dos meus dados"; o aviso é lido pela região polite. Nome do arquivo sugerido: `minha-rotina-AAAA-MM-DD.json`.
 - Largura: coluna de 720px centrada; botão ocupa a coluna, sem rolagem lateral.

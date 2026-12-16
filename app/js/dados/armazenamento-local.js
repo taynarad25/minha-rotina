@@ -8,7 +8,7 @@
 
 const CHAVE = 'minhaRotina:dados';
 const CHAVE_BACKUP = 'minhaRotina:dados-corrompidos'; // cópia do texto quebrado
-const VERSAO = 1;
+export const VERSAO = 1; // exportada para a cópia de dados (D33) usar o mesmo número
 const COLECOES = ['areas', 'tarefas', 'rotinas'];
 
 // Áreas que existem na primeira execução (D11). Ela pode mudar depois.

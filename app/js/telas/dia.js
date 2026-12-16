@@ -7,6 +7,7 @@
 import { listarTarefas, listarAreas, atualizarTarefa } from '../dados/repositorio.js';
 import { ICONES_AREA } from './areas-visual.js';
 import { abrirFolhaEditar } from './editar.js';
+import { baixarCopia } from '../exportar.js';
 import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
 
 // Cores por área (variáveis do base.css). Área desconhecida usa o texto secundário.
@@ -270,10 +271,63 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   conteudo.tabIndex = -1; // permite receber o foco por código quando um cartão some
   conteudo.className = 'conteudo-dia';
 
+  // Bloco "Meus dados" (fim da tela): aviso de onde os dados ficam + botão para baixar uma cópia (D22, D33).
+  const blocoDados = document.createElement('section');
+  blocoDados.className = 'bloco-dados';
+  blocoDados.setAttribute('aria-labelledby', 'titulo-meus-dados');
+  const tituloDados = document.createElement('h2');
+  tituloDados.id = 'titulo-meus-dados';
+  tituloDados.textContent = 'Meus dados';
+
   // Aviso discreto: nesta etapa nada vai para a nuvem (continua visível na tela do Dia).
   const aviso = document.createElement('p');
   aviso.className = 'aviso-dados';
   aviso.textContent = 'Seus dados ficam só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, perde tudo.';
+
+  const apoio = document.createElement('p');
+  apoio.className = 'apoio-dados';
+  apoio.textContent = 'Ele traz suas tarefas, rotinas e áreas. O arquivo fica sem proteção no seu aparelho: guarde em lugar seguro e apague se não precisar mais.';
+
+  const botaoCopia = document.createElement('button');
+  botaoCopia.type = 'button';
+  botaoCopia.className = 'botao-secundario botao-copia';
+  // Ícone fixo (nosso): seta para baixo.
+  botaoCopia.append(criarIcone('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', 'icone-botao'));
+  const textoCopia = document.createElement('span');
+  textoCopia.textContent = 'Baixar cópia dos meus dados';
+  botaoCopia.append(textoCopia);
+
+  // Região de mensagem (lida pelo leitor de tela sem tirar o foco do botão).
+  const mensagemCopia = document.createElement('p');
+  mensagemCopia.className = 'mensagem-copia';
+  mensagemCopia.setAttribute('role', 'status'); // role status = aria-live polite
+  mensagemCopia.setAttribute('aria-live', 'polite');
+  let relogioMensagem = null;
+  function mostrarMensagemCopia(texto, { erro = false } = {}) {
+    clearTimeout(relogioMensagem);
+    mensagemCopia.classList.toggle('erro-copia', erro);
+    // Só textContent. O símbolo (✓ ou ⚠) vem junto do texto fixo.
+    mensagemCopia.textContent = (erro ? '⚠ ' : '✓ ') + texto;
+    // Sucesso e "vazio" somem sozinhos em ~6 s; o erro fica até a próxima tentativa.
+    if (!erro) relogioMensagem = setTimeout(() => { mensagemCopia.textContent = ''; }, 6000);
+  }
+
+  let baixando = false; // trava contra dois cliques seguidos
+  botaoCopia.addEventListener('click', async () => {
+    if (baixando) return;
+    baixando = true;
+    try {
+      const resultado = await baixarCopia();
+      if (resultado === 'vazio') mostrarMensagemCopia('Ainda não há tarefas nem rotinas para exportar.');
+      else mostrarMensagemCopia('Cópia baixada. Procure o arquivo na pasta Downloads. Ele não tem proteção: apague quando não precisar mais.');
+    } catch (erro) {
+      mostrarMensagemCopia('Não consegui baixar. Seu navegador pode ter bloqueado o download. Tente de novo ou permita downloads para este site.', { erro: true });
+    } finally {
+      baixando = false;
+      botaoCopia.focus(); // o foco fica no botão
+    }
+  });
+  blocoDados.append(tituloDados, aviso, apoio, botaoCopia, mensagemCopia);
 
   // Botão-linha "Ver próximas tarefas": fica fora de "conteudo" (que é refeito a cada
   // atualização), assim o foco dele não se perde. Visualmente vem depois do bloco Amanhã.
@@ -302,7 +356,7 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
   );
   botaoFeitas.addEventListener('click', () => { if (abrirFeitas) abrirFeitas(); });
 
-  secao.append(cabecalho, conteudo, botaoProximas, botaoFeitas, aviso);
+  secao.append(cabecalho, conteudo, botaoProximas, botaoFeitas, blocoDados);
   // O abas.js devolve o foco ao botão certo ao voltar de cada subtela.
   secao.botaoProximas = botaoProximas;
   secao.botaoFeitas = botaoFeitas;

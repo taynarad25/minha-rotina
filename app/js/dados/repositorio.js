@@ -40,3 +40,17 @@ export async function listarAreas() { return armazenamento.listar('areas'); }
 export async function criarArea(area) { return armazenamento.criar('areas', area); }
 export async function atualizarArea(id, mudancas) { return armazenamento.atualizar('areas', id, mudancas); }
 export async function apagarArea(id) { return armazenamento.apagar('areas', id); }
+
+// ---- Cópia dos dados (D33) ----
+// Junta tudo o que o app guarda (áreas, tarefas e rotinas) num objeto só, pronto para virar arquivo.
+// Lê SEMPRE pelas funções acima, nunca direto do localStorage. Não inclui terapia nem o backup
+// de dados corrompidos. "exportadoEm" usa o relógio do aparelho, como o resto do app.
+export async function montarCopia() {
+  return {
+    versao: armazenamento.VERSAO,
+    exportadoEm: agoraLocal(),
+    areas: await listarAreas(),
+    tarefas: await listarTarefas(),
+    rotinas: await listarRotinas(),
+  };
+}
