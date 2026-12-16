@@ -11,7 +11,7 @@
 import { criarArea, atualizarArea } from '../dados/repositorio.js';
 import { CORES, ICONES, NOME_SEM_AREA, normalizarNome, completarVisual, proximaCorLivre } from '../dados/areas.js';
 import { MAX_NOME_AREA } from '../dados/limites.js';
-import { ICONES_AREA, CORES_AREA, NOMES_CORES, NOMES_ICONES } from './areas-visual.js';
+import { ICONES_AREA, CORES_AREA, NOMES_CORES, NOMES_ICONES, nomeParaExibir } from './areas-visual.js';
 import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 
@@ -85,7 +85,7 @@ export function abrirFolhaArea({ area, areas, focoAoFechar, aoFechar }) {
   inNome.maxLength = MAX_NOME_AREA;
   inNome.placeholder = 'Ex.: Academia';
   inNome.autocomplete = 'off';
-  inNome.value = renomeando ? String(area.nome || '') : '';
+  inNome.value = renomeando ? nomeParaExibir(String(area.nome || '')) : '';
   const erroNome = document.createElement('p');
   erroNome.className = 'erro';
   erroNome.id = 'folha-area-erro';

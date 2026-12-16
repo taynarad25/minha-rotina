@@ -5,7 +5,7 @@
 // Segurança: nomes de área vêm da usuária, então entram na tela só com textContent.
 // Cor e ícone passam por visualDaAreaUnica (tabelas fixas).
 import { listarAreas, listarTarefas, contarUsoDaArea, removerArea } from '../dados/repositorio.js';
-import { visualDaAreaUnica } from './areas-visual.js';
+import { visualDaAreaUnica, nomeParaExibir } from './areas-visual.js';
 import { contar } from './texto.js';
 import { criarIcone } from './icone.js';
 import { abrirFolhaArea } from './folha-area.js';
@@ -94,7 +94,7 @@ export function criarTela({ voltar, avisar } = {}) {
         if (r.tipo !== 'renomeou') return;
         await atualizar();
         focarRenomear(area.id);
-        avisar?.(`Área renomeada para ${r.area.nome}.`, { duracao: DURACAO_AVISO });
+        avisar?.(`Área renomeada para ${nomeParaExibir(r.area.nome)}.`, { duracao: DURACAO_AVISO });
       },
     }));
     remover.addEventListener('click', () => aoRemover(area, nome, remover));
@@ -151,7 +151,7 @@ export function criarTela({ voltar, avisar } = {}) {
       if (r.tipo !== 'criou') return;
       await atualizar();
       focarRenomear(r.area.id);
-      avisar?.(`Área ${r.area.nome} criada.`, { duracao: DURACAO_AVISO });
+      avisar?.(`Área ${nomeParaExibir(r.area.nome)} criada.`, { duracao: DURACAO_AVISO });
     },
   }));
 
