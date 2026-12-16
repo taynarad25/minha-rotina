@@ -20,7 +20,7 @@ Abra http://localhost:8000 no navegador. (Não abra o `index.html` com duplo cli
 
 ## Como será publicado
 
-No Cloudflare Pages (plano gratuito), apontando para o repositório do GitHub com a pasta de saída `app/` e sem comando de build. Ainda não foi publicado.
+No Cloudflare Pages (plano gratuito), apontando para o repositório do GitHub com a pasta de saída `app/` e sem comando de build. O passo a passo para a usuária está em [docs/publicacao.md](docs/publicacao.md).
 
 ## Segredos
 
