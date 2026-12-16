@@ -339,7 +339,7 @@ História H1 (nome: "Ver as tarefas de uma área"): Como usuária, quero abrir u
 | Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
 |---|---|---|---|---|---|---|---|
 | E1-F4-H1 | Ver o progresso do dia ("2 de 5 feitas"; por último na E1, passo 19) | 1 PR | frontend / leve | a fazer | E1-F2-H2, E1-F1-H6 | enxuto | baixo |
-| E1-F4-H2 | Mostrar um convite para instalar o app | 1 PR | design (tela) depois frontend / médio | a fazer | E1-F0-H2 | completo (ver abaixo) | médio |
+| E1-F4-H2 | Mostrar um convite para instalar o app | 1 PR | design (tela) depois frontend / médio | a fazer | E1-F0-H2 | enxuto (reclassificada pelo `arquiteto`, 16/12; volta a completo se mexer em `sw.js`, `_headers` ou manifesto) | médio |
 
 História E1-F4-H2 (nome: "Mostrar um convite para instalar o app"): Como usuária, quero que o app me convide a instalá-lo na tela inicial, para abrir a rotina com um toque.
 - Decisão da PO (16/12): FAZER o aviso dentro do app; manter o ícone provisório por agora (D42). O app já está instalado no celular dela, então a instalação em si já funciona (manifesto e `sw.js` da E1-F0-H2); esta história é só o convite.
@@ -354,8 +354,21 @@ História E1-F4-H2 (nome: "Mostrar um convite para instalar o app"): Como usuár
 - [ ] Funciona no celular, sem rolagem lateral, com alvos de toque de 48px ou mais, teclado e leitor de tela funcionam.
 - [ ] Não guarda nem envia segredos; sem rede, sem biblioteca nova.
 - [ ] Tem teste automatizado da lógica (quando mostrar, dispensar, lembrar a escolha, iPhone e depois de instalado), D37.
-- Fluxo completo (fica "completo" por cautela, na dúvida): mexe em publicação (o aviso depende do manifesto e do `sw.js`, e a política de segurança do conteúdo/CSP precisa deixar o script rodar) e grava uma preferência no aparelho. Se o `arquiteto` confirmar que não toca em `sw.js`, CSP nem manifesto, a história pode cair para enxuto; essa reclassificação é dele ao propor a solução, e o `produto` registra aqui.
+- Fluxo ENXUTO (reclassificada em 16/12): começou "completo" por cautela, mas o `arquiteto` confirmou que a solução não toca em `sw.js`, `_headers` (CSP) nem `manifest.webmanifest`, e a única gravação é um sim/não numa chave própria do aparelho, fora dos dados do app. Uma só revisão (modelo médio) e o aceite do `produto`. Condição: se o `frontend` precisar mexer em algum desses três arquivos, volta a ser completo. Aceite do design: o design já está no guia (`docs/design.md`) e os quadros "Dia com convite Android" e "Dia com dica iPhone" já estão no artefato.
 - Ícone: continua o provisório (D42). Desenhar o ícone definitivo fica como ideia futura, sem história.
+- **Solução técnica (`arquiteto`, 16/12)**:
+  - **Reclassificação: FLUXO ENXUTO.** Nada muda em `sw.js`, `_headers` (CSP) nem `manifest.webmanifest`: o convite é só um script do próprio site (`script-src 'self'` já cobre), sem estilo inline (usa classes no `componentes.css`), sem rede e sem biblioteca. A única gravação é um sim/não numa chave própria do aparelho, que não é dado do app. Se o `frontend` precisar mexer em algum desses três arquivos, volta a ser completo.
+  - **Detectar "dá para instalar"**: no `main.js`, ouvir `beforeinstallprompt` (Chrome/Samsung), chamar `preventDefault()` e guardar o evento; o botão "Instalar" chama `evento.prompt()` uma vez. Alternativa descartada: depender só do menu do navegador (a PO pediu o botão).
+  - **Detectar "já instalado"**: `matchMedia('(display-mode: standalone)').matches` ou `navigator.standalone === true` (iPhone) na abertura = não mostra. Ouvir `appinstalled` (e o resultado `accepted` do `prompt()`) para esconder a faixa na hora, sem recarregar. Alternativa descartada: `getInstalledRelatedApps` (pouco suportado, sem ganho).
+  - **iPhone/Safari**: detecção simples `/iphone|ipad|ipod/i` no `userAgent` (mais iPad que se apresenta como Mac: `maxTouchPoints > 1`), só quando NÃO está em standalone. Mostra a dica de uma linha, sem botão "Instalar". Em outros navegadores sem o evento, não mostra nada (sem convite que não funciona).
+  - **"Agora não"**: `localStorage`, chave `minhaRotina:convite-instalar-dispensado` com o texto `'1'`. Fica fora da chave `minhaRotina:dados`, então não entra na exportação nem na restauração (a cópia lê só pelo repositório). Se o `localStorage` falhar, o convite simplesmente não é lembrado (não quebra). Para mudar depois: apagar a chave volta a mostrar o convite.
+  - **Onde aparece**: uma faixa FIXA logo acima da barra de abas (irmã do aviso curto, antes dele no DOM), visível em todas as abas, com `role="region"` e rótulo. Para não cobrir nada, enquanto a faixa existe o `body` ganha uma classe que soma a altura dela ao espaço de baixo (`padding-bottom`), de modo que o fim das tarefas não fica escondido; o topo e o ponto de rolagem não mudam. Não usa `role="alert"` nem foca nada sozinho (não bloqueia). O `design` confirma altura e cores no artefato.
+  - **Arquivos novos**:
+    - `app/js/instalar-convite.js`: lógica pura, sem DOM, testável no Node. Funções: `decidirConvite({ jaInstalado, ehIphone, temEventoDeInstalar, dispensado })` devolve `'instalar'`, `'dica-iphone'` ou `'nenhum'`; `ehIphoneSafari(userAgent, maxTouchPoints)`; `lerDispensado(armazenamento)` e `gravarDispensado(armazenamento)` (recebem o storage como parâmetro, para o teste usar um falso).
+    - `app/js/telas/convite-instalar.js`: tela/DOM. `criarConvite({ antesDe })` monta a faixa (botões de 48px, texto via `textContent`), liga os eventos `beforeinstallprompt`/`appinstalled`, e usa a função acima para decidir.
+  - **Arquivos alterados**: `app/js/main.js` (uma linha para iniciar o convite; ele precisa ouvir `beforeinstallprompt` cedo, antes de `load`), `app/css/componentes.css` (estilo da faixa e a classe do `body`), `docs/design.md` (nota do componente). `abas.js` não precisa mudar: a faixa é montada pelo `main.js` antes do `<nav id="abas">`.
+  - **Testes** (`testes/instalar-convite.test.js`, estilo dos testes atuais): quando mostrar (`instalar`, `dica-iphone`, `nenhum`), já instalado (standalone e `navigator.standalone`), dispensado lembrado e não lembrado, iPhone e iPad-como-Mac, e `localStorage` quebrado sem erro. O trecho do DOM é fino e fica para a conferência manual do `qa` (Chrome no Samsung: aparece e some ao instalar; app já instalado: não aparece).
+  - **Versão leve/e-ink**: não afetada; o convite só existe na versão de celular e não aparece em standalone.
 
 Por que "completo" quando não é óbvio:
 - E1-F0-H2: base do app, com `sw.js` (cache) e `.gitignore`/segredos; tudo roda em cima dela.
@@ -364,8 +377,9 @@ Por que "completo" quando não é óbvio:
 - E1-F2-H6: restaurar substitui os dados guardados e lê um arquivo externo não confiável.
 - E1-F1-H5: marcar, editar e apagar nas Próximas grava dados guardados.
 - E1-F3-H2: criar, renomear e remover área mexe em dados guardados (remover área com tarefas).
-- E1-F4-H2: o convite depende de manifesto, `sw.js` e CSP (publicação) e guarda uma preferência no aparelho; completo na dúvida, pode cair para enxuto se o `arquiteto` confirmar que nada disso muda.
+- E1-F4-H2: saiu desta lista: era completa na dúvida, mas o `arquiteto` confirmou que não muda `sw.js`, CSP nem manifesto; agora é enxuta (volta a completa se algum desses arquivos precisar mudar).
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
+- E1-F4-H2: enxuta (reclassificada pelo `arquiteto`): o convite é um script do próprio site e só grava um sim/não no aparelho, fora dos dados do app.
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
 - E1-F0-H4: enxuta: só mexe na exibição das datas; o dado guardado e os formulários não mudam.
 - E1-F1-H8: enxuta: só tira a data de dois tipos de cartão; não toca em dados.
