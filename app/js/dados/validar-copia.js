@@ -16,7 +16,7 @@ import { MAX_TITULO, MAX_OBSERVACAO, MAX_NOME_AREA, LIMITE_TAMANHO_ARQUIVO } fro
 
 const MAX_ITENS = 5000; // itens por lista
 const MAX_ID = 100;     // tamanho do id
-const MAX_VISUAL = 30;  // tamanho máximo do texto de cor e de ícone (só para barrar lixo enorme)
+const MAX_VISUAL = 30;  // tamanho máximo do texto de cor e de ícone (acima disso vira o visual padrão)
 
 // Cópias que passaram pela conferência. restaurarCopia() só aceita objetos que estão aqui,
 // assim ninguém grava dados "no braço" sem ter passado pela validação.
@@ -88,8 +88,8 @@ function conferirLista(bruto, nomeLista, rotuloItem, limpar) {
 // ---- Campos que o app grava hoje em cada coleção (copiados um a um) ----
 // Áreas:   id, nome, cor e icone (opcionais), atualizadaEm
 // Tarefas: id, titulo, data, areaId, observacao, feita, feitaEm (opcional), atualizadaEm
-// Rotinas: ainda não existem telas de rotina (E1-F5). Aceitamos o mínimo seguro
-//          (id, titulo, areaId, observacao, atualizadaEm); quando a E1-F5 criar mais campos,
+// Rotinas: ainda não existem telas de rotina (elas chegam na E4). Aceitamos o mínimo seguro
+//          (id, titulo, areaId, observacao, atualizadaEm); quando a E4 criar mais campos,
 //          eles entram AQUI, e a versão do arquivo sobe se o formato mudar.
 
 function limparArea(item, id, rotulo) {
@@ -101,9 +101,12 @@ function limparArea(item, id, rotulo) {
   // Cor e ícone: copiados um a um, e só chaves das listas fixas (areas.js) valem.
   // Valor DESCONHECIDO não recusa a cópia (seria perder dados por um detalhe visual):
   // vira o visual padrão. Cópia antiga, sem os campos, também sai com os dois preenchidos.
-  const cor = textoOpcional(item, 'cor', MAX_VISUAL, rotulo, '');
-  const icone = textoOpcional(item, 'icone', MAX_VISUAL, rotulo, '');
-  Object.assign(area, completarVisual({ nome: area.nome, cor, icone }));
+  // Número, objeto ou texto longo demais também NÃO recusam: viram '' e, então, o padrão.
+  const visual = (nome) => {
+    const v = campo(item, nome);
+    return typeof v === 'string' && v.length <= MAX_VISUAL ? v : '';
+  };
+  Object.assign(area, completarVisual({ nome: area.nome, cor: visual('cor'), icone: visual('icone') }));
   return area;
 }
 

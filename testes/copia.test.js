@@ -94,7 +94,7 @@ const recusadas = [
   ['observação número', mudar((c) => { c.tarefas[0].observacao = 9; }), 'invalido'],
   ['nome de área com 61 caracteres', mudar((c) => { c.areas[0].nome = 'x'.repeat(61); }), 'invalido'],
   ['nome de área vazio', mudar((c) => { c.areas[0].nome = ''; }), 'invalido'],
-  ['ícone enorme', mudar((c) => { c.areas[0].icone = 'x'.repeat(31); }), 'invalido'],
+  // (ícone/cor enormes, número ou objeto NÃO recusam a cópia: viram o visual padrão, D41; o qa cobre isso)
   ['feita em texto', mudar((c) => { c.tarefas[0].feita = 'sim'; }), 'invalido'],
   ['feita número', mudar((c) => { c.tarefas[0].feita = 1; }), 'invalido'],
   ['areaId número', mudar((c) => { c.tarefas[0].areaId = 3; }), 'invalido'],
