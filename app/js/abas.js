@@ -74,12 +74,14 @@ export function iniciarAbas(main, nav) {
     botaoAviso.textContent = acaoAtual ? acao : '';
     aviso.classList.remove('so-leitor');
     agendarSumico(duracao);
+    // Devolve o botão da ação (ex.: Desfazer) para a tela poder levar o foco até ele; ou null.
+    return acaoAtual ? botaoAviso : null;
   }
 
   // ---- Subtela "Próximas" (não é uma aba; a aba Dia continua marcada) ----
   // Ela ganha uma entrada no histórico do navegador: o "voltar" do aparelho volta ao Dia
   // em vez de sair do app.
-  const proximas = criarProximas({ voltar: voltarDeProximas });
+  const proximas = criarProximas({ voltar: voltarDeProximas, avisar });
   proximas.hidden = true;
   main.append(proximas);
   let emProximas = false;
@@ -115,10 +117,10 @@ export function iniciarAbas(main, nav) {
   window.addEventListener('popstate', (e) => {
     if (ignorarPopstate) { ignorarPopstate = false; return; }
     if (emProximas && !(e.state && e.state.proximas)) mostrarDiaDeProximas();
-    else if (!emProximas && e.state && e.state.proximas) abrirProximas2();
+    else if (!emProximas && e.state && e.state.proximas) reabrirProximasPeloHistorico();
   });
   // "Avançar" do aparelho até Próximas: abre sem criar outra entrada no histórico.
-  function abrirProximas2() {
+  function reabrirProximasPeloHistorico() {
     rolagemDia = 0; // o Dia não estava na tela: ao voltar, começa do topo
     emProximas = true;
     // Esconde TODAS as telas (o "Avançar" pode vir de outra aba) e marca a aba Dia.

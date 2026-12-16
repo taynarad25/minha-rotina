@@ -47,6 +47,13 @@ A cor só reforça. Cada área sempre tem etiqueta de texto + ícone + barra lat
 - Rotinas têm o botão "Fui" (em vez da caixa de marcar).
 - Abas fixas embaixo, 56px de altura: Dia, Áreas, Terapia, Nova.
 
+## Próximas: marcar e editar (E1-F1-H5)
+
+- O cartão das Próximas é o mesmo da tela Dia: caixa redonda de 48x48px à esquerda e título tocável (abre a folha de edição existente).
+- Ao marcar, o cartão some e aparece o aviso "Feita. Desfazer" por alguns segundos, com botão de 48px, texto 16px e `aria-live="polite"`. Sem som e sem cor de alerta.
+- Ao marcar a última, a lista mostra "Nenhuma tarefa futura" (mesmo estado vazio).
+- Foco: após marcar, o foco vai ao próximo cartão (ou ao botão Desfazer se for o único); Enter e Espaço marcam e abrem como na tela Dia.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".

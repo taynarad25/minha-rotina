@@ -64,13 +64,13 @@ function dataAtrasada(texto) {
 }
 
 // Texto de erro quando o navegador não deixa gravar (mesmo texto da tela Nova).
-const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
+export const ERRO_SALVAR = 'Não foi possível salvar neste aparelho.';
 
 // Monta um cartão (<li>) de tarefa. "acoes" traz o que fazer nos toques:
 //   aoMarcar(tarefa, botao)  -> botão redondo
 //   aoEditar(tarefa, botao)  -> título (abre a folha de edição)
-// MODO SOMENTE LEITURA: se "acoes" for null (usado pela tela Próximas), o cartão não tem
-// caixa de marcar e o título é só texto (nada clicável nem focável).
+//   rotuloMarcar(titulo)     -> (opcional) texto do rótulo do botão redondo
+// "acoes" é obrigatório: tanto o Dia quanto as Próximas passam as ações.
 export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const { nome, desenho, cor } = descreverArea(tarefa.areaId, areasPorId);
   const feita = tarefa.feita === true;
@@ -92,22 +92,15 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   const textoTitulo = document.createElement('span');
   textoTitulo.className = 'texto-titulo';
   textoTitulo.textContent = String(tarefa.titulo || '');
-  if (!acoes) {
-    // Somente leitura: título é texto simples dentro do <p>.
-    titulo.append(textoTitulo);
-    li.classList.add('cartao-leitura');
-  }
   // O título é um botão (alvo de 48px): abre a folha "Editar tarefa".
   const botaoTitulo = document.createElement('button');
   botaoTitulo.type = 'button';
   botaoTitulo.className = 'titulo-botao';
   botaoTitulo.dataset.id = String(tarefa.id);
   botaoTitulo.setAttribute('aria-label', `Editar: ${String(tarefa.titulo || '')}`);
-  if (acoes) {
-    botaoTitulo.append(textoTitulo);
-    botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
-    titulo.append(botaoTitulo);
-  }
+  botaoTitulo.append(textoTitulo);
+  botaoTitulo.addEventListener('click', () => acoes.aoEditar(tarefa, botaoTitulo));
+  titulo.append(botaoTitulo);
 
   // Botão de marcar: alvo de 48x48 com a caixa de 32px dentro.
   // Rótulo FIXO "Feita: título" + aria-pressed: o leitor diz "Feita: título, botão alternado,
@@ -116,16 +109,17 @@ export function criarCartao(tarefa, areasPorId, acoes, atrasada = false) {
   botao.type = 'button';
   botao.className = 'botao-feita';
   botao.dataset.id = String(tarefa.id);
-  botao.setAttribute('aria-label', `Feita: ${String(tarefa.titulo || '')}`);
+  // Nas Próximas, "acoes.rotuloMarcar" troca o rótulo por "Marcar [título] como feita".
+  botao.setAttribute('aria-label', acoes.rotuloMarcar
+    ? acoes.rotuloMarcar(String(tarefa.titulo || ''))
+    : `Feita: ${String(tarefa.titulo || '')}`);
   const caixa = document.createElement('span');
   caixa.className = 'caixa-feita';
   caixa.setAttribute('aria-hidden', 'true');
   botao.append(caixa);
-  if (acoes) {
-    li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
-    mostrarEstadoBotao(botao, feita);
-    botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
-  }
+  li.append(botao); // o botão entra no cartão antes de mostrarEstadoBotao procurar o <li>
+  mostrarEstadoBotao(botao, feita);
+  botao.addEventListener('click', () => acoes.aoMarcar(tarefa, botao));
 
   const data = document.createElement('p');
   data.className = 'data-tarefa';
