@@ -45,7 +45,7 @@ Ordenada por valor no dia a dia e por dependência ("precisa de" = só dá para 
 | 7 | E1-F1-H4 Ver as tarefas futuras | passo 6 | Enxergar datas distantes; tela nova, o `design` entra primeiro. |
 | 8 | E1-F1-H5 Marcar como feita e editar nas Próximas (pedido da PO) | passos 7, 12 e 13 | Evita ir à tela Dia só para marcar ou corrigir uma tarefa futura. Marcar e editar já estão construídos e mergeados. |
 | 9 | E1-F1-H6 Ver as tarefas feitas hoje na tela Dia | passos 7 e 12 | Bloco "Feitas hoje" (D28); o `design` entra primeiro (quadro Dia). Cria o campo `feitaEm`. |
-| 10 | E1-F0-H4 Mostrar datas em DD/MM/AAAA (pedido da PO, 16/12) | passos 6, 7 e 9 (corrige o que elas já mostram) | Vem antes do histórico, que mostra muitas datas: assim ele já nasce no formato certo. |
+| 10 | E1-F0-H4 Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12, mudou: por extenso, não DD/MM/AAAA) | passos 6, 7 e 9 (corrige o que elas já mostram) | Vem antes do histórico, que mostra muitas datas: assim ele já nasce no formato certo. |
 | 11 | E1-F1-H7 Ver o histórico de tarefas feitas | passos 9 e 10 | Histórico completo de todas as feitas (pedido da PO, D28/D29); tela nova, o `design` entra primeiro. Usa o `feitaEm` do passo 9 e as datas do passo 10. |
 | 12 | E1-F2-H2 Marcar tarefa como feita | passo 6 | Ver avanço. Já construída. |
 | 13 | E1-F2-H3 Editar e apagar tarefa | passo 5 | Corrigir erros. Já construída. |
@@ -86,7 +86,7 @@ Base (D17): nos próximos 10 dias (férias) a PO tem 5h por dia ou mais; fora da
 | E1-F0-H1 | Definir a estrutura de pastas e como guardar os dados no navegador | sem código, vira decisão registrada (D10 em `docs/decisoes.md`) | arquiteto / forte | feita | completo (já feita) | alto |
 | E1-F0-H2 | Criar a base HTML, CSS, JS (pasta `app/`, manifesto e `sw.js` mínimo; o `.gitignore` já existe) | 1 PR | dev / leve | feita | completo | baixo |
 | E1-F0-H3 | Escrever o guia de estilo a partir do protótipo | 1 PR | design / médio | feita | enxuto | médio |
-| E1-F0-H4 | Mostrar datas em DD/MM/AAAA (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | a fazer | completo (mexe na exibição e no formulário de datas: arquiteto + segurança + qa) | baixo a médio |
+| E1-F0-H4 | Mostrar as datas por extenso de forma consistente (pedido da PO, 16/12; precisa de E1-F2-H4, E1-F1-H1, E1-F1-H4, E1-F1-H6; vem antes de E1-F1-H7) | 1 PR | dev / médio (formatação e validação de datas) e frontend / médio (telas); `arquiteto` só confere que o dado guardado não muda | a fazer | completo por enquanto (o campo de data dos formulários está pendente com a PO); se o campo não mudar (só exibição), sugiro reclassificar como enxuto | baixo a médio |
 
 Critérios de aceite:
 - [ ] Estrutura e formato dos dados registrados em documento curto.
@@ -94,20 +94,28 @@ Critérios de aceite:
 - [ ] Abrir a página mostra uma tela em branco com o estilo base (cores, fontes, espaçamentos do protótipo).
 - [ ] Guia de estilo lista cores, tamanhos de toque e etiquetas/ícones por área.
 
-História H4 (nome: "Mostrar datas em DD/MM/AAAA"): Como usuária, quero ver toda data no formato dia/mês/ano, para ler as datas do jeito que uso. O app continua usando o relógio do aparelho (decisão da PO, 16/12: no futuro público, cada pessoa usa o seu fuso).
-- [ ] Toda data escrita na tela aparece como DD/MM/AAAA (ex.: 16/12/2026): cartões das tarefas, títulos de grupo nas Próximas, "Atrasada" com data, bloco Próximas, Feitas hoje.
-- [ ] Os títulos de grupo seguem o formato (ex.: "Quinta-feira, 17/12/2026"); "Hoje", "Amanhã" e "Ontem" continuam como palavras quando for o caso.
-- [ ] Os formulários Nova e Editar mostram e aceitam a data em DD/MM/AAAA (o jeito de digitar ou escolher fica com o `design`); data inválida (ex.: 31/02/2026) não salva e avisa em texto simples.
-- [ ] O que já está guardado não se perde nem muda de dia: tarefas antigas aparecem com a mesma data, só no formato novo.
+História H4 (nome: "Mostrar as datas por extenso de forma consistente"): Como usuária, quero ver toda data escrita por extenso, do mesmo jeito em todas as telas, para ler as datas sem misturar formatos. Motivo (PO, 16/12): hoje o cabeçalho está por extenso e os cartões em DD/MM/AAAA. O app continua usando o relógio do aparelho (decisão da PO, 16/12: no futuro público, cada pessoa usa o seu fuso).
+- [ ] Regra única: data por extenso, ex.: "17 de dezembro"; o ano só aparece se não for o atual (ex.: "17 de dezembro de 2027").
+- [ ] Cartões das tarefas (Dia, Próximas, Feitas hoje): data por extenso pela regra única; nenhuma data em DD/MM/AAAA sobra na tela.
+- [ ] Títulos de grupo (Próximas e histórico H7): com dia da semana, ex.: "Quinta-feira, 17 de dezembro".
+- [ ] Cabeçalho da tela Dia: continua por extenso, no mesmo padrão.
+- [ ] Bloco "Atrasadas": "Atrasada, ontem" ou "Atrasada, 12 de dezembro".
+- [ ] Bloco Próximas e tela Próximas: datas por extenso pela regra única.
+- [ ] "Feitas hoje": a data da tarefa por extenso; a hora ("Feita às 14:30") segue em 24 horas.
+- [ ] Histórico (H7): grupos "Hoje", "Ontem" e "Segunda-feira, 14 de dezembro"; cartões com a data por extenso.
+- [ ] "Hoje", "Amanhã" e "Ontem" continuam como palavras quando for o caso.
+- [ ] Formulários Nova e Editar: a data mostrada ao usuário segue a regra por extenso onde houver texto de data (ex.: confirmações e avisos); data inválida (ex.: 31/02/2026) não salva e avisa em texto simples. O jeito de preencher o campo está pendente (abaixo).
+- [ ] O que já está guardado não se perde nem muda de dia: tarefas antigas aparecem com a mesma data, só escrita por extenso.
 - [ ] "Hoje", "amanhã" e "ontem" continuam funcionando onde já existem, pelo relógio do aparelho.
 - [ ] A hora de "Feitas hoje" (ex.: "Feita às 14:30") continua no relógio do aparelho, em 24 horas; o `feitaEm` guardado não muda.
 - [ ] A tarefa só guarda o dia (sem hora); só o momento de conclusão guarda hora (já é assim; nada muda no dado guardado).
 - [ ] Nada novo é enviado para a internet; nenhum dado de terapia é tocado.
 - [ ] Testes cobrem a formatação, a data inválida (31/02) e tarefas antigas com a mesma data.
 - Fora desta história: fixar horário de Brasília ou escolher fuso (decisão da PO: segue o relógio do aparelho).
-- Pendência (aguardando a PO): o campo de data deve ser digitado com máscara DD/MM/AAAA ou escolhido num calendário do aparelho? Recomendação: calendário do aparelho (menos erro de digitação), mostrando o valor em DD/MM/AAAA.
+- Decidido pela PO (16/12): o campo de data dos formulários Nova e Editar é digitado em DD/MM/AAAA, com as barras entrando sozinhas (o calendário nativo mostrava "mm/dd/yyyy" no navegador dela). Critérios: aceita 05/03/2026; rejeita 31/02/2026, 5/3/2026 e texto vazio, com a mesma mensagem de erro de hoje; ao editar, o campo vem preenchido em DD/MM/AAAA; respeita o limite de 2020 a hoje + 10 anos (D25). Por isso a história continua no fluxo completo.
+- Observação para a PO: nos blocos Hoje e Amanhã a data do cartão repete o que o título do bloco já diz. Sugestão: mostrar a data no cartão só onde o bloco não a diz (Atrasadas, Próximas, Feitas hoje, histórico). Aguardando decisão.
 - Custo baixo a médio: toca em várias telas, mas sem cálculo de fuso; deve caber em 1 PR.
-- Nota: o histórico (E1-F1-H7) deve nascer já usando o formato desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 passa a seguir o formato DD/MM/AAAA.
+- Nota: o histórico (E1-F1-H7) deve nascer já usando o formato desta história; o texto "Segunda-feira, 14 de dezembro" dos critérios da H7 já está por extenso e segue a mesma regra.
 
 ### E1-F2 Cadastrar e marcar tarefas
 
@@ -222,7 +230,7 @@ História H6 (nome: "Ver as tarefas feitas hoje na tela Dia"): Como usuária, qu
 História H7 (nome: "Ver o histórico de tarefas feitas"): Como usuária, quero ver todas as tarefas que já fiz, de todo o tempo, para lembrar o que concluí e corrigir um engano.
 - [ ] Na tela Dia, um botão-linha "Ver tarefas feitas", ao lado ou abaixo de "Ver próximas tarefas", abre a tela do histórico.
 - [ ] A lista mostra as tarefas feitas da mais recente para a mais antiga, agrupadas pelo dia em que foram feitas: "Hoje", "Ontem", "Segunda-feira, 14 de dezembro"; com o ano quando não for o atual (ex.: "Segunda-feira, 14 de dezembro de 2026" só se não for este ano).
-- [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e a data da tarefa.
+- [ ] Cada cartão mostra título, área (etiqueta, ícone e barra) e a data da tarefa por extenso (regra da E1-F0-H4).
 - [ ] A caixa vem marcada; tocar nela desmarca, com Desfazer, e a tarefa volta às listas normais (Atrasadas, Hoje, Amanhã ou Próximas, conforme a data); some do histórico.
 - [ ] Sem tarefas feitas, aparece "Nenhuma tarefa feita ainda."
 - [ ] Funciona no celular, sem rolagem lateral.
@@ -286,7 +294,7 @@ Por que "completo" quando não é óbvio:
 - E1-F4-H2: manifesto e instalação mexem na publicação.
 - Enxutas só leem dados já guardados ou são só estrutura/documento (E1-F0-H3, E1-F1-H3, E1-F1-H1, E1-F1-H4, E1-F3-H1, E1-F4-H1).
 - E1-F1-H6: completa mesmo sendo de leitura, porque pode criar um campo novo nos dados (`feitaEm`).
-- E1-F0-H4: completa porque mexe na exibição e no formulário de datas (dado guardado não muda).
+- E1-F0-H4: completa por enquanto, porque o campo de data dos formulários muda (campo digitado, validação); se o campo não mudar (só exibição, dado guardado não muda), sugiro enxuta.
 - E1-F1-H7: completa porque depende do `feitaEm` e do tratamento das tarefas antigas sem esse campo.
 
 História H1: Como usuária, quero ver quanto já fiz hoje, para sentir avanço sem cobrança.
