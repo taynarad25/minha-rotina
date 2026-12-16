@@ -95,14 +95,20 @@ export async function atualizarArea(id, { nome, cor, icone } = {}) {
   return area ? { ok: true, area } : { ok: false, motivo: 'nao-encontrada' };
 }
 
-// Quantas tarefas e rotinas usam a área (as já feitas também contam).
-export async function contarUsoDaArea(id) {
+// Conta o uso da área (SÍNCRONO, só lê): tarefas, rotinas e quantas das tarefas já estão feitas.
+// Fica fora do async para que removerArea leia e grave sem nenhum await no meio.
+function contarUso(id) {
   const daArea = (item) => item.areaId === id;
+  const tarefas = armazenamento.listar('tarefas').filter(daArea);
   return {
-    tarefas: armazenamento.listar('tarefas').filter(daArea).length,
+    tarefas: tarefas.length,
+    feitas: tarefas.filter((t) => t.feita === true).length,
     rotinas: armazenamento.listar('rotinas').filter(daArea).length,
   };
 }
+
+// Quantas tarefas (e quantas já feitas) e rotinas usam a área. As já feitas também contam no total.
+export async function contarUsoDaArea(id) { return contarUso(id); }
 
 // Remove a área, TUDO OU NADA (D24, D41). "itens" diz o que fazer com as tarefas e rotinas dela:
 //   'manter' -> ficam sem área ("Sem área");  'apagar' -> são apagadas junto.
@@ -110,7 +116,7 @@ export async function contarUsoDaArea(id) {
 // (quantas ficaram sem área, ou quantas foram apagadas) ou { ok: false, motivo }.
 export async function removerArea(id, { itens } = {}) {
   if (!armazenamento.listar('areas').some((a) => a.id === id)) return { ok: false, motivo: 'nao-encontrada' };
-  const uso = await contarUsoDaArea(id);
+  const uso = contarUso(id); // sem await entre ler e gravar: nada muda no meio
   const temItens = uso.tarefas + uso.rotinas > 0;
   if (temItens && itens !== 'manter' && itens !== 'apagar') return { ok: false, motivo: 'opcao-invalida' };
   const resultado = armazenamento.removerAreaComItens(id, itens === 'apagar');
