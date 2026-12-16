@@ -484,6 +484,8 @@ Ainda abertas:
 
 - Cópias antigas de `criarIcone` (classe fixa `icone` ou `icone-botao`) em `componentes-form.js`, `bloco-dados.js` e `abas.js`: trocar por `criarIcone(desenho, classe)` de `app/js/telas/icone.js`.
 
+- `--casa` (marrom) também é usada como cor de ERRO (`.erro`, `.erro-geral`, botões de apagar) em `componentes.css`: criar uma variável própria (ex.: `--erro`) para que mudar a cor da área Casa não mude a cor dos avisos de erro.
+
 ## Pendências
 
 Ver `docs/decisoes.md`, seção "Pendências em aberto".
