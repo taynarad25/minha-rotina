@@ -286,7 +286,7 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas } = {}) {
 
   const apoio = document.createElement('p');
   apoio.className = 'apoio-dados';
-  apoio.textContent = 'Guarde o arquivo num lugar seguro: ele traz suas tarefas, rotinas e áreas. O arquivo fica sem proteção no seu aparelho: guarde em lugar seguro e apague se não precisar mais.';
+  apoio.textContent = 'Ele traz suas tarefas, rotinas e áreas. O arquivo fica sem proteção no seu aparelho: guarde em lugar seguro e apague se não precisar mais.';
 
   const botaoCopia = document.createElement('button');
   botaoCopia.type = 'button';
