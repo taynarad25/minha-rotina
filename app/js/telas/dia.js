@@ -9,6 +9,7 @@ import { visualDaArea } from './areas-visual.js';
 import { criarIcone, ICONE_ENGRENAGEM } from './icone.js';
 import { abrirFolhaEditar } from './editar.js';
 import { criarBlocoDados } from './bloco-dados.js';
+import { contarProgressoHoje, textoContadorHoje, mensagemHojeVazio } from '../dados/progresso.js';
 import { hoje, amanha, somarDias, formatarParaExibir, dataValida, feitaEmValida } from '../dados/datas.js';
 
 // "Bom dia", "Boa tarde" ou "Boa noite", pela hora local.
@@ -211,14 +212,6 @@ export function horaDaConclusao(feitaEm) {
   return feitaEmValida(feitaEm) ? feitaEm.slice(11, 16) : null;
 }
 
-// Decide o texto do bloco Hoje quando ele não tem nenhuma pendente (E1-F1-H9).
-// Função pura (sem DOM), para poder ser testada no Node.
-//   quantasFeitasHoje: quantas tarefas aparecem em "Feitas hoje".
-// Com feitas hoje -> "Tudo feito por hoje."; sem nenhuma -> "Nada para hoje."
-export function mensagemHojeVazio(quantasFeitasHoje) {
-  return quantasFeitasHoje > 0 ? 'Tudo feito por hoje.' : 'Nada para hoje.';
-}
-
 // Tarefas feitas HOJE: feita, com feitaEm cujo dia (10 primeiros caracteres) é hoje.
 // Tarefas antigas, sem feitaEm, não entram (D30). A mais recente vem primeiro.
 function feitasHoje(tarefas, dataHoje) {
@@ -271,7 +264,11 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas, abrirGerenciar }
   botaoGerenciar.setAttribute('aria-label', 'Gerenciar áreas');
   botaoGerenciar.append(criarIcone(ICONE_ENGRENAGEM, 'icone-botao'));
   botaoGerenciar.addEventListener('click', () => { if (abrirGerenciar) abrirGerenciar(); });
-  cabecalho.append(titulo, dataTopo, botaoGerenciar);
+  // Contador "X de Y feitas hoje": texto simples, sem região ao vivo (o aviso "Feita." já é anunciado).
+  const contadorHoje = document.createElement('p');
+  contadorHoje.className = 'contador-dia';
+  contadorHoje.hidden = true; // só aparece quando há tarefas de hoje
+  cabecalho.append(titulo, dataTopo, contadorHoje, botaoGerenciar);
 
   // Área onde ficam os blocos (é esvaziada e refeita a cada atualização).
   const conteudo = document.createElement('div');
@@ -440,12 +437,18 @@ export function criarTela({ avisar, abrirProximas, abrirFeitas, abrirGerenciar }
       const pendentes = validas.filter((t) => t.feita !== true);
       const atrasadas = pendentes.filter((t) => t.data < dataHoje);
 
-      // Feitas hoje: usadas no bloco "Feitas hoje" e na mensagem do bloco Hoje vazio.
+      // Feitas hoje: usadas no bloco "Feitas hoje".
       const feitas = feitasHoje(tarefas, dataHoje);
+
+      // Contador e mensagem do bloco Hoje vêm da mesma contagem (progresso.js).
+      const progresso = contarProgressoHoje(tarefas, dataHoje);
+      const textoContador = textoContadorHoje(progresso);
+      contadorHoje.textContent = textoContador || '';
+      contadorHoje.hidden = textoContador === null;
 
       conteudo.replaceChildren(
         ...[criarBlocoAtrasadas(atrasadas, areasPorId, acoes)].filter(Boolean),
-        criarBloco('Hoje', pendentes.filter((t) => t.data === dataHoje), areasPorId, mensagemHojeVazio(feitas.length), acoes),
+        criarBloco('Hoje', pendentes.filter((t) => t.data === dataHoje), areasPorId, mensagemHojeVazio(progresso), acoes),
         criarBloco('Amanhã', pendentes.filter((t) => t.data === dataAmanha), areasPorId, 'Nada para amanhã.', acoes),
         ...[criarBlocoFeitasHoje(feitas, areasPorId, acoes)].filter(Boolean),
       );

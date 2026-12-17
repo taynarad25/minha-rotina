@@ -128,6 +128,9 @@
 /* ---- Tela do Dia ---- */
 .data-topo { margin: -8px 0 16px; color: var(--texto-secundario); }
 .data-topo::first-letter { text-transform: uppercase; }
+/* Contador do dia (E1-F4-H1): logo abaixo da data, mesmo estilo de contagem do guia */
+.contador-dia { margin: -12px 0 16px; font-size: 16px; color: var(--texto-secundario); }
+.contador-dia[hidden] { display: none; }
 .tela-dia h2 { margin: 24px 0 12px; }
 .lista-cartoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cartao-tarefa {
