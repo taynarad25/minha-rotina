@@ -41,5 +41,8 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `areas.test.js`: áreas (D41 e D24): nomes (vazio, 60 e 61 letras, repetido com acento, caixa e espaços, "Sem área" reservado), cor e ícone hostis (`__proto__` etc.), visual das áreas antigas, primeira cor livre, contar uso, remover (manter ou apagar, tudo ou nada com falha simulada), exportar e restaurar, e o visual mostrado na tela.
 - `cofre.test.js`: cofre da terapia (E2-F1-H1): vetores, ida e volta, IV novo a cada gravação, PIN errado, trocar PIN e código sem perder dados, envelope adulterado ou com iterações fora da faixa, gravação atômica, varredura do armazenamento sem PIN, código nem texto da terapia, e nenhuma saída de console.
 - `recuperacao.test.js`: gerador do código de recuperação (tamanho, alfabeto de 32 letras, sem viés, normalização).
+- `pin-regras.test.js`: recusa de PIN óbvio, tamanho e texto que não é número (E2-F2-H1).
+- `fluxo-criar.test.js` e `fluxo-criar-borda.test.js`: passos de "Criar o PIN" sem tela: cofre só criado depois do código certo, cancelar nos 5 passos, falha com mensagem fixa, cofre já existente, toque duplo, cancelar durante a criação, nada em console nem storage.
+- `tela-terapia-varredura.test.js`: a tela da Terapia não usa console, storage, URL, title, estilo inline nem copiar/compartilhar; atributos dos campos; descarte ao esconder o app.
 - `varredura-html.test.js`: falha se aparecer `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` ou `new Function` no app (só os ícones fixos estão liberados, em lista).
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.

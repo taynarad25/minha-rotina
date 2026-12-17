@@ -9,6 +9,8 @@
   --acao: #2F5D8A;
   --feito: #3B6B4F;
   --cartao-feito: #F1F4F0;
+  --cor-aviso-fundo: #F1EEE8; /* fundo do aviso do PIN */
+  --cor-aviso-icone: #8A5A12; /* âmbar do ícone de aviso */
   /* Apelidos antigos: as três áreas iniciais usam as cores --area-* (um só lugar para mudar). */
   --faculdade: var(--area-azul);
   --trabalho: var(--area-verde-azulado);

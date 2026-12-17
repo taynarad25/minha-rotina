@@ -454,7 +454,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F1 | Montar o cofre da terapia (sem tela) | | | | | |
 | E2-F1-H1 | Criar o cofre que guarda a terapia criptografada no aparelho (cripto, envelope e testes; sem tela de registro) | 1 PR | arquiteto (detalha) e dev / forte; `seguranca` e `qa` revisam | a fazer (PRIMEIRA da E2) | E2-F0-H1 | completo |
 | E2-F2 | Proteger a terapia com PIN | | | | | |
-| E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | a fazer (critérios detalhados em 17/12) | E2-F1-H1 | completo |
+| E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, aguardando merge) | E2-F1-H1 | completo |
 | E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
 | E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR | dev e frontend / forte | a fazer | E2-F2-H2 | completo |
 | E2-F2-H4 | Trocar o PIN | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
@@ -535,6 +535,16 @@ Critérios que as histórias abaixo herdam das revisões do PR da E2-F1-H1 (soma
 - [ ] **E2-F3-H2**: se o envelope estiver quebrado, a restauração da cópia é a saída (usa a cópia `terapia-quebrada` guardada pelo cofre, sem apagá-la antes); a cópia de terapia sempre pede o código de recuperação.
 - [ ] **E2-F3-H3** (nova): cobre "envelope quebrado sem saída" e "perdi PIN e código": apagar só com confirmação dupla, limpando também `terapia-quebrada`, e avisando que não dá para desfazer.
 - [ ] **E3-F4-H1 (terapia na nuvem)**: o que for para a nuvem sai já cifrado e continua precisando do código de recuperação para abrir em outro aparelho; a nuvem nunca vê PIN, código nem texto aberto.
+
+#### Dívidas da E2-F2-H1 distribuídas (aceite do `produto`, 17/12)
+
+- [ ] **E2-F2-H2**: o botão Voltar do Android (e o gesto de voltar) nos passos do código e da conferência abre a mesma pergunta ("Sair sem proteger?" / "Voltar e recomeçar?") em vez de descartar sozinho; tem teste automatizado. Se a H2 ficar grande, isso vira a história E2-F2-H5.
+- [ ] **E2-F2-H2**: substitui o estado provisório "Entrar com o PIN chega em breve" e o texto "não guarde nada de verdade" (este só sai quando a E2-F3-H2, a cópia, estiver pronta).
+- [ ] **E2-F2-H2**: se a tela da H2 precisar de `el()`/`botao()` (hoje só em `telas/terapia.js`), o `arquiteto` decide em uma linha se vão para um arquivo comum; sem duplicar.
+- [ ] **E2-F2-H2**: quando a criação do cofre achar um cofre já existente (outra aba), a tela diz "Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos." (hoje só volta a "Terapia protegida").
+- Tempo do PIN no celular dela: menos de 1 s, nada a fazer; de 1 a 3 s, aceito ("Abrindo..."); mais de 3 s, `arquiteto` e `seguranca` decidem sobre as iterações do PBKDF2.
+- Se ela reportar que o Chrome oferece "Salvar senha" no PIN: abrir E2-F2-H1b (impedir o navegador de oferecer salvar o PIN), prioridade alta, `seguranca` revisa. Se achar o número pequeno do código difícil de ler: abrir E2-F2-H5b (D53).
+- Ordem ajustada (decisão do `produto`): E2-F2-H2, depois E2-F3-H3 (apagar e recomeçar, é a saída de um cofre de teste ou quebrado), depois H3, H4 e E2-F3-H2. Nenhuma história da E2-F4 antes da H2 e da cópia (E2-F3-H2).
 
 Ponta solta aceita: sem o PIN e sem o código (e sem cópia), a terapia não tem como ser recuperada; isso é o preço da proteção e a tela do código (E2-F2-H1) precisa dizer isso com clareza. O cofre dormente (sem tela) não tem risco: só funciona quando algo o chama e não guarda nada ainda.
 

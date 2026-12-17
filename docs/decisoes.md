@@ -55,6 +55,8 @@ Registro de decisões de negócio. Mais recentes embaixo.
 | D49 | Se a mesma tarefa mudar em dois aparelhos, a última mudança vence. Pode perder uma edição rara; é simples de entender. | PO (17/12, pergunta 2A) | Simplicidade; o conflito é raro para uma usuária só. |
 | D50 | Custo do Firebase: ficar no plano gratuito, sem cartão. Se a cota acabar, só a sincronização para; o app segue funcionando no aparelho. | PO (17/12, pergunta 3A) | Mantém o custo zero (D5) sem risco de cobrança. |
 | D51 | Ordem das etapas mantida: E2 (terapia), E3 (nuvem), E4 (rotinas), como na D40. | PO (17/12, pergunta 7A) | Terapia e nuvem primeiro; as rotinas depois já nascem sincronizadas. |
+| D52 | Aceita (aceite da E2-F2-H1): "Aguarde.../Abrindo..." aparece só ao confirmar o código, que é quando o cofre é criado; as telas do PIN não esperam nada. Reavaliar se o tempo medido no celular passar de ~3 s. | produto (17/12) | O custo está num ponto só e o aviso ali é suficiente. |
+| D53 | Aceita provisoriamente: o número do grupo (1 a 6) na tela do código tem menos de 16 px. É só apoio visual (escondido do leitor de tela) e as letras são grandes. Se ela tiver dificuldade de ler no celular, aumentar. | produto (17/12) | Evita mexer na tela do código sem necessidade. |
 
 ### D42: Ícone do app provisório e convite de instalação (PO, 16/12)
 
