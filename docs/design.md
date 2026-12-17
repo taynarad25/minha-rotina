@@ -331,6 +331,65 @@ Botão principal "Continuar"; abaixo, botão secundário "Agora não" (volta à 
 ### Quadros para o artefato
 1 aba Terapia sem cofre; 2 explicação; 3a PIN vazio e digitando, 3b PIN óbvio e tamanho/letras (lado a lado); 4 confirmar com erro "diferentes"; 5 "Aguarde..." e "Abrindo..."; 6 código em tela cheia (celular) e versão larga (notebook), mais a pergunta de sair; 7 digitar o código com erro e a folha "Voltar e recomeçar?"; 8 falha com "Tentar de novo"; 9 Terapia protegida; 10 aba trancada.
 
+## Entrar na aba Terapia com o PIN (E2-F2-H2, D43, D44, D45, D52)
+
+Tom: o mesmo da H1. Calmo, curto, sem culpa. Errar o PIN e esperar são coisas normais, não "falha". Nada de vermelho, caveira, "bloqueada!", "alerta", "invasor", nem nada que diga que alguém tentou entrar. Só os tokens do guia: azul #2F5D8A (ação), ⚠ #8A5A12 (atenção), #E8EEF4 e #F1EEE8 (caixas), #F1F4F0 (pronto), #52606D (apoio), #D9D2C7 (desligado). Não usar roxo. Sem animação obrigatória (contagem muda de número, não de forma), sem som, sem vibração.
+
+### Reaproveita da H1 (nada novo de visual)
+Campo de PIN (um campo só, 56px, marcas decorativas, "N de 6 números"), caixa de aviso (⚠ + texto), botão desligado, folha de pergunta (`perguntar`), cadeado 24px. Atenção: o campo de entrada **não** usa a borda de erro #8A5A12 por muito tempo; ela some quando a usuária volta a digitar.
+
+### Componente novo: faixa de aviso no topo da coluna
+Caixa de aviso (fundo #F1EEE8, borda 1px #D9D2C7) logo abaixo do título e acima do campo, para recados que explicam por que a tela está assim ("A terapia foi trancada"). Fica sempre no DOM como `role="status"`, só o conteúdo muda. Some quando a usuária começa a digitar ou entra. Não é um botão e não tem "x".
+
+### Quadros (12)
+Todos têm título 24px "Terapia", coluna de 720px, abas visíveis (exceto onde dito), botão principal largura total 48px+, botões empilhados com 12px.
+
+**TerapiaEntrar** (cofre existente, trancado, PIN vazio). Título "Terapia". Linha com cadeado 24px + "Terapia protegida" (18px). Texto 16px #52606D: "Digite seu PIN para entrar." Rótulo "PIN de 6 números". Campo, "0 de 6 números". Botão principal "Entrar". Abaixo, link "Esqueci o PIN" (alvo 48px, 16px, azul #2F5D8A, sublinhado, alinhado à esquerda). Sem humor, data, contagem nem "último registro". Estados:
+- Foco inicial: **no campo** ao entrar na aba (teclado numérico abre). Anel 3px #2F5D8A.
+- Digitando: pontos, "4 de 6 números". Letra ou espaço: não aparece e mostra "Use só números, sem letras nem espaços." (igual à H1).
+- Incompleto ao tocar "Entrar": "O PIN precisa ter 6 números." (igual à H1), foco no campo. O botão fica ligado (como na H1); só se desliga durante a abertura.
+- Enter no campo = "Entrar".
+- Colado que não seja 6 números: recusado e campo limpo (igual à H1).
+
+**TerapiaEntrarErro** (PIN errado). Mesma tela. Faixa ⚠ com `role="status"`: "PIN incorreto. Tente de novo." Sempre igual: não diz quantos números acertou, nem se o cofre existe ou está quebrado. Campo limpo, borda 2px #8A5A12 até a próxima tecla, foco no campo. Do 3º ao 4º erro seguido (parte 2), uma segunda linha 16px na mesma caixa: "Mais 2 tentativas antes de esperar." / "Mais 1 tentativa antes de esperar." (singular certo). Sem número de erros já feitos, sem "falhou", sem vermelho. O 5º erro leva a TerapiaEspera. Até a parte 2 existir, só a primeira linha.
+
+**TerapiaErroInesperado** (qualquer erro do cofre fora o PIN errado). Mesma tela de TerapiaEntrar, faixa ⚠: "Não foi possível abrir agora. Tente de novo." Texto fixo, sem detalhe, sem código de erro. Campo mantém o que ela digitou? Não: limpo, foco nele. Não conta como erro de PIN (não vira espera). Nada é apagado.
+
+**TerapiaAbrindo** (derivação em andamento, igual ao quadro 5 da H1). Botão "Entrar" vira desligado com "Aguarde..." e, passando de ~1 s, "Abrindo..." (D52). Campo e "Esqueci o PIN" desligados (`disabled`; o link vira texto cinza #52606D, não some). `aria-live="polite"` no botão lê "Aguarde..." / "Abrindo...". Sem barra, sem animação. Dura pouco; não troca de tela. Ao terminar, o campo é limpo, certo ou errado.
+
+**TerapiaEspera** (parte 2; 5 erros seguidos). Título "Terapia", cadeado + "Terapia protegida". Caixa de aviso (#E8EEF4, ícone de relógio ou ⚠ ao lado do texto): "Muitas tentativas. Tente de novo em 0:30." O tempo (mm:ss, 24px/700, algarismos tabulares) muda a cada segundo. Campo "PIN de 6 números" **desligado** (fundo #D9D2C7, texto #52606D, borda 2px #52606D, sem foco) e botão "Entrar" desligado. Texto 16px abaixo: "Isso é só uma pausa. Sua terapia está protegida e nada foi apagado." "Esqueci o PIN" continua ligado e visível. Ao chegar a 0:00: campo e botão ligam sozinhos, a caixa troca para "Pode tentar de novo." (`aria-live="polite"`) e o foco vai ao campo. Recarregar ou reabrir o app continua a contagem do ponto certo.
+- Leitor de tela: a contagem visível fica `aria-hidden`; um texto só para leitor (`role="status"`) anuncia no começo "Muitas tentativas. Tente de novo em 30 segundos." (ou "1 minuto", "5 minutos", "15 minutos") e no fim "Pode tentar de novo." Nunca anunciar segundo a segundo.
+- Formato: abaixo de 1 h, sempre "m:ss" (0:30, 1:00, 14:59). Esperas de 1, 5 e 15 min aparecem como "1:00", "5:00", "15:00".
+- Em tela pequena, a caixa ocupa a largura toda e o tempo fica em linha própria, sem cortar.
+
+**TerapiaDestrancada** (provisória; some quando vier o registro real, E2-F4). Fundo #F1F4F0. Título 24px com cadeado aberto + "Terapia protegida" (ícone, não só cor). Texto 16px: "Você entrou. Registrar o dia chega nas próximas etapas." Caixa de aviso ⚠: "Por enquanto, não guarde nada de verdade aqui." Botão principal "Trancar agora" (48px+, largura total). Botão secundário "Ir para o Dia". Sem lista, sem registros, sem humor, sem contagem. Foco inicial: o título (tabindex -1). Ao tocar "Trancar agora": tranca na hora, a tela volta a TerapiaEntrar (sem faixa de recado, ela mesma trancou), foco no campo. Não pede confirmação (é só trancar; nada se perde se não houver texto pendente). Se houver texto pendente e a gravação falhar, vai a TerapiaGravacaoFalhou.
+
+**TerapiaTrancadaInatividade** (trancou sozinha por tempo ou ao voltar ao app). É TerapiaEntrar com a faixa de aviso (`role="status"`, ícone de cadeado fechado): "A terapia foi trancada." e abaixo, 16px: "Ela tranca sozinha quando você fica um tempo sem usar. Digite o PIN para entrar." Não cita minutos exatos. Foco: no campo ao voltar à aba Terapia; se o app voltou do segundo plano, o campo recebe o foco e o recado é lido uma vez. Antes de aparecer qualquer coisa, o conteúdo da terapia já saiu da tela (nada de piscar o conteúdo antigo). A faixa some quando ela digita ou entra.
+
+**TerapiaGravacaoFalhou** (parte 1, gancho; o campo de texto real só chega na E2-F4). Aparece só quando ela tocou "Trancar agora" (ou trocou de aba) e **não deu para salvar** o que estava escrito. Terapia continua aberta. Título "Terapia protegida". Caixa de aviso ⚠ em destaque 16px/600: "Não foi possível salvar o que você escreveu. A terapia continua aberta." Linha 16px: "Se trancar agora, o que não foi salvo pode se perder." Botões: principal "Tentar salvar de novo" e secundário "Trancar mesmo assim" (neutro, nunca vermelho; ao tocar, tranca e vai a TerapiaEntrar). Foco inicial: no aviso (título). Sem detalhe técnico.
+- Ao esconder o app (sem tempo de perguntar): tranca mesmo assim; ao voltar, TerapiaEntrar traz a faixa: "A terapia foi trancada. Parte do que você escreveu pode não ter sido salva." Mesmo tom, sem culpa.
+
+**TerapiaEsqueci** ("Esqueci o PIN: em breve"). Cabeçalho "Voltar" 48px + título 24px "Esqueci o PIN". Texto 18px: "Em breve." Texto 16px: "Esta parte ainda está sendo feita. Sua terapia continua guardada e nada foi apagado." Botão principal "Voltar" (volta a TerapiaEntrar, ou a TerapiaEspera se estava esperando). Sem outro botão, sem promessa de data. Foco inicial: título. Esc = Voltar.
+
+**TerapiaJaExiste** (aviso de cofre criado em outra aba, ao confirmar o código na criação). Sai do fluxo de criação, descarta PIN e código novos da memória e mostra TerapiaEntrar com faixa ⚠ (`role="status"`, em destaque): "Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos." Foco: na faixa, depois o campo. A faixa fica até ela digitar. Nada foi sobrescrito.
+
+**TerapiaVoltarCodigo** (Voltar do Android e gesto de voltar nos passos do código e da conferência). Sem tela nova: abre a folha que já existe. No passo do código: "Sair sem proteger?" com "Nada foi guardado e este código será descartado.", botões "Continuar aqui" (foco) e "Sair". No passo de conferir: "Voltar e recomeçar?" com "Se você voltar, vamos criar um código novo e este deixa de valer. Anote o novo no papel.", botões "Continuar digitando" (foco) e "Voltar e recomeçar". "Continuar" fecha a folha, mantém o passo e o mesmo código. Folha aberta + Voltar de novo = fecha a folha (continua). O gesto não pode sair da aba nem do app enquanto a pergunta não for respondida.
+
+**TerapiaQuebrada** (já existe; só confirmar). Sem campo de PIN nem "Esqueci o PIN": "Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado." Sem botão novo nesta história (a saída é a E2-F3-H3).
+
+### Acessibilidade e toques
+- Entrar: aba Terapia (1), digitar PIN e "Entrar" (2). Trancar: "Trancar agora" (1). Destrancada para o Dia: "Ir para o Dia" (1). Esqueci: link (1), Voltar (1).
+- Foco: campo de PIN em TerapiaEntrar, TerapiaEntrarErro, TerapiaErroInesperado, TerapiaTrancadaInatividade e ao fim da espera; título nas demais.
+- Erros, "Aguarde..."/"Abrindo...", recados de trancada e fim da espera em `aria-live="polite"` (região sempre no DOM). O campo liga a região por `aria-describedby`. Nunca `assertive`.
+- Cor nunca é a única informação: aviso sempre com ícone e palavras; espera com número e texto; campo desligado com borda e texto cinza.
+- Texto mínimo 16px (contagem 24px), alvos 48px, nada cortado em tela pequena (320px), rótulo real (`label`) no campo, sem placeholder como rótulo.
+- Textos só com `textContent`. A terapia sai do DOM ao trancar (nós removidos, não escondidos); o artefato deve mostrar o PIN só como pontos.
+- O que NÃO mostrar: quantos erros já fez, hora do último erro, "tentativa de invasão", dica do PIN, "mostrar PIN", cores fortes, frase que culpe ("você errou de novo"), humor ou data de sessão.
+- E-ink futuro: contagem em texto (m:ss) trocando sem animação; estados já têm palavras.
+
+### Quadros para o artefato
+1 TerapiaEntrar (vazio e digitando, lado a lado); 2 TerapiaEntrarErro (1º erro e 3º erro com "Mais 2 tentativas antes de esperar."); 3 TerapiaErroInesperado; 4 TerapiaAbrindo ("Aguarde..." e "Abrindo..."); 5 TerapiaEspera (0:30 e 15:00, e o instante "Pode tentar de novo."); 6 TerapiaDestrancada; 7 TerapiaTrancadaInatividade; 8 TerapiaGravacaoFalhou (e a faixa ao voltar); 9 TerapiaEsqueci; 10 TerapiaJaExiste; 11 TerapiaVoltarCodigo (as duas folhas, já desenhadas na H1); 12 TerapiaQuebrada. Os quadros 2, 5 e a faixa de "tentativas" são da parte 2; os demais, da parte 1.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
