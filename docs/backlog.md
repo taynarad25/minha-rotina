@@ -455,7 +455,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F1-H1 | Criar o cofre que guarda a terapia criptografada no aparelho (cripto, envelope e testes; sem tela de registro) | 1 PR | arquiteto (detalha) e dev / forte; `seguranca` e `qa` revisam | a fazer (PRIMEIRA da E2) | E2-F0-H1 | completo |
 | E2-F2 | Proteger a terapia com PIN | | | | | |
 | E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, aguardando merge) | E2-F1-H1 | completo |
-| E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
+| E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
 | E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR | dev e frontend / forte | a fazer | E2-F2-H2 | completo |
 | E2-F2-H4 | Trocar o PIN | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
@@ -603,6 +603,80 @@ Para o `design` desenhar (telas e estados da aba Terapia, só desta história):
 8. Falha ao proteger: mensagem fixa e Tentar de novo.
 9. "Terapia protegida" (estado final desta história, provisório).
 10. Aba com cofre já existente (trancada, provisório até a H2).
+
+### Critérios de aceite: E2-F2-H2 "Entrar na aba Terapia com o PIN" (detalhada pelo `produto`, 17/12)
+
+Como usuária, quero entrar na aba Terapia digitando meu PIN, e que ela tranque sozinha quando eu me afastar, para que ninguém que pegue meu celular leia minha terapia. (Dados de terapia são sensíveis: nada de terapia, PIN ou código em texto aberto, log ou storage; nada de terapia na tela depois de trancar.) **Fluxo completo, modelo forte.** Cita D43 (tranca com 1 min fora ou 10 min parada), D44, D45, D47, D52, as exigências 3 a 11 e os vetos 2, 3 e 4 do `seguranca`; herda as dívidas da E2-F1-H1 e da E2-F2-H1 que citam a H2.
+
+Nota sobre a D43: a proposta do `arquiteto` dizia 5 min parada; vale a decisão da usuária, **10 min parada e 1 min fora**.
+
+**Entrega recomendada: 2 PRs, nesta ordem (decisão do `produto`).** A história tem muita coisa de segurança e uma tela nova; dividir deixa a revisão do `seguranca` mais atenta.
+- **Parte 1 de 2 (entrar e trancar):** campo de PIN, erro simples, "Voltar" do Android nos passos do código, aviso de cofre já existente, mensagem fixa para erro inesperado, destrancada provisória com "Trancar agora", salvar antes de trancar, tirar tudo do DOM ao trancar, esconder o app some com a terapia da tela e tranca ao recarregar. Cerca de 2h.
+- **Parte 2 de 2 (freio e tempo):** espera crescente após erros (grava no aparelho), tranca com 1 min fora e 10 min parada, conferência de hora ao voltar, telas "esperando" e "tentativas". Cerca de 1h.
+- Segurança da divisão: a parte 1 sozinha já é segura para ir ao ar porque o cofre ainda não guarda nada de verdade (registros só na E2-F4) e o texto "não guarde nada de verdade" continua. Mesmo assim, a parte 2 deve ser mergeada logo em seguida, antes da E2-F3-H3 e de qualquer registro. Nunca inverter. Se o `dev` achar que cabe em 1 PR (3h), pode entregar junto; a parte 2 nunca vai sem a 1.
+
+Entrar (parte 1)
+- [ ] Com cofre existente e trancado, a aba Terapia mostra o cadeado, "Terapia protegida" e o campo do PIN (6 números), no lugar do provisório "Entrar com o PIN chega em breve". Sem humor, datas, contagens nem "último registro" (documento do `arquiteto`, item 3).
+- [ ] O campo é igual ao da E2-F2-H1 (exigência 9): `type="password"`, `inputmode="numeric"` (teclado numérico), `autocomplete="off"`, `autocorrect="off"`, `spellcheck="false"`, sem `<form>` com envio, sem campo de usuário; aceita só dígitos; botão "Entrar" desligado enquanto faltar número ou durante a abertura (sem toque duplo).
+- [ ] PIN certo abre o cofre (`abrirComPin`) e mostra a aba destrancada (ver abaixo). Durante a derivação aparece "Aguarde..." (ou "Abrindo..." se passar de ~1 s, D52); o campo é limpo e a variável do PIN zerada ao terminar, certo ou errado.
+- [ ] PIN errado mostra uma frase simples e igual sempre ("PIN incorreto. Tente de novo."), sem dizer quantos dígitos acertou nem se o cofre existe ou está quebrado além do que a tela já mostra, e limpa o campo. Nada vai para console, URL, storage.
+- [ ] Qualquer erro inesperado do cofre (inclusive `TypeError`, cofre quebrado no meio) vira a mensagem fixa "Não foi possível abrir agora. Tente de novo.", sem detalhe, sem travar a tela e sem apagar nada (dívida da E2-F1-H1).
+- [ ] Cofre quebrado continua mostrando "Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado." (já existe); sem campo de PIN nesse estado.
+- [ ] "Esqueci o PIN" aparece como link (alvo de 48 px) e leva a uma tela curta "Em breve" com "Voltar"; ele só funciona de verdade na E2-F2-H3.
+- [ ] Alvos de toque de 48 px, nada cortado em tela pequena, foco vai para o campo ao entrar na tela, erros e "Aguarde..." avisados por `aria-live`, rótulo real no campo, contraste do guia `docs/design.md` e do artefato Design (D23).
+- [ ] Textos montados com `textContent` (nunca `innerHTML` e afins, exigência 11).
+
+Aba destrancada (parte 1, provisória)
+- [ ] Mostra só "Terapia protegida" (cadeado aberto), uma frase de que registrar o dia vem nas próximas etapas, o aviso "ainda não guarde nada de verdade" (sai só com a E2-F3-H2, a cópia) e o botão "Trancar agora" (48 px). Sem registros, sem lista, sem humor.
+- [ ] "Trancar agora" tranca na hora: chama `trancar()` do cofre e volta à tela do PIN.
+
+Trancar (parte 1: o que tranca e como)
+- [ ] Ao trancar, por qualquer motivo, tudo da terapia sai do DOM (nós removidos, não escondidos), os campos são esvaziados e as variáveis da tela são zeradas; a chave é descartada (`trancar()`). Nada fica em variável global, console, URL, hash, title, localStorage ou sessionStorage (exigências 7, 8, vetos 3 e 4).
+- [ ] Salvar antes de trancar (exigência 6): se houver texto pendente, ele é cifrado e gravado (`gravarDados`) com a chave ainda viva e só depois a chave é descartada. Se a gravação falhar, o texto não é perdido em silêncio: a tela avisa com mensagem fixa e não tranca sem antes mostrar o aviso, exceto ao esconder o app (aí tranca mesmo assim e o aviso aparece ao voltar). Nesta história ainda não há campo de texto; o gancho de "salvar antes" fica pronto e testado com dado de teste, e a E2-F4 liga os campos reais a ele.
+- [ ] Esconder o app (`visibilitychange`, `pagehide`; `pageshow` ao voltar), sair da aba Terapia ou recarregar: o conteúdo some da tela na hora e o cofre fica trancado ao voltar. Sem promessa sobre miniatura dos recentes nem sobre captura de tela (exigência 7).
+- [ ] Recarregar a página sempre volta trancado (a chave só existe na memória).
+
+Voltar do Android nos passos do código (parte 1, dívida da E2-F2-H1)
+- [ ] O botão Voltar do Android (e o gesto de voltar) nos passos do código de recuperação e da conferência abre a mesma pergunta já existente ("Sair sem proteger?" / "Voltar e recomeçar?") em vez de descartar sozinho; responder "continuar" mantém o passo e o mesmo código, responder "sair" descarta PIN e código da memória. Tem teste automatizado. (Se a parte 1 ficar grande, isso vira a história E2-F2-H5.)
+
+Cofre já existente em outra aba (parte 1, dívida da E2-F2-H1)
+- [ ] Se, ao confirmar o código na criação, o cofre já existir (outra aba o criou), a tela diz "Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos." e leva à tela do PIN; nada é sobrescrito, e o PIN e o código novos são descartados da memória.
+
+Freio de tentativas (parte 2, exigência da E2-F1-H1)
+- [ ] A cada 5 erros seguidos o app obriga a esperar: 30 s, 1 min, 5 min, 15 min, e fica em 15 min (proposta do `arquiteto`; os números ficam numa lista fácil de mudar num só lugar). Acertar o PIN zera o contador.
+- [ ] O contador e a hora em que a espera termina ficam guardados no aparelho (`localStorage`, chave própria da terapia, ex.: `minhaRotina:terapia-freio`) como **texto aberto sem segredo**: só dois números (erros seguidos, quando libera). Nunca guarda PIN, tentativa digitada nem dado da terapia (veto 3). Recarregar a página, fechar e abrir o app não zera a espera.
+- [ ] Durante a espera, a tela "esperando" mostra o cadeado, "Muitas tentativas. Tente de novo em mm:ss." com contagem regressiva, e o campo e o botão ficam desligados; ao chegar a zero o campo volta sozinho. O relógio usa a hora guardada (`Date.now()`), por isso mexer na página não adianta além do que o app já aceita (o freio é só da tela, como diz o `seguranca`; ele não protege contra quem copia os arquivos).
+- [ ] Se o relógio do aparelho voltar para antes do início da espera (hora mudada), a espera vale por inteiro a partir de agora, e nunca fica negativa nem passa de 15 min.
+- [ ] Tela "tentativas": a partir do 3º erro, uma frase simples avisa quantos erros faltam antes da espera ("Mais 2 tentativas antes de esperar."), sem dizer nada sobre o PIN. A terapia nunca é apagada por erros (decisão do `seguranca`).
+- [ ] Dado quebrado ou apagado do freio (texto qualquer, números absurdos) não trava a usuária: é tratado como "sem erros" e substituído; a conta de espera tem teto de 15 min.
+- [ ] Mesmo trancada por espera, "Esqueci o PIN" continua visível (a H3 decide o resto).
+
+Bloqueio automático, D43 (parte 2)
+- [ ] Com o cofre aberto: **1 minuto fora** (app escondido, outra aba do navegador, tela apagada) ou **10 minutos parada** (sem toque nem tecla com a aba aberta) tranca sozinho. Os dois tempos ficam como constantes nomeadas num só lugar, fáceis de mudar, e o teste lê os mesmos valores.
+- [ ] Ao voltar ao app (`visibilitychange`, `pageshow`), o cofre confere a hora com `Date.now()` contra o momento em que saiu e o último toque; se passou do limite, tranca antes de mostrar qualquer coisa. Isso vale também se o Android congelou o app e o relógio de cronômetro atrasou.
+- [ ] Voltar antes de 1 minuto mantém destrancado e reinicia a contagem de parada; nenhum toque conta para sair do estado de "fora".
+- [ ] Mudar a hora do aparelho para trás não prolonga o tempo aberto: se `Date.now()` ficar menor que o último registro, o cofre tranca (por segurança).
+- [ ] Trocar para outra aba do app (Dia, Áreas...) tira a terapia da tela na hora; a chave segue a regra do 1 minuto fora.
+
+Dia e terapia trancada (fora desta história)
+- [ ] Nada novo na tela do Dia: o que ela mostra com a terapia trancada (D44: só "Hoje tem sessão", sem pauta nem humor) é da F5 e **não entra aqui**. Esta história só garante que nada da terapia vaza para as outras abas.
+
+Testes e fechamento
+- [ ] Tem teste automatizado do `qa`: PIN certo abre, errado não, erro inesperado vira mensagem fixa; `trancar()` descarta a chave e tudo que depende dela falha; salvar antes de trancar grava o dado pendente e falha com aviso se não gravar; contagem do freio (5 erros, sequência de esperas, teto, zera ao acertar, sobrevive ao recarregar, dado quebrado, relógio para trás); bloqueio por tempo (1 min fora, 10 min parada, voltar antes, congelado, relógio para trás) com relógio simulado e valores lidos das constantes; Voltar do Android nos passos do código; cofre já existente na criação; nada de PIN, código nem terapia em localStorage ou sessionStorage (só os dois números do freio, em texto aberto); nenhuma saída de console; varredura sem `innerHTML` e afins (exigências 11 e 12).
+- [ ] Testes antigos da suíte continuam passando (D37); `dev` e `frontend` rodam antes de abrir o PR.
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem. O `arquiteto` decide em uma linha se `el()` e `botao()` vão para um arquivo comum (dívida da E2-F2-H1), sem duplicar. Linguagem: "protegida por PIN e criptografia no aparelho", nunca "inviolável" nem "ninguém acessa" (veto 4); o texto de explicação continua dizendo que o PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador (D45).
+
+Pontas soltas (registradas pelo `produto`)
+- Ciclo fechado: ela cria o PIN (H1), entra com ele (esta), mas ainda não recupera se esquecer (E2-F2-H3), nem apaga e recomeça (E2-F3-H3), nem faz cópia (E2-F3-H2). A ordem já registrada é H2, E2-F3-H3, H3, H4, E2-F3-H2; nenhum registro real (E2-F4) antes disso.
+- Sem decisão de negócio nova: a D43 já definiu os tempos e a D44 já definiu o que o Dia mostra. Nenhuma pergunta para a usuária. O freio de 5 erros com espera de 30 s a 15 min é proposta técnica já aprovada pelo `seguranca` (estava na proposta do `arquiteto`); a usuária só vai sentir se errar o PIN muitas vezes.
+
+Para o `design` desenhar (só desta história):
+1. Entrar: cadeado, "Terapia protegida", campo de 6 números, "Entrar", link "Esqueci o PIN"; estados vazio, digitando, erro de PIN, erro inesperado, "Aguarde..." / "Abrindo...".
+2. Esperando: contagem regressiva, campo e botão desligados.
+3. Tentativas: aviso "Mais N tentativas antes de esperar".
+4. Destrancada (provisória): "Terapia protegida", frase de próximas etapas, aviso de não guardar nada de verdade, "Trancar agora".
+5. "Esqueci o PIN: em breve" com Voltar.
+6. Aviso "Já havia uma terapia protegida neste aparelho..." (aba criada em outra aba).
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
