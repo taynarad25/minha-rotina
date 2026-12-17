@@ -460,7 +460,7 @@ Todas as histórias da E2 são **fluxo completo** (dados sensíveis de terapia);
 | E2-F3 | Preparar a sessão | | |
 | E2-F3-H1 | Anotar a pauta da próxima sessão como lista de itens e riscar com um toque (D14) | 1 PR | frontend / médio |
 | E2-F3-H2 | Marcar a data da próxima sessão | 1 PR | frontend / leve |
-| E2-F3-H3 | Ver "o que levar" na tela do dia, no dia da sessão (ideia nova aprovada, D3) | 1 PR | frontend / médio |
+| E2-F3-H3 | Ver "Hoje tem sessão" na tela do dia, no dia da sessão, mesmo com a terapia trancada (D44: mostra só isso, sem pauta nem humor; a data da próxima sessão fica fora do cofre, em texto aberto; exceção consciente da PO; "o que levar" completo só aparece com a terapia aberta) (ideia nova aprovada, D3) | 1 PR | frontend / médio |
 | E2-F4 | Rever a semana | | |
 | E2-F4-H1 | Ver o resumo automático da semana: humor e pauta aberta (D15) | 1 PR | frontend / médio |
 | E2-F5 | Guardar a terapia com segurança | | |
@@ -469,7 +469,7 @@ Todas as histórias da E2 são **fluxo completo** (dados sensíveis de terapia);
 
 ### Portão E2-F0-H1: proposta do arquiteto
 
-Proposta completa (cofre cifrado, PIN, código de recuperação, cópia, limites, perguntas à PO e nova ordem das histórias) em `docs/terapia-seguranca.md`. Aguarda validação do `seguranca` e resposta da PO às 4 perguntas; só então vira decisões em `docs/decisoes.md` e o `produto` reordena a E2. Resumo da reordenação sugerida: cofre (cripto) primeiro; criar PIN e código juntos; entrar com PIN (inclui "esqueci o PIN"); trocar PIN; aviso de limpar navegador e cópia da terapia (nova história) antes de qualquer registro real; depois os registros.
+Proposta completa (cofre cifrado, PIN, código de recuperação, cópia, limites, perguntas à PO e nova ordem das histórias) em `docs/terapia-seguranca.md`. Status (17/12): aprovado pelo `seguranca` com exigências; PO respondeu 3 de 4 perguntas (D43, D44, D45); falta a do código de recuperação (D46, pendente). As exigências 1 a 12 e os vetos do `seguranca` valem como critérios das histórias da E2 (D47). O `produto` reordena a E2 depois da D46. Resumo da reordenação sugerida: cofre (cripto) primeiro; criar PIN e código juntos; entrar com PIN (inclui "esqueci o PIN"); trocar PIN; aviso de limpar navegador e cópia da terapia (nova história) antes de qualquer registro real; depois os registros.
 
 ## E4 Rotinas e repetição (rotinas detalhadas; o resto, detalhar depois)
 
