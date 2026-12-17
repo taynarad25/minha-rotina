@@ -12,11 +12,15 @@ export const VERSAO = 1;
 // Iterações do PBKDF2: quanto mais, mais lento adivinhar o PIN (e mais lento abrir).
 // Os valores ficam num objeto para os TESTES poderem baixar o número e rodar rápido.
 // No app de verdade, ninguém muda isso.
-export const LIMITES = {
+// Valores REAIS do app: congelados, ninguém consegue alterar.
+export const LIMITES_REAIS = Object.freeze({
   padrao: 600000, // usado ao criar ou reembrulhar uma fechadura
   minimo: 300000, // abaixo disso o arquivo é recusado (veto 4)
   maximo: 2000000, // acima disso também (evita travar o aparelho de propósito)
-};
+});
+
+// Valores ATIVOS: começam iguais aos reais. Só os testes os trocam (via cofre.js).
+export const LIMITES = { ...LIMITES_REAIS };
 
 export const TAM_SAL = 16; // bytes
 export const TAM_IV = 12; // bytes
@@ -70,7 +74,9 @@ export function aad(papel) {
 export async function derivarChaveFechadura(segredo, sal, iteracoes) {
   const material = await crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(segredo),
+    // normalize('NFC'): "é" digitado de jeitos diferentes (um caractere ou letra + acento)
+    // vira sempre o mesmo texto, para a senha abrir em qualquer teclado.
+    new TextEncoder().encode(String(segredo).normalize('NFC')),
     'PBKDF2',
     false,
     ['deriveKey']

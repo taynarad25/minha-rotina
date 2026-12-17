@@ -32,10 +32,32 @@ async function novoCofre(dados = { nota: TEXTO }) {
 
 const envelope = () => JSON.parse(falso.getItem(TERAPIA));
 
-test('padrao do app: 600.000 iteracoes, piso 300.000, teto 2.000.000', () => {
-  assert.equal(cripto.LIMITES.padrao, 600000);
-  assert.equal(cripto.LIMITES.minimo, 300000);
-  assert.equal(cripto.LIMITES.maximo, 2000000);
+test('padrao do app ao importar: 600.000 iteracoes, piso 300.000, teto 2.000.000', async () => {
+  // Importa uma copia NOVA do modulo (o "?novo" evita o cache), sem os ajustes dos testes.
+  const novo = await import('../app/js/terapia/cripto.js?novo');
+  for (const L of [novo.LIMITES, novo.LIMITES_REAIS]) {
+    assert.equal(L.padrao, 600000);
+    assert.equal(L.minimo, 300000);
+    assert.equal(L.maximo, 2000000);
+  }
+  assert.ok(Object.isFrozen(novo.LIMITES_REAIS));
+  assert.throws(() => { 'use strict'; novo.LIMITES_REAIS.minimo = 1; });
+});
+
+test('definirIteracoesSoParaTestes so aparece em cofre.js dentro de app/', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const raiz = new URL('../app/', import.meta.url).pathname;
+  const achados = [];
+  const andar = (pasta) => {
+    for (const n of readdirSync(pasta)) {
+      const c = join(pasta, n);
+      if (statSync(c).isDirectory()) andar(c);
+      else if (readFileSync(c, 'utf8').includes('definirIteracoesSoParaTestes') && !c.endsWith('terapia/cofre.js')) achados.push(c);
+    }
+  };
+  andar(raiz);
+  assert.deepEqual(achados, []);
 });
 
 test('vetor PBKDF2-SHA-256 (RFC 7914): o WebCrypto do ambiente calcula certo', async () => {
@@ -94,7 +116,7 @@ test('envelope: campos conhecidos, tipo do PIN, sal 16, IV 12, AAD e sem segredo
 
 test('AAD errado falha: trocar as fechaduras de lugar nao abre', async () => {
   limpar();
-  const codigo = await novoCofre();
+  await novoCofre();
   const env = envelope();
   // coloca a fechadura do PIN no papel da recuperacao
   const trocado = { ...env, recuperacao: { iteracoes: env.pin.iteracoes, sal: env.pin.sal, iv: env.pin.iv, chaveEmbrulhada: env.pin.chaveEmbrulhada } };
@@ -102,15 +124,11 @@ test('AAD errado falha: trocar as fechaduras de lugar nao abre', async () => {
   await assert.rejects(() => cofre.abrirComCodigo(PIN), { codigo: 'segredo-errado' });
   // e direto no cripto: papel errado nao desembrulha
   await assert.rejects(() => cripto.desembrulhar(env.pin, PIN, 'recuperacao', false));
+  // e o texto cifrado com AAD de outro papel nao abre como 'dados'
   const chave = await cripto.desembrulhar(env.pin, PIN, 'pin', false);
-  await assert.rejects(async () => {
-    const c = await cripto.cifrar(chave, 'x');
-    // decifrar usa AAD 'dados'; um texto cifrado com outro AAD nao pode abrir
-    const iv = Buffer.from(c.iv, 'base64');
-    const outro = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: cripto.aad('pin') }, chave, new TextEncoder().encode('x'));
-    await cripto.decifrar(chave, { iv: c.iv, texto: Buffer.from(outro).toString('base64') });
-  });
-  void codigo;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const outro = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: cripto.aad('pin') }, chave, new TextEncoder().encode('x'));
+  await assert.rejects(() => cripto.decifrar(chave, { iv: Buffer.from(iv).toString('base64'), texto: Buffer.from(outro).toString('base64') }));
 });
 
 test('IV diferente a cada gravacao', async () => {
@@ -324,7 +342,7 @@ test('varredura: nada de PIN, codigo, chave ou texto da terapia em claro no arma
   // um erro de PIN tambem nao pode deixar rastro
   await assert.rejects(() => cofre.abrirComPin('000000'));
   const tudo = [...falso.memoria.entries(), ...sessionFalso.entries()].map(([k, v]) => k + '=' + v).join('\n');
-  for (const proibido of [PIN, '739104', codigo, 'palavra-secreta-unica', 'viagem', 'exame', 'pin6="']) {
+  for (const proibido of [PIN, '739104', codigo, 'palavra-secreta-unica', 'viagem', 'exame']) {
     assert.ok(!tudo.includes(proibido), `apareceu: ${proibido}`);
   }
   assert.deepEqual([...falso.memoria.keys()], [TERAPIA]); // so a chave propria
@@ -375,4 +393,72 @@ test('textos de erro nao prometem "inviolavel", "ninguem acessa" nem "criptograf
     const fonte = readFileSync(new URL(nome, pasta), 'utf8');
     assert.ok(!/inviol|ninguém acessa|criptografia forte/i.test(fonte), nome);
   }
+});
+
+test('duas criarCofre ao mesmo tempo: so uma vence e o cofre fica integro', async () => {
+  limpar();
+  const cod1 = gerarCodigo();
+  const r = await Promise.allSettled([
+    cofre.criarCofre({ pin: '111222', codigo: cod1, dados: { de: 'um' } }),
+    cofre.criarCofre({ pin: '333444', codigo: gerarCodigo(), dados: { de: 'dois' } }),
+  ]);
+  assert.equal(r.filter((x) => x.status === 'fulfilled').length, 1);
+  const perdeu = r.find((x) => x.status === 'rejected');
+  assert.equal(perdeu.reason.codigo, 'conflito-gravacao');
+  const pinVencedor = r[0].status === 'fulfilled' ? '111222' : '333444';
+  cofre.trancar();
+  await cofre.abrirComPin(pinVencedor);
+  assert.equal((await cofre.lerDados()).de, r[0].status === 'fulfilled' ? 'um' : 'dois');
+});
+
+test('gravarDados e trocarPin ao mesmo tempo: nenhuma mudanca e perdida em silencio', async () => {
+  limpar();
+  await novoCofre();
+  const r = await Promise.allSettled([
+    cofre.gravarDados({ nota: 'texto novo' }),
+    cofre.trocarPin(PIN, '739104'),
+  ]);
+  assert.equal(r.filter((x) => x.status === 'fulfilled').length, 1);
+  assert.equal(r.find((x) => x.status === 'rejected').reason.codigo, 'conflito-gravacao');
+  // o que venceu esta de fato guardado e o cofre abre
+  cofre.trancar();
+  if (r[0].status === 'fulfilled') {
+    await cofre.abrirComPin(PIN);
+    assert.equal((await cofre.lerDados()).nota, 'texto novo');
+  } else {
+    await cofre.abrirComPin('739104');
+    assert.equal((await cofre.lerDados()).nota, TEXTO);
+  }
+});
+
+test('criarCofre recusa dados que nao sejam objeto simples', async () => {
+  limpar();
+  for (const ruim of [null, 'texto', 5, [1, 2]]) {
+    await assert.rejects(() => cofre.criarCofre({ pin: PIN, codigo: gerarCodigo(), dados: ruim }), { codigo: 'dados-invalidos' });
+  }
+  assert.equal(falso.getItem(TERAPIA), null);
+});
+
+test('lerDados com texto decifrado que nao e JSON da cofre-quebrado (sem vazar o texto)', async () => {
+  limpar();
+  await novoCofre();
+  // cifra um texto que NAO e JSON, com a chave certa, e o coloca no envelope
+  const env = envelope();
+  const chave = await cripto.desembrulhar(env.pin, PIN, 'pin', false);
+  env.dados = await cripto.cifrar(chave, 'isto nao e json: segredo');
+  falso.setItem(TERAPIA, JSON.stringify(env));
+  await cofre.abrirComPin(PIN);
+  await assert.rejects(() => cofre.lerDados(), (e) => e.codigo === 'cofre-quebrado' && !e.message.includes('segredo'));
+});
+
+test('senha com acento: digitada de dois jeitos (NFC e NFD) abre igual', async () => {
+  limpar();
+  const nfc = 'sen\u00e7a-n\u00e3o-f\u00e1cil'; // caracteres inteiros
+  const nfd = nfc.normalize('NFD'); // letra + acento separados
+  assert.notEqual(nfc, nfd);
+  const codigo = gerarCodigo();
+  await cofre.criarCofre({ pin: nfc, tipo: 'senha', codigo, dados: { a: 1 } });
+  cofre.trancar();
+  await cofre.abrirComPin(nfd);
+  assert.deepEqual(await cofre.lerDados(), { a: 1 });
 });

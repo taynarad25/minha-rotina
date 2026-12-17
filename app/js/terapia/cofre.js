@@ -56,6 +56,7 @@ const MENSAGENS = {
   'codigo-invalido': 'Código de recuperação em formato inválido.',
   'dados-invalidos': 'Dados da terapia inválidos.',
   'dados-grandes': 'Dados da terapia grandes demais.',
+  'conflito-gravacao': 'O cofre mudou durante a operação; tente de novo.',
   'falha-gravar': 'Não foi possível gravar a terapia neste aparelho.',
 };
 
@@ -174,12 +175,17 @@ export function estadoDoCofre() {
 
 // Grava o envelope novo SÓ se ele abrir (exigência 5).
 // "verificar" é uma função que tenta abrir o envelope novo; se ela falhar, nada é gravado.
-async function gravarEnvelope(env, verificar) {
+// "textoBase" é o texto que estava guardado quando a operação COMEÇOU (null = nada).
+// Duas operações ao mesmo tempo partem do mesmo texto: a primeira que grava vence, e a
+// outra vê que o armazenamento mudou e desiste (senão uma apagaria a mudança da outra).
+async function gravarEnvelope(env, verificar, textoBase) {
   if (!envelopeValido(env)) throw new ErroCofre('dados-invalidos');
   const texto = JSON.stringify(env);
   if (texto.length > LIMITE_BYTES) throw new ErroCofre('dados-grandes');
   const chaveVerificada = await verificar(env); // se falhar, o antigo continua intacto
+  // Conferência e gravação acontecem no mesmo instante (sem "await" no meio).
   const antigo = localStorage.getItem(CHAVE_TERAPIA);
+  if (antigo !== textoBase) throw new ErroCofre('conflito-gravacao');
   try {
     localStorage.setItem(CHAVE_TERAPIA, texto);
     if (localStorage.getItem(CHAVE_TERAPIA) !== texto) throw new Error('divergiu');
@@ -233,6 +239,7 @@ async function conferirDados(env, chave) {
 // Deixa o cofre ABERTO ao terminar.
 export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
   if (lerEnvelope() !== null) throw new ErroCofre('cofre-ja-existe');
+  if (!objetoSimples(dados)) throw new ErroCofre('dados-invalidos');
   const codigoNorm = normalizarCodigo(codigo);
   if (!pinValido(pin, tipo)) throw new ErroCofre('pin-invalido');
   if (!codigoValido(codigoNorm)) throw new ErroCofre('codigo-invalido');
@@ -257,7 +264,7 @@ export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
     const chave = await abrirFechadura(e, 'pin', pin, false);
     await conferirDados(e, chave);
     return chave;
-  });
+  }, null); // null: ainda não havia nada guardado
 }
 
 // Abre o cofre com o PIN. Se errar, lança ErroCofre('segredo-errado') e nada muda.
@@ -292,7 +299,11 @@ export async function lerDados() {
   } catch {
     throw new ErroCofre('cofre-quebrado');
   }
-  return JSON.parse(texto);
+  try {
+    return JSON.parse(texto);
+  } catch {
+    throw new ErroCofre('cofre-quebrado');
+  }
 }
 
 // Grava os dados da terapia (o cofre precisa estar aberto). IV novo a cada gravação.
@@ -300,17 +311,18 @@ export async function gravarDados(dados) {
   if (!estaAberto()) throw new ErroCofre('cofre-trancado');
   if (!objetoSimples(dados)) throw new ErroCofre('dados-invalidos');
   const env = exigirEnvelope();
+  const base = localStorage.getItem(CHAVE_TERAPIA); // texto de onde partimos
   const novo = { ...env, dados: await cifrar(chaveAberta, JSON.stringify(dados)) };
   const chave = chaveAberta;
   await gravarEnvelope(novo, async (e) => {
     await conferirDados(e, chave); // confirma que o novo abre antes de trocar
     return chave;
-  });
+  }, base);
 }
 
 // Troca a fechadura de "papel" por outra com segredo novo, usando uma cópia
 // EXTRAÍVEL temporária da chave dos dados (exigência 1). Sal e IV novos.
-async function reembrulhar(env, chaveExtraivel, papel, segredoNovo, tipo) {
+async function reembrulhar(env, base, chaveExtraivel, papel, segredoNovo, tipo) {
   const nova = await embrulhar(chaveExtraivel, segredoNovo, papel, LIMITES.padrao);
   const fechadura = papel === 'pin' ? { tipo, ...nova } : nova;
   const novoEnv = { ...env, [papel]: fechadura };
@@ -319,7 +331,7 @@ async function reembrulhar(env, chaveExtraivel, papel, segredoNovo, tipo) {
     const c = await abrirFechadura(e, papel, segredoNovo, false);
     await conferirDados(e, c);
     return c;
-  });
+  }, base);
   return chave;
 }
 
@@ -327,8 +339,9 @@ async function reembrulhar(env, chaveExtraivel, papel, segredoNovo, tipo) {
 export async function trocarPin(pinAtual, pinNovo, tipoNovo = 'pin6') {
   const env = exigirEnvelope();
   if (!pinValido(pinNovo, tipoNovo)) throw new ErroCofre('pin-invalido');
+  const base = localStorage.getItem(CHAVE_TERAPIA); // texto de onde partimos
   const copia = await abrirFechadura(env, 'pin', String(pinAtual), true);
-  chaveAberta = await reembrulhar(env, copia, 'pin', pinNovo, tipoNovo);
+  chaveAberta = await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo);
 }
 
 // Troca o código de recuperação. Exige o PIN atual.
@@ -339,14 +352,16 @@ export async function trocarCodigo(pinAtual, codigoNovo) {
   const env = exigirEnvelope();
   const codigoNorm = normalizarCodigo(codigoNovo);
   if (!codigoValido(codigoNorm)) throw new ErroCofre('codigo-invalido');
+  const base = localStorage.getItem(CHAVE_TERAPIA);
   const copia = await abrirFechadura(env, 'pin', String(pinAtual), true);
-  await reembrulhar(env, copia, 'recuperacao', codigoNorm);
+  await reembrulhar(env, base, copia, 'recuperacao', codigoNorm);
 }
 
 // "Esqueci o PIN": abre com o código e cria uma fechadura de PIN nova. Deixa aberto.
 export async function redefinirPinComCodigo(codigo, pinNovo, tipoNovo = 'pin6') {
   const env = exigirEnvelope();
   if (!pinValido(pinNovo, tipoNovo)) throw new ErroCofre('pin-invalido');
+  const base = localStorage.getItem(CHAVE_TERAPIA);
   const copia = await abrirFechadura(env, 'recuperacao', normalizarCodigo(codigo), true);
-  chaveAberta = await reembrulhar(env, copia, 'pin', pinNovo, tipoNovo);
+  chaveAberta = await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo);
 }

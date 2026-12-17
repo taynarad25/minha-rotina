@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const RAIZ = new URL('../app/', import.meta.url).pathname;
-const PERIGOSOS = /\b(innerHTML|outerHTML|insertAdjacentHTML)\b|document\s*\.\s*write(ln)?\s*\(|\beval\s*\(|new\s+Function\b|\bFunction\s*\(|setTimeout\s*\(\s*['"`]|setInterval\s*\(\s*['"`]/;
+const PERIGOSOS = /\b(innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment|setHTMLUnsafe|parseFromString|srcdoc)\b|setAttribute\s*\(\s*['"`]\s*on|document\s*\.\s*write(ln)?\s*\(|\beval\s*\(|new\s+Function\b|\bFunction\s*\(|setTimeout\s*\(\s*['"`]|setInterval\s*\(\s*['"`]/;
 
 // Usos aceitos: [arquivo, trecho exato da linha]. Todos recebem so desenhos SVG fixos.
 const PERMITIDOS = [
@@ -29,6 +29,7 @@ function arquivos(pasta) {
 
 test('nenhum innerHTML/outerHTML/insertAdjacentHTML/document.write/eval/new Function fora da lista fixa', () => {
   const achados = [];
+  const usos = new Map(); // quantas vezes cada uso permitido apareceu
   for (const arq of arquivos(RAIZ)) {
     const rel = relative(RAIZ, arq);
     readFileSync(arq, 'utf8').split('\n').forEach((linha, i) => {
@@ -37,9 +38,12 @@ test('nenhum innerHTML/outerHTML/insertAdjacentHTML/document.write/eval/new Func
       if (!PERIGOSOS.test(linha)) return;
       const ok = PERMITIDOS.some(([a, t]) => a === rel && codigo === t);
       if (!ok) achados.push(`${rel}:${i + 1}: ${codigo}`);
+      else usos.set(`${rel}|${codigo}`, (usos.get(`${rel}|${codigo}`) || 0) + 1);
     });
   }
   assert.deepEqual(achados, []);
+  // cada uso permitido aparece EXATAMENTE 1 vez (um segundo igual, em outro lugar, falha)
+  for (const [a, t] of PERMITIDOS) assert.equal(usos.get(`${a}|${t}`), 1, `${a}: ${t}`);
 });
 
 test('os usos permitidos continuam existindo (a lista nao fica velha)', () => {
@@ -48,7 +52,7 @@ test('os usos permitidos continuam existindo (a lista nao fica velha)', () => {
   }
 });
 
-test('a pagina e o service worker nao tem script inline', () => {
+test('a pagina nao tem script inline nem onclick= (o sw.js ja entra na varredura acima)', () => {
   const html = readFileSync(join(RAIZ, 'index.html'), 'utf8');
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html));
   assert.ok(!/\son[a-z]+\s*=/i.test(html)); // onclick= etc.
