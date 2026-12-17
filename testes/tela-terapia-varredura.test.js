@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 const ARQUIVOS = [
   'js/telas/terapia.js', 'js/telas/terapia-ui.js', 'js/telas/terapia-entrar.js',
   'js/terapia/fluxo-criar.js', 'js/terapia/fluxo-entrar.js', 'js/terapia/pin-regras.js', 'js/terapia/guarda-voltar.js',
+  'js/terapia/bloqueio-tempo.js',
 ];
 // Só o guarda-voltar.js (Voltar do Android) mexe no histórico do navegador.
 const MEXE_NO_HISTORICO = ['js/terapia/guarda-voltar.js'];
