@@ -1,23 +1,28 @@
-// Tela "Terapia" (E2-F2-H1): convite, explicação, criar o PIN, anotar o código de
-// recuperação e "Terapia protegida". O "cérebro" dos passos mora em
-// terapia/fluxo-criar.js (sem tela, testado no Node); aqui só desenhamos o passo atual.
+// Tela "Terapia" (E2-F2-H1 e H2): convite, explicação, criar o PIN, anotar o código de
+// recuperação, entrar com o PIN e trancar. O "cérebro" dos passos mora em
+// terapia/fluxo-criar.js e terapia/fluxo-entrar.js (sem tela, testados no Node); aqui só
+// escolhemos e desenhamos o passo atual (a tela de entrar fica em terapia-entrar.js).
 //
 // Regras de segurança desta tela (docs/terapia-seguranca.md):
 //  - PIN e código ficam só na memória do fluxo; nada vai para localStorage, URL, title ou console;
 //  - todo texto entra com textContent (innerHTML só em criarIcone, com desenhos fixos);
 //  - o código nunca é campo de formulário, não tem botão de copiar e não é selecionável;
-//  - sair da aba, esconder o app ou recarregar descarta tudo (o código seguinte é novo).
+//  - sair da aba, esconder o app ou recarregar descarta tudo (o código seguinte é novo);
+//  - esconder o app ou sair da aba TRANCA a terapia (tira o conteúdo da tela e descarta a chave).
 import { criarFluxo, MENSAGENS } from '../terapia/fluxo-criar.js';
-import { criarCofre, estadoDoCofre, trancar } from '../terapia/cofre.js';
-import { MENSAGENS_PIN, TAMANHO_PIN, somenteDigitos } from '../terapia/pin-regras.js';
+import { criarEntrada } from '../terapia/fluxo-entrar.js';
+import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
+import * as cofre from '../terapia/cofre.js';
+import { MENSAGENS_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
+import { criarTelasEntrar } from './terapia-entrar.js';
+import {
+  el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
+  ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
+} from './terapia-ui.js';
 
-// Desenhos fixos (traço simples, como os outros ícones do app).
-const ICONE_AVISO = '<path d="M12 3L2 20h20z"/><path d="M12 10v4.5M12 17v.5"/>';
-const ICONE_VOLTAR = '<path d="M15 6l-6 6 6 6"/>';
-const ICONE_CADEADO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
-const ICONE_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+// Desenhos fixos só da explicação (traço simples, como os outros ícones do app).
 const ICONES_BLOCOS = {
   pin: '<circle cx="8" cy="12" r="3"/><path d="M11 12h9M17 12v3M20 12v2"/>',
   protege: '<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>',
@@ -25,124 +30,24 @@ const ICONES_BLOCOS = {
   perda: '<path d="M12 3L2 20h20z"/><path d="M12 10v4.5M12 17v.5"/>',
 };
 
-// Se criar o cofre demorar mais que isto, o botão troca "Aguarde..." por "Abrindo...".
-const MS_ABRINDO = 1000;
-
-// Cria um elemento com classe e texto (sempre textContent).
-function el(tag, classe, texto) {
-  const e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (texto !== undefined) e.textContent = texto;
-  return e;
-}
-
-function botao(texto, classe) {
-  const b = el('button', classe, texto);
-  b.type = 'button';
-  return b;
-}
-
 export function criarTela({ irParaDia } = {}) {
   const secao = document.createElement('section');
   secao.className = 'tela-terapia';
 
   // Os passos moram aqui; a tela só liga o cofre de verdade.
-  const fluxo = criarFluxo({ criarCofre, trancar });
+  const fluxo = criarFluxo({ criarCofre: cofre.criarCofre, trancar: cofre.trancar });
+  // Entrar e trancar. Ainda não há texto da terapia para salvar (a E2-F4 liga aqui o
+  // "obterPendente"); o freio de tentativas e o tempo parado entram na parte 2 (freio=).
+  const entrada = criarEntrada({ cofre });
+  let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
+  const telasEntrar = criarTelasEntrar({
+    secao, entrada, irParaDia,
+    redesenhar: (focar) => desenhar(focar),
+  });
+  // Botão Voltar do Android nos passos do código e da conferência (E2-F2-H2): abre a pergunta.
+  const guarda = criarGuardaVoltar({ historico: window.history, aoVoltar: aoVoltarDoAndroid });
+  window.addEventListener('popstate', () => guarda.aoPopstate());
   let ocupada = false; // true enquanto o cofre está sendo criado (esperando "Aguarde...")
-
-  // ---------- Peças pequenas ----------
-
-  // Título (recebe foco por código ao entrar no passo).
-  function criarTitulo(texto) {
-    const h1 = el('h1', 'titulo-terapia', texto);
-    h1.tabIndex = -1;
-    return h1;
-  }
-
-  // Botão "Voltar" do cabeçalho (48 px).
-  function criarVoltar(aoTocar) {
-    const b = botao('', 'botao-voltar');
-    b.setAttribute('aria-label', 'Voltar');
-    b.append(criarIcone(ICONE_VOLTAR, 'icone-botao'), el('span', '', 'Voltar'));
-    b.addEventListener('click', aoTocar);
-    return b;
-  }
-
-  // Região de aviso (role=status): fica SEMPRE no DOM, só o conteúdo muda.
-  // O texto traz ícone ⚠ e palavras (nunca só a cor).
-  function criarRegiaoAviso(id) {
-    const regiao = el('div', 'regiao-aviso');
-    regiao.id = id;
-    regiao.setAttribute('role', 'status');
-    regiao.mostrar = (texto) => {
-      if (!texto) { regiao.replaceChildren(); return; }
-      const caixa = el('div', 'aviso-pin');
-      caixa.append(criarIcone(ICONE_AVISO, 'icone'), el('span', '', texto));
-      regiao.replaceChildren(caixa);
-    };
-    return regiao;
-  }
-
-  // Campo de PIN: UM campo só, com 6 marcas decorativas e "N de 6 números".
-  function criarCampoPin(rotulo, id, regiao) {
-    const bloco = el('div', 'campo campo-pin');
-    const label = el('label', '', rotulo);
-    label.htmlFor = id;
-
-    const marcas = el('div', 'marcas-pin');
-    marcas.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < TAMANHO_PIN; i++) marcas.append(el('span', 'marca-pin'));
-
-    const campo = document.createElement('input');
-    campo.id = id;
-    campo.type = 'password';
-    campo.className = 'entrada-pin';
-    campo.inputMode = 'numeric';
-    campo.maxLength = TAMANHO_PIN;
-    campo.setAttribute('pattern', '[0-9]*');
-    campo.setAttribute('autocomplete', 'off');
-    campo.setAttribute('autocorrect', 'off');
-    campo.setAttribute('autocapitalize', 'off');
-    campo.spellcheck = false;
-    // Sem <form>, sem "name" e sem campo de usuário: o navegador não oferece salvar senha.
-
-    const contagem = el('p', 'contagem-pin', `0 de ${TAMANHO_PIN} números`);
-    contagem.id = id + '-contagem';
-    campo.setAttribute('aria-describedby', contagem.id + ' ' + regiao.id);
-
-    function atualizarMarcas() {
-      const n = campo.value.length;
-      [...marcas.children].forEach((m, i) => m.classList.toggle('cheia', i < n));
-      contagem.textContent = `${n} de ${TAMANHO_PIN} números`;
-    }
-    // Letra ou espaço: não fica no campo e aparece o aviso.
-    campo.addEventListener('input', () => {
-      const limpo = somenteDigitos(campo.value);
-      if (limpo !== campo.value) {
-        campo.value = limpo;
-        regiao.mostrar(MENSAGENS_PIN['nao-numerico']);
-      }
-      atualizarMarcas();
-    });
-    // Colado: só vale se for exatamente 6 números; senão recusa e limpa.
-    campo.addEventListener('paste', (e) => {
-      e.preventDefault();
-      const colado = (e.clipboardData && e.clipboardData.getData('text')) || '';
-      if (/^[0-9]{6}$/.test(colado)) {
-        campo.value = colado;
-        regiao.mostrar('');
-      } else {
-        campo.value = '';
-        regiao.mostrar(/[^0-9]/.test(colado) ? MENSAGENS_PIN['nao-numerico'] : MENSAGENS_PIN.tamanho);
-      }
-      atualizarMarcas();
-    });
-    campo.limpar = () => { campo.value = ''; atualizarMarcas(); };
-
-    bloco.append(label, marcas, campo, contagem);
-    bloco.campo = campo;
-    return bloco;
-  }
 
   // ---------- Telas dos passos ----------
 
@@ -154,15 +59,6 @@ export function criarTela({ irParaDia } = {}) {
     const b = botao('Proteger minha terapia', 'botao-salvar botao-largo');
     b.addEventListener('click', () => { fluxo.iniciar(); desenhar(true); });
     secao.append(h1, texto, apoio, b);
-    return h1;
-  }
-
-  // 10. Cofre já existe (trancado, provisório até a E2-F2-H2). Sem botão de criar.
-  function desenharTrancada() {
-    const h1 = criarTitulo('Terapia');
-    const linha = el('p', 'linha-trancada');
-    linha.append(criarIcone(ICONE_CADEADO, 'icone-grande'), el('span', '', 'Terapia protegida'));
-    secao.append(h1, linha, el('p', 'apoio-terapia', 'Entrar com o PIN chega em breve.'));
     return h1;
   }
 
@@ -292,7 +188,10 @@ export function criarTela({ irParaDia } = {}) {
       const r = await acao();
       clearTimeout(relogio);
       ocupada = false;
-      if (r.ok || r.motivo === 'falha' || r.motivo === 'ja-existe') { desenhar(true); return; } // pronto, falha ou cofre já existente (volta a 'Terapia protegida')
+      // Cofre criado em outra aba: PIN e código novos já foram descartados; mostra a tela de
+      // entrar com a faixa "Já havia uma terapia protegida...".
+      if (r.motivo === 'ja-existe') entrada.avisarJaExiste();
+      if (r.ok || r.motivo === 'falha' || r.motivo === 'ja-existe') { desenhar(true); return; }
       principal.disabled = false;
       secundario.disabled = false;
       principal.textContent = 'Confirmar código';
@@ -341,9 +240,7 @@ export function criarTela({ irParaDia } = {}) {
   // 9. Terapia protegida (provisório).
   function desenharPronta() {
     const caixa = el('div', 'caixa-pronta');
-    const h1 = criarTitulo('');
-    h1.append(criarIcone(ICONE_CHECK, 'icone-grande'), el('span', '', 'Terapia protegida'));
-    h1.className = 'titulo-terapia titulo-com-icone';
+    const h1 = criarTituloComIcone(ICONE_CHECK, 'Terapia protegida');
     const texto = el('p', 'texto-apoio',
       'Sua terapia agora está protegida por PIN e criptografia no aparelho. Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui.');
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');
@@ -360,8 +257,9 @@ export function criarTela({ irParaDia } = {}) {
     const f = criarFolha({
       focoAoFechar,
       estaOcupada: () => false,
-      aoFechar: (resultado) => { if (resultado === 'sair') aoSair(); },
+      aoFechar: (resultado) => { folhaAberta = null; if (resultado === 'sair') aoSair(); },
     });
+    folhaAberta = f;
     const h2 = el('h2', 'titulo-confirma', titulo);
     const p = el('p', 'texto-apoio', texto);
     const ficar = criarBotaoFolha(continuar, 'botao-salvar');
@@ -414,11 +312,22 @@ export function criarTela({ irParaDia } = {}) {
     desenhar(true);
   }
 
+  // Cofre existente: escolhe a tela pelo estado de "entrar" (PIN, aberta, falha ao salvar, esqueci).
+  function desenharCofre() {
+    const e = entrada.obterEstado();
+    if (e === 'aberta') return telasEntrar.desenharDestrancada();
+    if (e === 'falha-gravacao') return telasEntrar.desenharFalhaGravacao();
+    if (e === 'esqueci') return telasEntrar.desenharEsqueci();
+    return telasEntrar.desenharEntrar(); // trancada, abrindo ou trancando
+  }
+
   // Redesenha o passo atual. "focar" leva o foco ao título ou ao primeiro campo.
-  function desenhar(focar) {
+  function desenhar(focar, soCampo = false) {
     const passo = fluxo.obterPasso();
     const cheia = ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
+    // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
+    if (cheia) guarda.ligar(); else guarda.desligar();
     secao.replaceChildren(); // o código, se estava na tela, sai do DOM aqui
     let alvo;
     if (passo === 'explicacao') alvo = desenharExplicacao();
@@ -429,20 +338,35 @@ export function criarTela({ irParaDia } = {}) {
     else if (passo === 'falha') alvo = desenharConferir(true);
     else if (passo === 'pronto') alvo = desenharPronta();
     else {
-      const estado = estadoDoCofre();
+      const estado = cofre.estadoDoCofre();
       if (estado === 'nenhum') alvo = desenharConvite();
-      else if (estado === 'ok') alvo = desenharTrancada();
+      else if (estado === 'ok') alvo = desenharCofre();
       else alvo = desenharQuebrada();
     }
-    if (focar && alvo) alvo.focus({ preventScroll: true });
+    // "soCampo": ao abrir a aba, só leva o foco ao campo do PIN (nunca a um título).
+    if (focar && alvo && (!soCampo || alvo.tagName === 'INPUT')) alvo.focus({ preventScroll: true });
     if (cheia) window.scrollTo(0, 0);
+  }
+
+  // Voltar do Android (ou gesto): nada de descartar sozinho, sempre pergunta.
+  function aoVoltarDoAndroid() {
+    // Pergunta já aberta + Voltar de novo = fecha a pergunta e continua no passo.
+    if (folhaAberta) { folhaAberta.fechar('cancelou'); return; }
+    const passo = fluxo.obterPasso();
+    const botaoSecundario = secao.querySelector('.botao-secundario');
+    if (passo === 'codigo') perguntarSair(botaoSecundario);
+    else if (passo === 'conferir') perguntarRecomecar(botaoSecundario);
+    else if (passo === 'falha') sairDoFluxo();
+    // 'criando': o cofre está sendo criado; o Voltar não faz nada.
   }
 
   // Esc = "Voltar" do passo (nos passos do código, abre a pergunta).
   // Ouvimos o documento todo (e não só a seção) porque o foco pode estar no <body>.
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || ocupada || secao.hidden || !fluxo.estaAtivo()) return;
+    if (e.key !== 'Escape' || ocupada || secao.hidden) return;
     if (document.body.classList.contains('folha-aberta')) return; // a folha cuida do próprio Esc
+    if (entrada.obterEstado() === 'esqueci') { entrada.voltarDoEsqueci(); desenhar(true); return; }
+    if (!fluxo.estaAtivo()) return;
     const passo = fluxo.obterPasso();
     if (passo === 'explicacao') sairDoFluxo();
     else if (passo === 'pin' || passo === 'confirmar') { fluxo.voltar(); desenhar(true); }
@@ -460,23 +384,45 @@ export function criarTela({ irParaDia } = {}) {
       desenhar(false);
     }
   }
+
+  // Tranca a terapia aberta: o conteúdo some da tela NA HORA (antes de salvar) e a chave é
+  // descartada logo depois de salvar. Ao esconder o app tranca mesmo se salvar falhar.
+  function trancarAoSair() {
+    const trabalho = entrada.aoEsconder(); // o estado muda na hora; a gravação termina depois
+    desenhar(false);
+    trabalho.then(() => desenhar(false));
+  }
+  function aoEsconderApp() {
+    descartarSeAtivo();
+    const e = entrada.obterEstado();
+    if (e === 'aberta' || e === 'falha-gravacao' || e === 'abrindo') trancarAoSair();
+    else if (!secao.hidden && !fluxo.estaAtivo()) desenhar(false); // esvazia o campo do PIN
+  }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') descartarSeAtivo();
+    if (document.visibilityState === 'hidden') aoEsconderApp();
   });
   // Ao sair da página (inclusive indo para o cache de "voltar").
-  window.addEventListener('pagehide', descartarSeAtivo);
-  // Ao voltar do cache de "voltar/avançar", nada do fluxo anterior pode reaparecer.
-  window.addEventListener('pageshow', (e) => { if (e.persisted) descartarSeAtivo(); });
+  window.addEventListener('pagehide', aoEsconderApp);
+  // Ao voltar do cache de "voltar/avançar", nada do que estava aberto pode reaparecer.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    descartarSeAtivo();
+    entrada.trancarJa();
+    desenhar(false);
+  });
 
   // Chamado pelo abas.js ao abrir a aba. Não mexe no que está em andamento.
   secao.atualizar = () => {
     if (fluxo.estaAtivo()) return;
-    desenhar(false);
+    desenhar(true, true); // se for a tela do PIN, o foco vai ao campo
   };
-  // Chamado pelo abas.js ao sair da aba: descarta PIN e código.
+  // Chamado pelo abas.js ao sair da aba: descarta PIN e código e TRANCA a terapia aberta.
   secao.aoSair = () => {
     if (ocupada) return; // a gravação já começou (o código já foi conferido)
     fluxo.cancelar();
+    const e = entrada.obterEstado();
+    if (e === 'aberta' || e === 'falha-gravacao' || e === 'abrindo') { trancarAoSair(); return; }
+    if (e === 'esqueci') entrada.voltarDoEsqueci();
     desenhar(false);
   };
 

@@ -438,3 +438,20 @@ body.tela-cheia-aberta { overflow: hidden; }
 /* Terapia protegida: fundo de "pronto" */
 .caixa-pronta { padding: 16px; background: var(--cartao-feito); border-radius: 12px; }
 .caixa-pronta .titulo-terapia { margin-top: 0; }
+
+/* ---- Aba Terapia: entrar com o PIN e trancar (E2-F2-H2) ---- */
+/* Link "Esqueci o PIN": botão com cara de link, alvo de 48 px, alinhado à esquerda */
+.botao-link {
+  display: block; min-height: 48px; margin: 8px 0 0; padding: 8px 4px; font: inherit; font-size: 16px;
+  color: var(--acao); background: none; border: 0; text-decoration: underline; text-align: left; cursor: pointer;
+}
+.botao-link:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+.botao-link:disabled { color: var(--texto-secundario); text-decoration: none; cursor: default; }
+/* PIN errado: borda âmbar até a próxima tecla (some em criarCampoPin) */
+.campo .entrada-pin.com-erro { border-color: var(--cor-aviso-icone); }
+/* Campo desligado durante "Aguarde..." / "Abrindo..." */
+.campo .entrada-pin:disabled { background: var(--borda); color: var(--texto-secundario); border-color: var(--texto-secundario); }
+.botao-salvar:disabled { background: var(--borda); color: var(--texto-secundario); border-color: var(--texto-secundario); cursor: default; }
+/* Aviso com duas linhas (texto e apoio) */
+.textos-aviso { flex: 1; min-width: 0; }
+.apoio-aviso { margin: 4px 0 0; font-weight: 400; }

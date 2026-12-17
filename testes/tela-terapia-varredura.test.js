@@ -4,7 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ARQUIVOS = ['js/telas/terapia.js', 'js/terapia/fluxo-criar.js', 'js/terapia/pin-regras.js'];
+// E2-F2-H2: a tela foi repartida; todos os pedaços entram na varredura.
+const ARQUIVOS = [
+  'js/telas/terapia.js', 'js/telas/terapia-ui.js', 'js/telas/terapia-entrar.js',
+  'js/terapia/fluxo-criar.js', 'js/terapia/fluxo-entrar.js', 'js/terapia/pin-regras.js', 'js/terapia/guarda-voltar.js',
+];
+// Só o guarda-voltar.js (Voltar do Android) mexe no histórico do navegador.
+const MEXE_NO_HISTORICO = ['js/terapia/guarda-voltar.js'];
 const PROIBIDO = [
   [/console\s*\./, 'console'],
   [/localStorage|sessionStorage|indexedDB/, 'storage'],
@@ -22,6 +28,7 @@ test('tela e fluxo da Terapia não usam console, storage, URL, title, estilo inl
       const codigo = linha.trim();
       if (codigo.startsWith('//')) return;
       for (const [regra, nome] of PROIBIDO) {
+        if (nome === 'URL' && MEXE_NO_HISTORICO.includes(arq)) continue;
         // "clipboardData" do evento de colar é só leitura do que ela colou: permitido.
         if (nome.startsWith('copiar') && /clipboardData/.test(codigo) && !/navigator/.test(codigo)) continue;
         assert.ok(!regra.test(codigo), `${arq}:${i + 1} usa ${nome}: ${codigo}`);
@@ -31,7 +38,7 @@ test('tela e fluxo da Terapia não usam console, storage, URL, title, estilo inl
 });
 
 test('o campo de PIN tem os atributos exigidos e não há <form> na tela', () => {
-  const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  const fonte = readFileSync(new URL('../app/js/telas/terapia-ui.js', import.meta.url), 'utf8');
   for (const trecho of ["campo.type = 'password'", "campo.inputMode = 'numeric'", "'autocomplete', 'off'", "'autocorrect', 'off'", 'campo.spellcheck = false']) {
     assert.ok(fonte.includes(trecho), trecho);
   }
@@ -47,13 +54,13 @@ test('visibilitychange não cancela o fluxo enquanto o cofre está sendo criado'
 });
 
 test('a contagem do PIN usa TAMANHO_PIN, sem o 6 escrito direto', () => {
-  const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  const fonte = readFileSync(new URL('../app/js/telas/terapia-ui.js', import.meta.url), 'utf8');
   assert.ok(!/de 6 números['`]/.test(fonte.split('\n').filter((l) => l.includes('contagem')).join('\n')));
 });
 
 test('a tela descarta o fluxo em visibilitychange, pagehide e pageshow(persisted)', () => {
   const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
-  for (const trecho of ["'visibilitychange'", "'pagehide'", "'pageshow'", 'e.persisted', 'descartarSeAtivo']) {
+  for (const trecho of ["'visibilitychange'", "'pagehide'", "'pageshow'", 'e.persisted', 'descartarSeAtivo', 'aoEsconderApp', 'entrada.trancarJa()']) {
     assert.ok(fonte.includes(trecho), trecho);
   }
 });
@@ -66,4 +73,40 @@ test('o código digitado de volta fica escondido (password) e há aviso na tela'
     assert.ok(bloco.includes(trecho), trecho);
   }
   assert.ok(fonte.includes('As letras ficam escondidas'));
+});
+
+// ---------- E2-F2-H2 ----------
+
+test('a tela de entrar: só textContent, textos exatos e sem a frase provisória antiga', () => {
+  const entrar = readFileSync(new URL('../app/js/telas/terapia-entrar.js', import.meta.url), 'utf8');
+  const tela = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../app/js/telas/terapia-ui.js', import.meta.url), 'utf8');
+  for (const fonte of [entrar, tela, ui]) {
+    const codigo = fonte.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b|new Function/.test(codigo));
+  }
+  assert.ok(!/chega em breve/.test(entrar + tela + ui)); // "Entrar com o PIN chega em breve" saiu
+  assert.ok(tela.includes('não guarde nada de verdade') || entrar.includes('não guarde nada de verdade'));
+  for (const trecho of ['Entrar', 'Esqueci o PIN', 'Aguarde...', 'Abrindo...', 'Trancar agora', 'Ir para o Dia',
+    'Tentar salvar de novo', 'Trancar mesmo assim', 'Digite seu PIN para entrar.', 'PIN de 6 números']) {
+    assert.ok(entrar.includes(trecho), trecho);
+  }
+  // O campo de PIN da tela de entrar usa o mesmo componente da criação (um lugar só).
+  assert.ok(entrar.includes('criarCampoPin('));
+  assert.ok(!entrar.includes('createElement'));
+});
+
+test('el() e botao() existem num lugar só (terapia-ui.js), sem duplicar', () => {
+  for (const arq of ['js/telas/terapia.js', 'js/telas/terapia-entrar.js']) {
+    const fonte = readFileSync(new URL('../app/' + arq, import.meta.url), 'utf8');
+    assert.ok(!/function el\(|function botao\(/.test(fonte), arq);
+  }
+});
+
+test('o Voltar do Android passa pela guarda e o histórico só é tocado no guarda-voltar.js', () => {
+  const tela = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  assert.ok(tela.includes('criarGuardaVoltar') && tela.includes("'popstate'"));
+  assert.ok(tela.includes('perguntarSair') && tela.includes('perguntarRecomecar'));
+  const guarda = readFileSync(new URL('../app/js/terapia/guarda-voltar.js', import.meta.url), 'utf8');
+  assert.ok(/pushState/.test(guarda));
 });
