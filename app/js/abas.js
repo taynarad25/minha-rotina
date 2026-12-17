@@ -233,6 +233,10 @@ export function iniciarAbas(main, nav) {
       ignorarPopstate = true;
       history.back();
     }
+    // A tela que está saindo pode ter algo a descartar (ex.: PIN e código da Terapia, na memória).
+    for (const aba of ABAS) {
+      if (aba.id !== id && !telas[aba.id].hidden && typeof telas[aba.id].aoSair === 'function') telas[aba.id].aoSair();
+    }
     for (const aba of ABAS) {
       const ativa = aba.id === id;
       telas[aba.id].hidden = !ativa;

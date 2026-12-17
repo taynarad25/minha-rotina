@@ -366,3 +366,75 @@ main { padding-bottom: calc(56px + 16px + env(safe-area-inset-bottom) + var(--al
 .botao-convite-secundario { background: #fff; color: var(--acao); }
 .botao-convite-secundario:active { background: #D6E0EA; }
 .botao-convite:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+
+/* ---- Aba Terapia: criar o PIN e anotar o código (E2-F2-H1) ---- */
+.tela-terapia { overflow-wrap: anywhere; }
+.titulo-terapia { margin: 8px 0 16px; }
+.titulo-terapia:focus { outline: none; }
+.titulo-com-icone { display: flex; align-items: center; gap: 10px; }
+.texto-grande { margin: 0 0 12px; font-size: 18px; }
+.apoio-terapia, .texto-apoio { margin: 0 0 16px; color: var(--texto-secundario); }
+.texto-apoio { font-size: 16px; }
+.botao-largo { display: block; width: 100%; box-sizing: border-box; margin-top: 12px; }
+.icone-grande { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.linha-trancada { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 18px; }
+
+/* Explicação: quatro blocos curtos, ícone à esquerda */
+.blocos-explicacao { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+.bloco-explicacao { display: flex; gap: 12px; align-items: flex-start; }
+.textos-bloco { flex: 1; min-width: 0; }
+.textos-bloco h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.textos-bloco p { margin: 0; }
+
+/* Campo do PIN: um só campo, pontos, letras espaçadas */
+.campo-pin { max-width: 320px; }
+.marcas-pin { display: flex; gap: 8px; margin: 0 0 8px; }
+.marca-pin { width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--texto-secundario); }
+.marca-pin.cheia { background: var(--texto-secundario); }
+.campo .entrada-pin, .campo .entrada-codigo {
+  width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 12px;
+  font: inherit; color: var(--texto); background: var(--cartao); border: 2px solid var(--texto-secundario); border-radius: 12px;
+}
+.campo .entrada-pin { font-size: 24px; letter-spacing: 0.4em; }
+.campo .entrada-codigo { font-family: ui-monospace, monospace; font-size: 22px; text-transform: uppercase; }
+.entrada-pin:focus-visible, .entrada-codigo:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+.contagem-pin { margin: 8px 0 0; font-size: 16px; color: var(--texto-secundario); }
+.regiao-aviso { min-height: 4px; margin: 0 0 8px; }
+
+/* Caixa de aviso: âmbar, com ícone e texto (nunca só cor) */
+.aviso-pin {
+  display: flex; gap: 10px; align-items: flex-start; box-sizing: border-box; margin: 0 0 16px; padding: 16px;
+  font-size: 16px; color: var(--texto); background: #F1EEE8; border: 1px solid var(--borda); border-radius: 12px;
+}
+.aviso-pin .icone { width: 24px; height: 24px; color: #8A5A12; }
+.aviso-forte { font-weight: 600; }
+
+/* Tela cheia (código e conferência): cobre a barra de abas e rola sozinha */
+.tela-terapia.tela-cheia {
+  position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--fundo); padding: 16px 16px 0;
+}
+body.tela-cheia-aberta { overflow: hidden; }
+.coluna-cheia { max-width: var(--largura-max); margin: 0 auto; }
+/* Botões no fim da rolagem; ficam visíveis embaixo quando a tela é baixa */
+.barra-fim-tela {
+  position: sticky; bottom: 0; padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+}
+
+/* O código: grupos de 4, sem seleção, sem toque longo, sem impressão */
+.codigo-recuperacao {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; box-sizing: border-box; margin: 0 0 16px; padding: 16px;
+  background: var(--cartao); border: 2px solid var(--texto); border-radius: 12px;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+@media (min-width: 700px) { .codigo-recuperacao { grid-template-columns: repeat(6, 1fr); } }
+.grupo-codigo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grupo-numero { font-size: 14px; color: var(--texto-secundario); }
+.grupo-letras { font-family: ui-monospace, monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.12em; }
+@media (max-width: 359px) { .grupo-letras { font-size: 24px; } }
+@media print { .codigo-recuperacao { display: none; } }
+
+/* Terapia protegida: fundo de "pronto" */
+.caixa-pronta { padding: 16px; background: var(--cartao-feito); border-radius: 12px; }
+.caixa-pronta .titulo-terapia { margin-top: 0; }
