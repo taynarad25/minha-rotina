@@ -461,6 +461,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
 | E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer | E2-F2-H2 | completo |
 | E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
+| E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / médio | a fazer | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
 | E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio | a fazer | E2-F3-H2 | completo |
 | E2-F4-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
@@ -508,7 +509,7 @@ Proposta completa (cofre cifrado, PIN, código de recuperação, cópia, limites
 Como usuária, quero que o que eu escrever na terapia fique guardado criptografado no meu aparelho, para que ninguém que mexa no app ou nos arquivos do navegador leia. (Dados de terapia são sensíveis: nada de texto aberto em lugar nenhum.) Fluxo completo, forte. Sem tela de registro; aparece para ela só nas histórias seguintes. Detalhes técnicos ficam com o `arquiteto` (`docs/terapia-seguranca.md`).
 
 - [ ] Existe o cofre: guarda e lê dados da terapia só cifrados (AES-256-GCM), com a chave dos dados embrulhada por duas fechaduras (PIN e código de recuperação), sem guardar PIN, hash do PIN nem código em lugar nenhum (veto 4).
-- [ ] Derivação da chave com PBKDF2-SHA-256 e 600 mil iterações; sal e IV de 12 bytes aleatórios, novos a cada gravação e a cada reembrulho (exigência 3, veto 4); iterações abaixo de 300 mil são recusadas.
+- [ ] Derivação da chave com PBKDF2-SHA-256 e 600 mil iterações; sal de 16 bytes e IV de 12 aleatórios, novos a cada gravação e a cada reembrulho (exigência 3, veto 4); iterações abaixo de 300 mil são recusadas.
 - [ ] AAD = versão + papel ("dados", "pin" ou "recuperacao") em todo uso do AES-GCM, inclusive no embrulho (exigência 3).
 - [ ] A chave dos dados só é extraível no instante de embrulhar; no uso normal entra por `unwrapKey` com `extractable:false` (exigência 1).
 - [ ] A fechadura do PIN tem o campo `tipo` (`pin6` ou `senha`), para trocar por senha longa sem recifrar (D45, exigência 12).
@@ -523,6 +524,19 @@ Como usuária, quero que o que eu escrever na terapia fique guardado criptografa
 - [ ] Revisões `arquiteto`, `seguranca` e `qa` feitas no PR, nessa ordem; medição do tempo do PBKDF2 no celular dela registrada (mostrar "Abrindo..."; piso de 300 mil só com aval do `seguranca`).
 
 Exigências 6, 7 e 9 (salvar antes de trancar, bloqueio ao esconder, campos de PIN e código) entram nos critérios da E2-F2-H1 e H2; a 2, na E2-F7-H1.
+
+#### Dívidas da E2-F1-H1 distribuídas (aceite do `produto`, 17/12)
+
+Critérios que as histórias abaixo herdam das revisões do PR da E2-F1-H1 (somam aos já previstos; cada um com teste do `qa`):
+
+- [ ] **E2-F2-H1**: recusa PIN óbvio (000000, 123456, 111111, sequências e repetições) e explica em linguagem simples; a tela mede o PBKDF2 no celular dela e mostra "Abrindo..." se passar de ~1 s.
+- [ ] **E2-F2-H2**: freio de tentativas de PIN errado (espera crescente, que não zera ao recarregar a página); qualquer erro inesperado do cofre (inclusive `TypeError`) vira mensagem fixa de "não foi possível abrir", sem detalhe e sem travar a tela.
+- [ ] **E2-F4-H2 e H3** (texto livre): avisa quando o registro se aproxima do limite de 1,4 MB e não deixa perder o que foi escrito; mensagem em linguagem simples.
+- [ ] **E2-F3-H2**: se o envelope estiver quebrado, a restauração da cópia é a saída (usa a cópia `terapia-quebrada` guardada pelo cofre, sem apagá-la antes); a cópia de terapia sempre pede o código de recuperação.
+- [ ] **E2-F3-H3** (nova): cobre "envelope quebrado sem saída" e "perdi PIN e código": apagar só com confirmação dupla, limpando também `terapia-quebrada`, e avisando que não dá para desfazer.
+- [ ] **E3-F4-H1 (terapia na nuvem)**: o que for para a nuvem sai já cifrado e continua precisando do código de recuperação para abrir em outro aparelho; a nuvem nunca vê PIN, código nem texto aberto.
+
+Ponta solta aceita: sem o PIN e sem o código (e sem cópia), a terapia não tem como ser recuperada; isso é o preço da proteção e a tela do código (E2-F2-H1) precisa dizer isso com clareza. O cofre dormente (sem tela) não tem risco: só funciona quando algo o chama e não guarda nada ainda.
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
