@@ -452,10 +452,10 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F0 | Abrir o caminho da terapia | | | | | |
 | E2-F0-H1 | Validar a terapia no aparelho com arquiteto e seguranca (portão, sem código) | sem código | arquiteto e seguranca / forte | CONCLUÍDO (17/12): aprovado pelo `seguranca` com exigências; PO respondeu as 4 perguntas (D43 a D46) | | |
 | E2-F1 | Montar o cofre da terapia (sem tela) | | | | | |
-| E2-F1-H1 | Criar o cofre que guarda a terapia criptografada no aparelho (cripto, envelope e testes; sem tela de registro) | 1 PR | arquiteto (detalha) e dev / forte; `seguranca` e `qa` revisam | a fazer (PRIMEIRA da E2) | E2-F0-H1 | completo |
+| E2-F1-H1 | Criar o cofre que guarda a terapia criptografada no aparelho (cripto, envelope e testes; sem tela de registro) | 1 PR | arquiteto (detalha) e dev / forte; `seguranca` e `qa` revisam | feita (PR 57) | E2-F0-H1 | completo |
 | E2-F2 | Proteger a terapia com PIN | | | | | |
-| E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, aguardando merge) | E2-F1-H1 | completo |
-| E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
+| E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, mergeado) | E2-F1-H1 | completo |
+| E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | feita (PR 61, parte 1, e PR 62, parte 2; 17/12; aguardando merge do PR 62) | E2-F2-H1 | completo |
 | E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR | dev e frontend / forte | a fazer | E2-F2-H2 | completo |
 | E2-F2-H4 | Trocar o PIN | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
@@ -487,6 +487,7 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F2-H2 entrar com PIN e trancar | 3h |
 | E2-F2-H3 esqueci o PIN | 2h30 |
 | E2-F2-H4 trocar o PIN | 2h |
+| E2-F3-H3 apagar e recomeçar | 1h30 |
 | E2-F3-H1 aviso de limpar o navegador | 1h30 |
 | E2-F3-H2 cópia da terapia | 3h |
 | E2-F4-H1 humor | 2h |
@@ -498,7 +499,7 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F5-H3 "Hoje tem sessão" | 2h |
 | E2-F6-H1 resumo da semana | 2h |
 | E2-F7-H1 novo código | 2h30 |
-| **Total (16 histórias)** | **cerca de 35h (faixa 32 a 40h)** |
+| **Total (17 histórias)** | **cerca de 36h30 (faixa 33 a 41h)** |
 
 ### Portão E2-F0-H1: proposta do arquiteto
 
@@ -673,6 +674,16 @@ Testes e fechamento
 - [ ] **Parte 2 de E2-F2-H2**: teste automatizado de que cofre quebrado não conta como PIN errado no freio e continua sem campo de PIN.
 - [ ] **Parte 2 de E2-F2-H2**: ao voltar trancada, a faixa de recado é lida pelo leitor de tela e o foco continua no campo do PIN.
 - [ ] **E2-F2-H3**: o botão Voltar do Android na tela "Esqueci o PIN" volta para a tela do PIN, sem sair da aba; tem teste automatizado.
+
+
+#### Pontas soltas da E2-F2-H2 inteira (aceite do `produto`, 17/12)
+
+Estado da E2: 3 de 17 histórias feitas (cofre, criar PIN e código, entrar com PIN e trancar). Falta cerca de 27h30. Ainda NÃO guardar dado real de terapia (ver nota do `seguranca`).
+
+- [ ] **E2-F3-H3**: o caminho "Apagar e recomeçar" fica visível na tela do PIN, na tela de espera e na tela "Esqueci o PIN", para ela nunca ficar presa até 15 minutos sem saída. Tem teste automatizado.
+- [ ] **E2-F3-H3**: apagar zera também o freio (contador e hora de liberar) e a chave de recado, para o cofre novo nascer sem espera herdada. Tem teste automatizado.
+- [ ] **E2-F3-H3**: enquanto a E2-F2-H3 não existe, a tela "Esqueci o PIN" (hoje "Em breve") passa a oferecer "Apagar e recomeçar" com a frase "Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito."
+- [ ] **E2-F3-H2**: os dois textos "Por enquanto, não guarde nada de verdade aqui" só saem quando E2-F3-H3, E2-F2-H3, E2-F3-H1 e E2-F3-H2 estiverem mergeadas. O `qa` confere por busca no código.
 
 #### Notas da parte 2, revisão do seguranca 17/12
 
