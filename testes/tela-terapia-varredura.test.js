@@ -40,12 +40,30 @@ test('o campo de PIN tem os atributos exigidos e não há <form> na tela', () =>
 
 test('visibilitychange não cancela o fluxo enquanto o cofre está sendo criado', () => {
   const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
-  const bloco = fonte.slice(fonte.indexOf("addEventListener('visibilitychange'"));
-  const trecho = bloco.slice(0, bloco.indexOf('});'));
+  // O descarte (usado por visibilitychange, pagehide e pageshow) respeita "ocupada".
+  const bloco = fonte.slice(fonte.indexOf('function descartarSeAtivo'));
+  const trecho = bloco.slice(0, bloco.indexOf('\n  }\n'));
   assert.ok(trecho.indexOf('if (ocupada) return') !== -1 && trecho.indexOf('if (ocupada) return') < trecho.indexOf('fluxo.cancelar()'));
 });
 
 test('a contagem do PIN usa TAMANHO_PIN, sem o 6 escrito direto', () => {
   const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
   assert.ok(!/de 6 números['`]/.test(fonte.split('\n').filter((l) => l.includes('contagem')).join('\n')));
+});
+
+test('a tela descarta o fluxo em visibilitychange, pagehide e pageshow(persisted)', () => {
+  const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  for (const trecho of ["'visibilitychange'", "'pagehide'", "'pageshow'", 'e.persisted', 'descartarSeAtivo']) {
+    assert.ok(fonte.includes(trecho), trecho);
+  }
+});
+
+test('o código digitado de volta fica escondido (password) e há aviso na tela', () => {
+  const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  const i = fonte.indexOf("campo.id = 'codigo-volta'");
+  const bloco = fonte.slice(i, i + 700);
+  for (const trecho of ["campo.type = 'password'", "'autocomplete', 'off'", "'autocorrect', 'off'", "'autocapitalize', 'off'", 'campo.spellcheck = false']) {
+    assert.ok(bloco.includes(trecho), trecho);
+  }
+  assert.ok(fonte.includes('As letras ficam escondidas'));
 });

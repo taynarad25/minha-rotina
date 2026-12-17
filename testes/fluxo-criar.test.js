@@ -176,6 +176,20 @@ test('uma segunda criação com cofre existente falha sem sobrescrever', async (
   // o código real é desconhecido aqui; usa um fluxo com gerador fixo
   const g = criarFluxo({ criarCofre: cofre.criarCofre, gerarCodigo: () => 'ABCDEFGHJKLMNPQRSTUVWXY2' });
   ate(g, 'conferir');
-  assert.equal((await g.conferirCodigo('ABCDEFGHJKLMNPQRSTUVWXY2')).motivo, 'falha');
+  assert.equal((await g.conferirCodigo('ABCDEFGHJKLMNPQRSTUVWXY2')).motivo, 'ja-existe');
   assert.equal(falso.getItem(TERAPIA), antes);
+});
+
+test('cofre já existente: desiste, descarta PIN e código e não oferece tentar de novo', async () => {
+  const { ErroCofre } = cofre;
+  const f = criarFluxo({
+    criarCofre: async () => { throw new ErroCofre('cofre-ja-existe'); },
+    gerarCodigo: () => 'ABCDEFGHJKLMNPQRSTUVWXY2',
+  });
+  ate(f, 'conferir');
+  const r = await f.conferirCodigo('ABCDEFGHJKLMNPQRSTUVWXY2');
+  assert.deepEqual(r, { ok: false, motivo: 'ja-existe' });
+  assert.equal(f.obterPasso(), 'inicio'); // a tela mostra "Terapia protegida"
+  assert.equal(f.obterCodigo(), null);
+  assert.equal((await f.tentarDeNovo()).motivo, 'passo-errado');
 });

@@ -39,7 +39,14 @@ export function criarFluxo({ criarCofre, gerarCodigo = gerarCodigoPadrao, tranca
     const codigoDaVez = codigo;
     try {
       await criarCofre({ pin: pinDaVez, tipo: 'pin6', codigo: codigoDaVez });
-    } catch {
+    } catch (erro) {
+      // Já existe um cofre (outra aba criou antes): desiste, descarta PIN e código e
+      // volta ao início. A tela mostra "Terapia protegida"; não há "Tentar de novo".
+      if (erro && erro.name === 'ErroCofre' && erro.codigo === 'cofre-ja-existe') {
+        zerar();
+        passo = 'inicio';
+        return { ok: false, motivo: 'ja-existe' };
+      }
       // Mensagem fixa: o erro original nunca é repassado nem registrado.
       if (passo === 'criando') passo = 'falha';
       return { ok: false, motivo: 'falha' };

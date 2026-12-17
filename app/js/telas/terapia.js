@@ -292,7 +292,7 @@ export function criarTela({ irParaDia } = {}) {
       const r = await acao();
       clearTimeout(relogio);
       ocupada = false;
-      if (r.ok || r.motivo === 'falha') { desenhar(true); return; } // pronto ou tela de falha
+      if (r.ok || r.motivo === 'falha' || r.motivo === 'ja-existe') { desenhar(true); return; } // pronto, falha ou cofre já existente (volta a 'Terapia protegida')
       principal.disabled = false;
       secundario.disabled = false;
       principal.textContent = 'Confirmar código';
@@ -314,14 +314,14 @@ export function criarTela({ irParaDia } = {}) {
       label.htmlFor = 'codigo-volta';
       const campo = document.createElement('input');
       campo.id = 'codigo-volta';
-      campo.type = 'text';
+      campo.type = 'password'; // letras escondidas enquanto digita
       campo.className = 'entrada-codigo';
       campo.maxLength = 40;
       campo.setAttribute('autocomplete', 'off');
       campo.setAttribute('autocorrect', 'off');
-      campo.setAttribute('autocapitalize', 'characters');
+      campo.setAttribute('autocapitalize', 'off');
       campo.spellcheck = false;
-      const ajuda = el('p', 'texto-apoio', 'Pode digitar com ou sem espaços.');
+      const ajuda = el('p', 'texto-apoio', 'As letras ficam escondidas enquanto você digita. Pode digitar com ou sem espaços.');
       ajuda.id = 'ajuda-codigo';
       campo.setAttribute('aria-describedby', 'ajuda-codigo aviso-codigo');
       bloco.append(label, campo, ajuda);
@@ -450,15 +450,23 @@ export function criarTela({ irParaDia } = {}) {
     else if (passo === 'conferir') perguntarRecomecar(secao.querySelector('.botao-secundario'));
   });
 
-  // Esconder o app (trocar de app, bloquear a tela) descarta o que estava em andamento.
-  document.addEventListener('visibilitychange', () => {
+  // Esconder o app (trocar de app, bloquear a tela, fechar a aba) descarta o que estava
+  // em andamento. Usamos 3 avisos do navegador, porque nem todo aparelho dispara o mesmo.
+  function descartarSeAtivo() {
     // Se o cofre está sendo criado (ocupada), não cancela: igual ao aoSair.
     if (ocupada) return;
-    if (document.visibilityState === 'hidden' && fluxo.estaAtivo()) {
+    if (fluxo.estaAtivo()) {
       fluxo.cancelar();
       desenhar(false);
     }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') descartarSeAtivo();
   });
+  // Ao sair da página (inclusive indo para o cache de "voltar").
+  window.addEventListener('pagehide', descartarSeAtivo);
+  // Ao voltar do cache de "voltar/avançar", nada do fluxo anterior pode reaparecer.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) descartarSeAtivo(); });
 
   // Chamado pelo abas.js ao abrir a aba. Não mexe no que está em andamento.
   secao.atualizar = () => {
