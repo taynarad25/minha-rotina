@@ -443,29 +443,64 @@ Dados de terapia são sensíveis: toda história daqui deve lembrar disso. Antes
 
 Todas as histórias da E2 são **fluxo completo** (dados sensíveis de terapia); custo em tokens segue o padrão do modelo (leve = baixo, médio = médio, forte = alto).
 
-| Código | Nome | PR (previsão) | Agente / modelo |
-|---|---|---|---|
-| E2-F0 | Abrir o caminho da terapia | | |
-| E2-F0-H1 | Validar a terapia no aparelho com arquiteto e seguranca (portão: nenhuma outra história da E2 começa antes; sem código, resultado vira decisão registrada; custo em tokens: alto) | sem código | arquiteto e seguranca / forte |
-| E2-F1 | Proteger a terapia com PIN | | |
-| E2-F1-H1 | Criar o PIN da terapia | 1 PR | seguranca (decide) e dev / forte |
-| E2-F1-H2 | Entrar na aba Terapia com o PIN | 1 PR | dev / forte |
-| E2-F1-H3 | Trocar o PIN | 1 PR | dev / forte |
-| E2-F1-H4 | Gerar o código de recuperação e avisar o que acontece se esquecer o PIN (D16) | 1 PR | seguranca (decide) e dev / forte |
-| E2-F2 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | |
-| E2-F2-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio |
-| E2-F2-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio |
-| E2-F2-H3 | Escrever um texto livre no dia (opcional) | 1 PR | frontend / leve |
-| E2-F2-H4 | Ver o registro de dias anteriores | 1 PR | frontend / médio |
-| E2-F3 | Preparar a sessão | | |
-| E2-F3-H1 | Anotar a pauta da próxima sessão como lista de itens e riscar com um toque (D14) | 1 PR | frontend / médio |
-| E2-F3-H2 | Marcar a data da próxima sessão | 1 PR | frontend / leve |
-| E2-F3-H3 | Ver "o que levar" na tela do dia, no dia da sessão (ideia nova aprovada, D3) | 1 PR | frontend / médio |
-| E2-F4 | Rever a semana | | |
-| E2-F4-H1 | Ver o resumo automático da semana: humor e pauta aberta (D15) | 1 PR | frontend / médio |
-| E2-F5 | Guardar a terapia com segurança | | |
-| E2-F5-H1 | Guardar a terapia criptografada no aparelho | 1 PR | arquiteto e seguranca / forte |
-| E2-F5-H2 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve |
+Reordenada em 17/12 depois da D46, seguindo a seção 8 de `docs/terapia-seguranca.md`. A ordem dos códigos é a ordem de construção. Todas: **fluxo completo**, sempre com os critérios de segurança da D47 (exigências 1 a 12 e vetos do `seguranca`; cada história cita os que lhe cabem) e teste automatizado do `qa` (D37). Nenhum registro de terapia vai ao ar sem o cofre (F1), o PIN (F2), o aviso e a cópia (F3).
+
+Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2-F2-H1 (juntas); E2-F1-H2 = E2-F2-H2; E2-F1-H3 = E2-F2-H4; E2-F5-H2 = E2-F3-H1; E2-F2 = E2-F4; E2-F3 = E2-F5; E2-F4 = E2-F6. Novas: E2-F2-H3, E2-F3-H2, E2-F7-H1. `docs/terapia-seguranca.md` ainda usa os códigos antigos (é o texto do portão).
+
+| Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo |
+|---|---|---|---|---|---|---|
+| E2-F0 | Abrir o caminho da terapia | | | | | |
+| E2-F0-H1 | Validar a terapia no aparelho com arquiteto e seguranca (portão, sem código) | sem código | arquiteto e seguranca / forte | CONCLUÍDO (17/12): aprovado pelo `seguranca` com exigências; PO respondeu as 4 perguntas (D43 a D46) | | |
+| E2-F1 | Montar o cofre da terapia (sem tela) | | | | | |
+| E2-F1-H1 | Criar o cofre que guarda a terapia criptografada no aparelho (cripto, envelope e testes; sem tela de registro) | 1 PR | arquiteto (detalha) e dev / forte; `seguranca` e `qa` revisam | a fazer (PRIMEIRA da E2) | E2-F0-H1 | completo |
+| E2-F2 | Proteger a terapia com PIN | | | | | |
+| E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | a fazer | E2-F1-H1 | completo |
+| E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
+| E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR | dev e frontend / forte | a fazer | E2-F2-H2 | completo |
+| E2-F2-H4 | Trocar o PIN | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
+| E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
+| E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer | E2-F2-H2 | completo |
+| E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
+| E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
+| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio | a fazer | E2-F3-H2 | completo |
+| E2-F4-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
+| E2-F4-H3 | Escrever um texto livre no dia (opcional) | 1 PR | frontend / leve | a fazer | E2-F4-H1 | completo |
+| E2-F4-H4 | Ver o registro de dias anteriores | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
+| E2-F5 | Preparar a sessão | | | | | |
+| E2-F5-H1 | Anotar a pauta da próxima sessão como lista de itens e riscar com um toque (D14) | 1 PR | frontend / médio | a fazer | E2-F3-H2 | completo |
+| E2-F5-H2 | Marcar a data da próxima sessão (fica fora do cofre, em texto aberto, só a data: D44) | 1 PR | frontend / leve | a fazer | E2-F5-H1 | completo |
+| E2-F5-H3 | Ver "Hoje tem sessão" na tela do Dia, mesmo com a terapia trancada (D44: só isso, sem pauta nem humor; "o que levar" completo só com a terapia aberta) | 1 PR | frontend / médio | a fazer | E2-F5-H2 | completo |
+| E2-F6 | Rever a semana | | | | | |
+| E2-F6-H1 | Ver o resumo automático da semana: humor e pauta aberta (D15) | 1 PR | frontend / médio | a fazer | E2-F4-H1, E2-F5-H1 | completo |
+| E2-F7 | Trocar o código de recuperação | | | | | |
+| E2-F7-H1 | Gerar um novo código de recuperação (exigência 2 do `seguranca`: gira a chave dos dados e recifra tudo; cópias antigas continuam abrindo com o código velho, e a tela diz isso) | 1 PR | dev / forte | a fazer (pode ficar para o fim) | E2-F2-H4, E2-F3-H2 | completo |
+
+Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer o PIN e voltar pelo código, trocar o PIN, exportar e restaurar a cópia estão todos cobertos antes do primeiro registro. Ponta solta aceita: trocar o código só vem no fim (F7).
+
+### Portão E2-F0-H1: proposta do arquiteto
+
+Proposta completa (cofre cifrado, PIN, código de recuperação, cópia, limites, perguntas à PO e nova ordem das histórias) em `docs/terapia-seguranca.md`. Status (17/12): CONCLUÍDO. Aprovado pelo `seguranca` com exigências; PO respondeu as 4 perguntas (D43, D44, D45, D46). As exigências 1 a 12 e os vetos do `seguranca` valem como critérios das histórias da E2 (D47). A E2 já foi reordenada na tabela acima.
+
+### Critérios de aceite da primeira história: E2-F1-H1 "Criar o cofre que guarda a terapia criptografada no aparelho"
+
+Como usuária, quero que o que eu escrever na terapia fique guardado criptografado no meu aparelho, para que ninguém que mexa no app ou nos arquivos do navegador leia. (Dados de terapia são sensíveis: nada de texto aberto em lugar nenhum.) Fluxo completo, forte. Sem tela de registro; aparece para ela só nas histórias seguintes. Detalhes técnicos ficam com o `arquiteto` (`docs/terapia-seguranca.md`).
+
+- [ ] Existe o cofre: guarda e lê dados da terapia só cifrados (AES-256-GCM), com a chave dos dados embrulhada por duas fechaduras (PIN e código de recuperação), sem guardar PIN, hash do PIN nem código em lugar nenhum (veto 4).
+- [ ] Derivação da chave com PBKDF2-SHA-256 e 600 mil iterações; sal e IV de 12 bytes aleatórios, novos a cada gravação e a cada reembrulho (exigência 3, veto 4); iterações abaixo de 300 mil são recusadas.
+- [ ] AAD = versão + papel ("dados", "pin" ou "recuperacao") em todo uso do AES-GCM, inclusive no embrulho (exigência 3).
+- [ ] A chave dos dados só é extraível no instante de embrulhar; no uso normal entra por `unwrapKey` com `extractable:false` (exigência 1).
+- [ ] A fechadura do PIN tem o campo `tipo` (`pin6` ou `senha`), para trocar por senha longa sem recifrar (D45, exigência 12).
+- [ ] Trocar a fechadura (PIN ou código) exige a atual, reembrulha com sal e IV novos e não perde dados (exigência 1).
+- [ ] Gravação atômica: o envelope novo só substitui o antigo depois de confirmar que abre; se a gravação falhar, o antigo fica (exigência 5).
+- [ ] Envelope e arquivo são validados antes de usar: iterações entre 300.000 e 2.000.000, campos conhecidos, base64 válido, tamanhos fixos de sal e IV, limite de 2 MB, tudo ou nada (exigência 4).
+- [ ] Gerador do código: alfabeto de 32 caracteres sem 0, O, 1 e I, `getRandomValues` com `byte & 31`, 24 caracteres (120 bits); a função existe e é testada, sem tela ainda (exigência 10).
+- [ ] Sem vazamento: nenhum `console.*` com objeto de erro em `app/js/terapia/` (só mensagens fixas); nada de terapia, PIN ou código em URL, hash, title, localStorage ou sessionStorage abertos; a chave `dados-corrompidos` nunca recebe terapia; envelope quebrado não é apagado, e sim copiado para chave própria da terapia (exigência 8, veto 3).
+- [ ] Nenhum texto de interface promete "inviolável", "ninguém acessa" ou "criptografia forte" (veto 4); a linguagem é "protegida por PIN e criptografia no aparelho".
+- [ ] Tem teste automatizado do `qa`: vetores conhecidos; IV diferente a cada gravação; PIN errado falha; trocar o PIN não perde dados; envelope adulterado ou com iterações fora da faixa é recusado; varredura de localStorage e sessionStorage sem PIN, código nem texto da terapia; nenhuma saída de console nos fluxos; varredura que falha se houver `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` ou `new Function` com texto digitado ou de arquivo no app inteiro (exigências 11 e 12).
+- [ ] Os testes antigos da suíte continuam passando (D37).
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` feitas no PR, nessa ordem; medição do tempo do PBKDF2 no celular dela registrada (mostrar "Abrindo..."; piso de 300 mil só com aval do `seguranca`).
+
+Exigências 6, 7 e 9 (salvar antes de trancar, bloqueio ao esconder, campos de PIN e código) entram nos critérios da E2-F2-H1 e H2; a 2, na E2-F7-H1.
 
 ## E4 Rotinas e repetição (rotinas detalhadas; o resto, detalhar depois)
 
