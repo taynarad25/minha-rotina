@@ -548,6 +548,62 @@ Critérios que as histórias abaixo herdam das revisões do PR da E2-F1-H1 (soma
 
 Ponta solta aceita: sem o PIN e sem o código (e sem cópia), a terapia não tem como ser recuperada; isso é o preço da proteção e a tela do código (E2-F2-H1) precisa dizer isso com clareza. O cofre dormente (sem tela) não tem risco: só funciona quando algo o chama e não guarda nada ainda.
 
+### Critérios de aceite: E2-F2-H1 "Criar o PIN da terapia e anotar o código de recuperação" (detalhada pelo `produto`, 17/12)
+
+Como usuária, quero criar um PIN de 6 números para a aba Terapia e anotar no papel um código de recuperação, para que meus registros fiquem protegidos e eu não perca tudo se esquecer o PIN. (Dados de terapia são sensíveis: nada de terapia, PIN ou código em texto aberto, log ou storage.) Fluxo completo, forte. Cita D16, D45, D46, D47, as exigências 9, 10 e 11 e o veto 4 do `seguranca`; herda a dívida "recusa de PIN óbvio e medição do PBKDF2" da E2-F1-H1.
+
+**Ordem segura (decidida pelo `produto`):** o PIN e o código ficam só na memória da tela. O cofre (`criarCofre`, que grava as duas fechaduras juntas) só é chamado depois que ela digitou o código de volta e acertou. Assim nunca existe cofre sem código anotado, e cancelar ou fechar o app no meio não deixa nada gravado. Não há decisão de negócio pendente: é consequência da D46.
+
+**Entrega:** 1 PR (cerca de 3h, cabe). Se o `dev` achar grande, 2 partes nesta ordem, as duas seguras: **parte 1 de 2** = regras puras (recusa de PIN óbvio, normalização, passos do fluxo) e telas de explicação e PIN, que terminam em "Continuar" sem gravar nada; **parte 2 de 2** = tela do código, confirmação digitada, criação do cofre e estado final. Nunca inverter (a parte 2 não pode ir ao ar sem a parte 1).
+
+Caminho e conteúdo
+- [ ] Na aba Terapia, sem cofre criado, aparece "Proteger minha terapia" no lugar do "Em breve" (botão de no mínimo 48 px). Com cofre já existente, a aba não oferece criar de novo nem sobrescreve (mostra só o estado do último item).
+- [ ] Antes do PIN, um texto curto e simples diz: o que é o PIN; que a terapia fica "protegida por PIN e criptografia no aparelho"; que o PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador (D45); e que, sem o PIN, sem o código e sem cópia, a terapia não se recupera (D16). Sem "inviolável", "ninguém acessa" nem "criptografia forte" (veto 4).
+- [ ] Ela digita 6 números e digita de novo para confirmar; se forem diferentes, mensagem simples ("Os dois PINs são diferentes. Tente de novo.") e o campo é limpo.
+- [ ] Letras, espaços e colados que não sejam 6 números são recusados com mensagem simples; o campo aceita só dígitos.
+- [ ] PIN óbvio é recusado com explicação simples e sem culpa (000000, 123456, 111111 e demais repetições, sequências crescentes e decrescentes como 654321 e 234567; lista numa função pura, fácil de ampliar).
+- [ ] Ao confirmar o PIN, aparece "Aguarde..." (botão desligado, sem toque duplo) enquanto o app deriva as chaves (3 PBKDF2); o tempo no celular dela é medido e registrado no PR (se passar de ~1 s, o texto vira "Abrindo..." como na E2-F1-H1; piso de 300 mil iterações só com aval do `seguranca`).
+
+Código de recuperação
+- [ ] O código é gerado só depois do PIN aceito, com o gerador da E2-F1-H1 (24 caracteres, alfabeto de 32, grupos de 4).
+- [ ] Aparece em tela cheia, uma única vez, com texto simples: anotar no papel, guardar como documento, quem tiver o código abre a terapia sem o PIN, não tirar print nem salvar no celular. Aviso bem visível: "Sem o PIN, sem o código e sem cópia, a terapia não se recupera."
+- [ ] Sem botão copiar, baixar, compartilhar ou imprimir; o código não é selecionável por toque longo (CSS) e fica fora de qualquer campo de formulário.
+- [ ] Para continuar, ela digita o código de volta. A comparação normaliza (maiúsculas, sem hífens e espaços); erro mostra mensagem simples e deixa tentar de novo, sem revelar qual caractere errou.
+- [ ] Só quando o código digitado confere o cofre é criado e gravado (`criarCofre` com PIN, `tipo: 'pin6'` e código). Falha na criação mostra mensagem fixa e simples ("Não foi possível proteger agora. Nada foi gravado. Tente de novo."), sem detalhe do erro, e um cofre anterior (se houver) fica como estava.
+- [ ] Cancelar ("Voltar"/"Cancelar") em qualquer passo, trocar de aba, esconder o app ou recarregar não grava nada e descarta PIN e código da memória; ela recomeça do zero (código novo a cada tentativa, o antigo nunca volta).
+- [ ] Ao confirmar, o código sai do DOM (nó removido, não escondido) e as variáveis de PIN e código são zeradas; o código não vai para variável global, `console.*`, URL, hash, title, localStorage nem sessionStorage (exigência 10, veto 3).
+
+Campos e acessibilidade
+- [ ] Campos de PIN: `type="password"`, `inputmode="numeric"`, `autocomplete="off"`, `autocorrect="off"`, `spellcheck="false"`, sem `<form>` com envio e sem campo de usuário (exigência 9); se o Chrome ainda oferecer salvar senha, usar `type="text"` com `-webkit-text-security`, e o `frontend` registra o que viu no PR.
+- [ ] Campo de digitar o código de volta: sem autopreenchimento, sem autocorreção, `spellcheck="false"`, normalização ao conferir.
+- [ ] Celular: alvos de toque de 48 px, teclado numérico no PIN, nada cortado em tela pequena; vale o guia `docs/design.md` e o artefato Design (D23).
+- [ ] Teclado e leitor de tela: tudo alcançável por Tab, foco vai para o título ou primeiro campo de cada passo, erros e "Aguarde..." avisados por `aria-live`, rótulos reais nos campos, código lido em grupos de 4, contraste conforme o guia.
+- [ ] Textos montados com `textContent` (nunca `innerHTML` e afins, exigência 11).
+
+Depois de criar
+- [ ] Mostra "Terapia protegida" e uma frase de que registrar o dia vem nas próximas etapas. Mínimo possível: entrar de novo com o PIN é a E2-F2-H2; até lá, recarregar tranca e a aba mostra "Terapia protegida. Entrar com o PIN chega em breve". O texto avisa que ainda não é hora de guardar nada de verdade.
+
+Testes e fechamento
+- [ ] Tem teste automatizado do `qa`, sem DOM: recusa de PIN (óbvios, tamanho, não numérico, repetição, sequências) e normalização do código; passos do fluxo (PIN diferente volta, código errado não cria, código certo cria); `criarCofre` não é chamado antes da confirmação nem ao cancelar; cofre criado abre com o PIN e com o código digitado; nenhuma saída de console e nada de PIN ou código em localStorage ou sessionStorage (exigências 11 e 12); varredura sem `innerHTML` e afins.
+- [ ] Testes antigos da suíte continuam passando (D37); `dev` e `frontend` rodam antes de abrir o PR.
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem; tempo do PBKDF2 no celular dela anotado no PR.
+
+Pontas soltas (registradas pelo `produto`)
+- Entre H1 e H2 ela não consegue entrar de novo depois de recarregar: por isso as duas histórias devem ser mergeadas em seguida, sem a terapia aparecer como "pronta".
+- "Esqueci o PIN" (E2-F2-H3) e "Apagar e recomeçar" (E2-F3-H3) já cobrem o ciclo; nada novo a criar.
+
+Para o `design` desenhar (telas e estados da aba Terapia, só desta história):
+1. Aba Terapia sem cofre: convite "Proteger minha terapia" (substitui "Em breve").
+2. Explicação: o que é o PIN, a proteção e a perda; Continuar e Voltar.
+3. Criar PIN: campo de 6 números; estados vazio, digitando, erro de PIN óbvio, erro de tamanho ou letras, botão desligado.
+4. Confirmar PIN: campo, erro "diferentes".
+5. "Aguarde..." / "Abrindo..." durante a derivação (botão desligado).
+6. Código de recuperação em tela cheia: grupos de 4, aviso "sem PIN, sem código e sem cópia, a terapia não se recupera", sem copiar/baixar; botão "Anotei, continuar".
+7. Digitar o código de volta: campo, erro, tentar de novo, Voltar (avisa que o código será outro se recomeçar).
+8. Falha ao proteger: mensagem fixa e Tentar de novo.
+9. "Terapia protegida" (estado final desta história, provisório).
+10. Aba com cofre já existente (trancada, provisório até a H2).
+
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
 Toda a E3 é **fluxo completo**: mexe em login, dados, segredos, regras de acesso e terapia. Nada de código antes do portão E3-F0-H1. Todas com teste automatizado do `qa` quando houver código (D37); o que não dá para testar sozinho (regras do Firebase, login de verdade) ganha roteiro manual no PR.
