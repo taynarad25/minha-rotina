@@ -43,6 +43,8 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `recuperacao.test.js`: gerador do código de recuperação (tamanho, alfabeto de 32 letras, sem viés, normalização).
 - `pin-regras.test.js`: recusa de PIN óbvio, tamanho e texto que não é número (E2-F2-H1).
 - `fluxo-criar.test.js` e `fluxo-criar-borda.test.js`: passos de "Criar o PIN" sem tela: cofre só criado depois do código certo, cancelar nos 5 passos, falha com mensagem fixa, cofre já existente, toque duplo, cancelar durante a criação, nada em console nem storage.
+- `fluxo-entrar.test.js`: entrar com o PIN (E2-F2-H2, parte 1): PIN certo e errado com cofre de verdade, mensagem fixa, erro inesperado e `TypeError` sem vazar, clique duplo, salvar antes de trancar, falha ao gravar, esconder o app, cofre já existente, e nada de PIN nem texto em storage ou console.
+- `guarda-voltar.test.js`: Voltar do Android nos passos do código, com histórico de mentira.
 - `tela-terapia-varredura.test.js`: a tela da Terapia não usa console, storage, URL, title, estilo inline nem copiar/compartilhar; atributos dos campos; descarte ao esconder o app.
 - `varredura-html.test.js`: falha se aparecer `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` ou `new Function` no app (só os ícones fixos estão liberados, em lista).
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.
