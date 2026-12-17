@@ -467,6 +467,10 @@ Todas as histórias da E2 são **fluxo completo** (dados sensíveis de terapia);
 | E2-F5-H1 | Guardar a terapia criptografada no aparelho | 1 PR | arquiteto e seguranca / forte |
 | E2-F5-H2 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve |
 
+### Portão E2-F0-H1: proposta do arquiteto
+
+Proposta completa (cofre cifrado, PIN, código de recuperação, cópia, limites, perguntas à PO e nova ordem das histórias) em `docs/terapia-seguranca.md`. Aguarda validação do `seguranca` e resposta da PO às 4 perguntas; só então vira decisões em `docs/decisoes.md` e o `produto` reordena a E2. Resumo da reordenação sugerida: cofre (cripto) primeiro; criar PIN e código juntos; entrar com PIN (inclui "esqueci o PIN"); trocar PIN; aviso de limpar navegador e cópia da terapia (nova história) antes de qualquer registro real; depois os registros.
+
 ## E4 Rotinas e repetição (rotinas detalhadas; o resto, detalhar depois)
 
 Ordem das etapas (PO, 16/12): E1, E2, E3 e depois E4, com as rotinas e a repetição ao final. As rotinas saíram da E1 (correção de 16/12): a PO já tinha dito que a rotina podia ficar para depois. Tudo o que já foi decidido sobre COMO a rotina funciona (D40) continua valendo.
