@@ -666,6 +666,14 @@ Testes e fechamento
 - [ ] Testes antigos da suíte continuam passando (D37); `dev` e `frontend` rodam antes de abrir o PR.
 - [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem. O `arquiteto` decide em uma linha se `el()` e `botao()` vão para um arquivo comum (dívida da E2-F2-H1), sem duplicar. Linguagem: "protegida por PIN e criptografia no aparelho", nunca "inviolável" nem "ninguém acessa" (veto 4); o texto de explicação continua dizendo que o PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador (D45).
 
+
+#### Pontas soltas da parte 1 (aceite do `produto`, 17/12)
+
+- [ ] **Parte 2 de E2-F2-H2**: voltar à aba Terapia (inclusive depois de "Ir para o Dia") em menos de 1 minuto não pede o PIN; depois disso pede. O aviso de trancar volta a falar do tempo ("Ela tranca sozinha depois de um tempo sem usar ou quando você sai do app"). Ver D55.
+- [ ] **Parte 2 de E2-F2-H2**: teste automatizado de que cofre quebrado não conta como PIN errado no freio e continua sem campo de PIN.
+- [ ] **Parte 2 de E2-F2-H2**: ao voltar trancada, a faixa de recado é lida pelo leitor de tela e o foco continua no campo do PIN.
+- [ ] **E2-F2-H3**: o botão Voltar do Android na tela "Esqueci o PIN" volta para a tela do PIN, sem sair da aba; tem teste automatizado.
+
 Condição de segurança (veto/condição do `seguranca`, 17/12)
 - [ ] CONDIÇÃO: a parte 1 pode ir ao ar antes da parte 2 só enquanto o cofre guarda dado de teste (a tela mantém 'Por enquanto, não guarde nada de verdade aqui'); nenhuma história de registro real (E2-F4 em diante) entra antes de a parte 2 ser mergeada e revista pelo seguranca; a parte 2 precisa de freio persistente (não zera ao recarregar), conferência do Date.now() ao voltar (exigência 7) e bloqueio por tempo.
 - Dívida (E2-F2-H4, trocar o PIN): fluxo-entrar.js só valida PIN de 6 números; se a fechadura passar a tipo 'senha', usar cofre.tipoDoPin(). O qa mantém teste de que o freio da parte 2 não conta 'cofre-quebrado' como PIN errado e de que a mensagem do inesperado continua fixa.
