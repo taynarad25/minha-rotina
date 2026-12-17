@@ -24,8 +24,8 @@
 |---|---|---|
 | E1 | Ter a tela do dia funcionando | a fazer |
 | E2 | Registrar a terapia no aparelho (dados sensíveis) | a fazer, esboçado (ver abaixo) |
-| E3 | Entrar com Google e guardar na nuvem | a fazer, detalhar depois |
-| E4 | Rotinas e repetição: rotinas que se repetem (D40) e, depois, tarefas que se repetem e repetições avançadas | a fazer, rotinas detalhadas (E4-F1); o resto, detalhar depois |
+| E3 | Entrar com Google e guardar na nuvem | a fazer, 27 histórias listadas (17/12), sem critérios; começa pelo portão E3-F0-H1 |
+| E4 | Rotinas e repetição: rotinas que se repetem (D40) e, depois, tarefas que se repetem e repetições avançadas | a fazer, rotinas detalhadas (E4-F1, 9 histórias); E4-F2 com 10 histórias listadas, sem critérios |
 | E5 | Usar sem internet (Talvez) | a fazer, detalhar depois |
 | E6 | Ver o dia no Kindle (Talvez) | a fazer, detalhar depois |
 
@@ -477,6 +477,28 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 
 Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer o PIN e voltar pelo código, trocar o PIN, exportar e restaurar a cópia estão todos cobertos antes do primeiro registro. Ponta solta aceita: trocar o código só vem no fim (F7).
 
+### Estimativa por história da E2 (17/12; regra da D17 revisada)
+
+| História | Horas |
+|---|---|
+| E2-F1-H1 cofre | 3h |
+| E2-F2-H1 criar PIN e código | 3h |
+| E2-F2-H2 entrar com PIN e trancar | 3h |
+| E2-F2-H3 esqueci o PIN | 2h30 |
+| E2-F2-H4 trocar o PIN | 2h |
+| E2-F3-H1 aviso de limpar o navegador | 1h30 |
+| E2-F3-H2 cópia da terapia | 3h |
+| E2-F4-H1 humor | 2h |
+| E2-F4-H2 perguntas fixas | 2h |
+| E2-F4-H3 texto livre | 1h30 |
+| E2-F4-H4 ver dias anteriores | 2h |
+| E2-F5-H1 pauta | 2h |
+| E2-F5-H2 data da sessão | 1h30 |
+| E2-F5-H3 "Hoje tem sessão" | 2h |
+| E2-F6-H1 resumo da semana | 2h |
+| E2-F7-H1 novo código | 2h30 |
+| **Total (16 histórias)** | **cerca de 35h (faixa 32 a 40h)** |
+
 ### Portão E2-F0-H1: proposta do arquiteto
 
 Proposta completa (cofre cifrado, PIN, código de recuperação, cópia, limites, perguntas à PO e nova ordem das histórias) em `docs/terapia-seguranca.md`. Status (17/12): CONCLUÍDO. Aprovado pelo `seguranca` com exigências; PO respondeu as 4 perguntas (D43, D44, D45, D46). As exigências 1 a 12 e os vetos do `seguranca` valem como critérios das histórias da E2 (D47). A E2 já foi reordenada na tabela acima.
@@ -502,6 +524,63 @@ Como usuária, quero que o que eu escrever na terapia fique guardado criptografa
 
 Exigências 6, 7 e 9 (salvar antes de trancar, bloqueio ao esconder, campos de PIN e código) entram nos critérios da E2-F2-H1 e H2; a 2, na E2-F7-H1.
 
+## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
+
+Toda a E3 é **fluxo completo**: mexe em login, dados, segredos, regras de acesso e terapia. Nada de código antes do portão E3-F0-H1. Todas com teste automatizado do `qa` quando houver código (D37); o que não dá para testar sozinho (regras do Firebase, login de verdade) ganha roteiro manual no PR.
+
+Regras que valem para a etapa inteira (vêm de D10, D18, `docs/terapia-seguranca.md` seção 5 e do parecer do `seguranca`):
+- A nuvem só recebe dados **cifrados** e a **fechadura do código de recuperação**. Nunca texto aberto, PIN, hash do PIN nem chave dos dados solta (D46). Aparelho novo entra com Google e código, depois cria PIN novo.
+- Dados de terapia são sensíveis: toda história da F4 lembra a equipe disso.
+- A usuária cria a conta e o projeto no navegador e faz o login sozinha; nenhum agente pede ou guarda credencial, token ou chave de administrador (CLAUDE.md). A configuração pública do app Firebase (que não é segredo) é a única coisa que entra no código, e só depois do ok do `seguranca`.
+- O `seguranca` revê a CSP no início (hoje `script-src 'self'`, `connect-src 'self'`) e avalia Trusted Types; as regras do Firebase só conferem o dono (`uid`) e o tamanho, não o conteúdo cifrado.
+- Quem tomar a conta Google pode apagar ou reverter dados na nuvem (o GCM detecta adulteração, mas não reversão nem exclusão): tratado na E3-F4-H4.
+- O que decidir sobre recuperação por conta Google fica no portão e na E3-F5-H2.
+- Rotinas (E4) ainda não existem na E3: a E4-F1-H9 leva as rotinas para a nuvem depois.
+
+Modelo "barato": leve onde der; `arquiteto` e `seguranca` em forte nos portões e na terapia.
+
+| Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo | Horas |
+|---|---|---|---|---|---|---|---|---|
+| E3-F0 | Preparar o caminho da nuvem | | | | | | | |
+| E3-F0-H1 | Validar a nuvem com arquiteto e seguranca (portão, sem código): Firebase ou alternativa, regras de acesso, CSP e Trusted Types, o que fica na nuvem (só cifrado), metadados visíveis, cota gratuita, recuperação por conta Google, idioma e fuso (D32) | sem código, vira decisão em `docs/` | arquiteto e seguranca / forte | a fazer (PRIMEIRA da E3) | E2 aceita (cofre, PIN e cópia no ar) | completo (login, dados, segredos, terapia) | alto | 3h |
+| E3-F0-H2 | Criar a conta e o projeto do Firebase no navegador, seguindo um guia passo a passo (ela faz o login e as telas; ninguém pede credencial) | 1 PR só de guia, sem código | produto e dev / médio (escrevem o guia); a usuária faz | a fazer | E3-F0-H1 | completo (login e segredos; PR só de definição) | baixo | 1h30 |
+| E3-F0-H3 | Desenhar o formato dos dados na nuvem e a regra de conflito (um registro por item, ids, versão 2 e migração, relógio) | sem código, vira decisão | arquiteto / forte | a fazer | E3-F0-H1 e respostas da PO | completo (dados) | alto | 2h |
+| E3-F1 | Entrar com Google | | | | | | | |
+| E3-F1-H1 | Deixar a página falar com o Firebase (abrir a CSP só no necessário, pôr o código do Firebase no app, sem tela) | 1 PR | dev / forte; `seguranca` revisa a CSP | a fazer | E3-F0-H2 | completo (CSP e segredos) | alto | 2h30 |
+| E3-F1-H2 | Entrar com a conta Google (tela de entrada; ela faz o login no navegador) | 1 PR | design / médio, frontend e dev / forte | a fazer | E3-F1-H1 | completo (login) | alto | 2h30 |
+| E3-F1-H3 | Sair da conta e continuar usando o app no aparelho | 1 PR | frontend / médio | a fazer | E3-F1-H2 | completo (login) | médio | 1h30 |
+| E3-F1-H4 | Ver quem está conectada e se os dados estão só neste aparelho ou também na nuvem | 1 PR | design / leve, frontend / médio | a fazer | E3-F1-H2 | completo (login) | médio | 1h30 |
+| E3-F2 | Regras de acesso e ligação com o banco | | | | | | | |
+| E3-F2-H1 | Escrever e publicar as regras de acesso (cada pessoa só lê e escreve o que é dela; limite de tamanho; nunca "modo de teste") | 1 PR | backend / forte; `seguranca` revisa | a fazer | E3-F0-H3, E3-F1-H2 | completo (regras) | alto | 2h30 |
+| E3-F2-H2 | Ligar o app à nuvem por trás do repositório, sem enviar nada ainda (a troca de um arquivo só, D10) | 1 PR | backend e dev / forte | a fazer | E3-F2-H1 | completo (dados) | alto | 2h30 |
+| E3-F2-H3 | Orientar a ligar a verificação em duas etapas da conta Google (aviso e guia, requisito de segurança) | 1 PR | frontend / leve | a fazer | E3-F1-H2 | completo (login) | baixo | 1h30 |
+| E3-F3 | Tarefas e áreas na nuvem (sem terapia) | | | | | | | |
+| E3-F3-H1 | Enviar tarefas e áreas deste aparelho para a nuvem pela primeira vez (com confirmação e cópia de segurança antes) | 1 PR | dev / forte | a fazer | E3-F2-H2 | completo (dados) | alto | 2h30 |
+| E3-F3-H2 | Baixar tudo num aparelho novo ao entrar | 1 PR | dev / médio, frontend / médio | a fazer | E3-F3-H1 | completo (dados) | médio | 2h |
+| E3-F3-H3 | Manter os dois lados em dia (ao abrir e ao salvar) | 1 PR | dev / forte | a fazer | E3-F3-H2 | completo (dados) | alto | 2h30 |
+| E3-F3-H4 | Resolver quando dois aparelhos mudam a mesma coisa (regra depende da resposta da PO) | 1 PR | dev / forte | a fazer | E3-F3-H3, E3-F0-H3 | completo (dados) | alto | 2h30 |
+| E3-F3-H5 | Mostrar quando foi a última sincronização e avisar de erro ou falta de internet | 1 PR | design / leve, frontend / médio | a fazer | E3-F3-H3 | completo (dados) | médio | 1h30 |
+| E3-F3-H6 | Parar de sincronizar e apagar meus dados da nuvem (fecha o ciclo) | 1 PR | dev e frontend / médio | a fazer | E3-F3-H3 | completo (dados) | médio | 2h |
+| E3-F3-H7 | Restaurar uma cópia sem duplicar nem ressuscitar o que apaguei, com a nuvem ligada | 1 PR | dev / forte | a fazer | E3-F3-H3 | completo (dados) | alto | 1h45 |
+| E3-F4 | Terapia cifrada na nuvem (dados sensíveis; só depois da F3 e se a PO escolher) | | | | | | | |
+| E3-F4-H1 | Guardar a terapia em um registro cifrado por dia (versão 2, com migração; ainda só no aparelho) | 1 PR | arquiteto e dev / forte; `seguranca` e `qa` revisam | a fazer | E3-F0-H3, E2-F4-H1 | completo (terapia) | alto | 3h |
+| E3-F4-H2 | Escolher enviar a terapia cifrada para a nuvem (desligado por padrão; só a fechadura do código sobe, nunca o PIN) | 1 PR | dev e frontend / forte | a fazer | E3-F4-H1, E3-F3-H3 | completo (terapia) | alto | 3h |
+| E3-F4-H3 | Entrar em celular novo com Google e código de recuperação e criar PIN novo | 1 PR | dev e frontend / forte | a fazer | E3-F4-H2 | completo (terapia) | alto | 3h |
+| E3-F4-H4 | Avisar se alguém voltar ou apagar dados da nuvem (contador de versão dentro do cifrado) | 1 PR | dev / forte; `seguranca` desenha | a fazer | E3-F4-H2 | completo (terapia) | alto | 3h |
+| E3-F4-H5 | Apagar a terapia da nuvem e continuar com ela só no aparelho | 1 PR | dev / médio | a fazer | E3-F4-H2 | completo (terapia) | médio | 1h45 |
+| E3-F4-H6 | Trocar o código de recuperação com a nuvem ligada (recifra a nuvem; fecha o ciclo da E2-F7-H1) | 1 PR | dev / forte | a fazer | E2-F7-H1, E3-F4-H2 | completo (terapia) | alto | 2h30 |
+| E3-F5 | Fechar a E3 | | | | | | | |
+| E3-F5-H1 | Ligar o Trusted Types e conferir a CSP final com a nuvem no ar | 1 PR | dev / forte; `seguranca` revisa | a fazer | E3-F4-H2 | completo (segurança) | alto | 2h30 |
+| E3-F5-H2 | Reavaliar a recuperação pela conta Google (decisão, sem código) | sem código | arquiteto e seguranca / forte | a fazer | E3-F4-H3 | completo (terapia) | médio | 1h30 |
+| E3-F5-H3 | Conferir a cota gratuita do Firebase e avisar antes de passar do limite | 1 PR | dev / leve; a PO confere o painel no navegador | a fazer | E3-F3-H3 | completo (nuvem, custo) | baixo | 1h30 |
+| E3-F5-H4 | Testar ponta a ponta com dois aparelhos (roteiro e testes automáticos do que der) | 1 PR | qa / médio | a fazer | E3-F4-H6, E3-F5-H1 | completo | médio | 2h |
+
+Tamanho: 27 histórias, 1 PR cada (duas delas só de definição), cerca de 59h (faixa 52 a 68h). A F3 vale sozinha (tarefas em dois aparelhos); a F4 só entra se a PO responder "sim" na pergunta 1 abaixo. Sem a F4 (e sem E3-F5-H2, que só faz sentido com ela), a E3 fica em cerca de 42h.
+
+Ciclo fechado (conferência do `produto`): entrar, sair, subir, baixar em aparelho novo, manter em dia, conflito, parar de sincronizar e apagar a nuvem, restaurar cópia e, para a terapia, entrar em celular novo com código, perceber reversão e trocar o código estão todos cobertos. Ponta solta aceita: sem recuperação por conta Google (decisão da F5-H2).
+
+Perguntas de negócio da E3 (para a PO; nada decidido): ver "Decisões da PO" no fim deste arquivo.
+
 ## E4 Rotinas e repetição (rotinas detalhadas; o resto, detalhar depois)
 
 Ordem das etapas (PO, 16/12): E1, E2, E3 e depois E4, com as rotinas e a repetição ao final. As rotinas saíram da E1 (correção de 16/12): a PO já tinha dito que a rotina podia ficar para depois. Tudo o que já foi decidido sobre COMO a rotina funciona (D40) continua valendo.
@@ -522,8 +601,9 @@ Mapa dos códigos antigos (E1, descartados) para os novos: E1-F5-H4 = E4-F1-H1; 
 | E4-F1-H6 | Ver em Atrasadas as rotinas esquecidas | 1 PR | frontend / médio | a fazer | E4-F1-H4, E4-F1-H5 | completo (lê e grava marcas) | médio |
 | E4-F1-H7 | Editar rotina | 1 PR | frontend / médio | a fazer | E4-F1-H3, E4-F1-H4 | completo | médio |
 | E4-F1-H8 | Apagar rotina | 1 PR | frontend / leve | a fazer | E4-F1-H3 | completo | baixo |
+| E4-F1-H9 | Levar as rotinas e as marcas para a nuvem (entra com a E3 já pronta; sem critérios ainda) | 1 PR | dev / forte; `seguranca` revisa | a fazer | E4-F1-H1, E3-F3-H3 | completo (dados e nuvem) | alto |
 
-Tamanho: 8 histórias, 1 PR cada, cerca de 14 a 16h (dados 2 a 3h, criar 2h, lista 1h30 a 2h, ver e Fui 2h, pular 1h30, atrasadas 1h30 a 2h, editar 2h, apagar 1h). Todas fluxo completo. Esta é só a primeira funcionalidade da E4; repetição de tarefas e repetições avançadas ainda serão detalhadas e estimadas.
+Tamanho: 9 histórias (8 detalhadas mais a H9 da nuvem, listada em 17/12), 1 PR cada, cerca de 17h (dados 2 a 3h, criar 2h, lista 1h30 a 2h, ver e Fui 2h, pular 1h30, atrasadas 1h30 a 2h, editar 2h, apagar 1h, nuvem 2h). Todas fluxo completo. Esta é só a primeira funcionalidade da E4; repetição de tarefas e repetições avançadas ainda serão detalhadas e estimadas.
 
 História H1 (nome: "Guardar rotinas que se repetem"): Como usuária, quero que o app saiba guardar uma rotina que se repete e o que marquei em cada dia, para a rotina voltar sozinha sem perder meu histórico.
 - [ ] Rotina guarda: título, área, observação opcional, repetição (uma vez, todo dia ou dias da semana escolhidos), data de início e fim opcional (fim nunca antes do início); marcas por dia ("Fui" ou "Pulou") guardadas separadas da rotina.
@@ -595,9 +675,24 @@ História H8 (nome: "Apagar rotina"): Como usuária, quero apagar uma rotina, pa
 - [ ] A cópia exportada depois não traz a rotina nem as marcas.
 - [ ] Tem teste automatizado.
 
-### E4-F2 Repetir tarefas e repetições avançadas (detalhar depois)
+### E4-F2 Repetir tarefas e repetições avançadas (histórias listadas em 17/12; critérios só quando a E4-F1 estiver perto de acabar)
 
-Ainda sem histórias: tarefas que se repetem, "a cada N dias", várias vezes ao dia (ex.: remédio de 8 em 8 horas), pular um dia que ainda não chegou e lista "o que levar / perguntar". Só detalhar quando a E4-F1 estiver perto de acabar.
+Tarefas que se repetem, "a cada N dias", várias vezes ao dia (ex.: remédio de 8 em 8 horas), pular um dia que ainda não chegou e lista "o que levar / perguntar". Todas **fluxo completo** (gravam dados e a cópia). Se a lista "o que levar / perguntar" for ligada à terapia, ela entra no cofre (dados sensíveis, D43 a D47). Ordem = ordem de construção.
+
+| Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo | Horas |
+|---|---|---|---|---|---|---|---|---|
+| E4-F2-H1 | Guardar rotinas "a cada N dias" (regra de ocorrência e cópia) | 1 PR | arquiteto / forte, dev / médio | a fazer | E4-F1-H8 | completo (dados e cópia) | alto | 2h30 |
+| E4-F2-H2 | Criar rotina "a cada N dias" | 1 PR | design / leve, frontend / médio | a fazer | E4-F2-H1 | completo | médio | 2h |
+| E4-F2-H3 | Ver na tela do Dia a rotina "a cada N dias" no dia certo (inclui Atrasadas e editar) | 1 PR | frontend / médio | a fazer | E4-F2-H2 | completo | médio | 2h |
+| E4-F2-H4 | Guardar rotinas com vários horários no dia (marca por horário) | 1 PR | arquiteto / forte, dev / médio | a fazer | E4-F1-H8 | completo (dados e cópia) | alto | 3h |
+| E4-F2-H5 | Criar rotina com vários horários (ex.: remédio de 8 em 8 horas) | 1 PR | design / médio, frontend / médio | a fazer | E4-F2-H4 | completo | médio | 2h |
+| E4-F2-H6 | Marcar "Fui" em cada horário do dia | 1 PR | frontend / médio | a fazer | E4-F2-H5 | completo | médio | 2h30 |
+| E4-F2-H7 | Pular um dia que ainda não chegou | 1 PR | frontend / médio | a fazer | E4-F1-H5 | completo | médio | 2h |
+| E4-F2-H8 | Repetir uma tarefa depois de feita (depende da resposta da PO: tarefa que se repete é diferente de rotina?) | 1 PR | dev / médio, frontend / médio | a fazer (bloqueada pela pergunta) | E4-F1-H8 | completo | médio | 2h30 |
+| E4-F2-H9 | Guardar a lista "o que levar / perguntar" (onde fica depende da resposta da PO) | 1 PR | arquiteto / forte, dev / médio; `seguranca` se tocar terapia | a fazer (bloqueada pela pergunta) | E2-F5-H1 | completo | alto | 2h |
+| E4-F2-H10 | Ver a lista "o que levar" no dia do compromisso | 1 PR | design / leve, frontend / médio | a fazer | E4-F2-H9 | completo | médio | 2h |
+
+Tamanho: 10 histórias, cerca de 22h30. E4 inteira: 19 histórias, cerca de 40h (faixa 36 a 46h).
 
 ## Decisões da PO (perguntas de negócio abertas)
 
@@ -608,6 +703,17 @@ Decisões da E2 (registro do dia, pauta, revisão da semana e PIN esquecido) já
 Ainda abertas:
 - Formato do registro com a terapeuta (pode ajustar D13 e D14).
 - Modelo e firmware do Kindle.
+
+Perguntas de negócio da E3 e da E4 (17/12, `produto`; recomendação em negrito). Situação: 1, 2, 3 e 7 RESPONDIDAS pela PO em 17/12 (opção A, D48 a D51). A 5 segue a A por consequência da 1 (D48), a CONFIRMAR quando a E3-F4 for a próxima. 4, 6, 8 e 9: perguntar quando a história que as dispara chegar (4: E3-F5-H2; 6: portão E3-F0-H1; 8: E4-F2-H8; 9: E4-F2-H9).
+1. (RESPONDIDA, A, D48) **O que vai primeiro para a nuvem?** (A) **Tarefas e áreas primeiro; a terapia só depois e só se você escolher (F3 antes da F4).** Você ganha o app em dois aparelhos cedo e a terapia fica protegida mais tempo, só no aparelho; (B) tudo junto, terapia incluída (mais caro, mais risco); (C) só tarefas, sem nunca levar a terapia para a nuvem (a terapia só viaja pela cópia com código; poupa cerca de 17h).
+2. (RESPONDIDA, A, D49) **Se você mexer na mesma tarefa em dois aparelhos ao mesmo tempo, o que vale?** (A) **A última mudança vence (simples, pode perder uma edição rara);** (B) o app avisa e você escolhe qual versão ficar; (C) o app junta campo a campo (mais caro, mais difícil de entender).
+3. (RESPONDIDA, A, D50) **Custo do Firebase:** o plano gratuito (Spark) não pede cartão. (A) **Ficar no Spark sem cartão; se a cota acabar, a sincronização para e o app continua funcionando no aparelho;** (B) aceitar o plano pago com cartão e limite de gasto (foge do "custo zero", D5). O `arquiteto` confere as cotas no portão E3-F0-H1.
+4. (perguntar quando a E3-F5-H2 chegar) **Recuperação pela conta Google:** hoje, perdeu o código e o PIN, perdeu a terapia (D16). (A) **Manter assim (mais seguro; o código no papel);** (B) deixar guardar uma cópia do código no Google (mais cômodo, menos seguro: quem tomar a conta abre a terapia). O `seguranca` reavalia na E3-F5-H2.
+5. (A por consequência da 1, D48; confirmar quando a E3-F4 for a próxima) **Terapia na nuvem: ligada por você ou automática?** (A) **Desligada até você ligar (por aparelho);** (B) ligada ao entrar com Google.
+6. (perguntar quando o portão E3-F0-H1 chegar) **Idioma e fuso por pessoa (D32):** decidir no portão da E3. (A) **Manter o relógio do aparelho e português só para você (nada a fazer);** (B) criar escolha de idioma e fuso (cerca de 3 a 4h a mais, não está na lista).
+7. (RESPONDIDA, A, D51) **Ordem das etapas:** (A) **manter E2, depois E3, depois E4 (D40);** (B) subir as rotinas (E4-F1, cerca de 17h) antes da nuvem, para ter o valor diário mais cedo; a nuvem depois já sincroniza as rotinas (a E4-F1-H9 some e cada história da E3 cresce um pouco).
+8. (perguntar quando a E4-F2-H8 chegar) **"Tarefa que se repete" é diferente de "rotina"?** (A) **Não: é só mais uma opção de repetição da rotina (tira a E4-F2-H8, poupa cerca de 2h30);** (B) sim: a tarefa se repete só depois de feita, com o prazo andando.
+9. (perguntar quando a E4-F2-H9 chegar) **Lista "o que levar / perguntar": é a mesma pauta da terapia?** (A) **Sim, reaproveita a pauta (E2-F5-H1) e fica dentro do cofre;** (B) lista separada, fora da terapia, para qualquer compromisso (consulta, visita), sem dado sensível.
 
 ## Dívida técnica
 
