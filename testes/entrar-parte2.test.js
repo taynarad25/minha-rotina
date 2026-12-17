@@ -172,7 +172,7 @@ test('voltar com 1 min ou mais tranca antes de mostrar qualquer coisa, com a fai
   await assert.rejects(() => cofre.lerDados());
   assert.equal(MENSAGENS_ENTRAR.trancada, 'A terapia foi trancada.');
   assert.equal(MENSAGENS_ENTRAR['trancada-apoio'],
-    'Ela tranca sozinha depois de um tempo sem usar ou quando você sai do app. Digite o PIN para entrar.');
+    'Ela tranca sozinha depois de um tempo sem usar ou quando você fica um tempo fora do app. Digite o PIN para entrar.');
 });
 
 test('fora: o cronômetro tranca sozinho com 1 min, avisa a tela e não deixa cronômetro vivo', async () => {

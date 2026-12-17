@@ -669,10 +669,16 @@ Testes e fechamento
 
 #### Pontas soltas da parte 1 (aceite do `produto`, 17/12)
 
-- [ ] **Parte 2 de E2-F2-H2**: voltar à aba Terapia (inclusive depois de "Ir para o Dia") em menos de 1 minuto não pede o PIN; depois disso pede. O aviso de trancar volta a falar do tempo ("Ela tranca sozinha depois de um tempo sem usar ou quando você sai do app"). Ver D55.
+- [ ] **Parte 2 de E2-F2-H2**: voltar à aba Terapia (inclusive depois de "Ir para o Dia") em menos de 1 minuto não pede o PIN; depois disso pede. O aviso de trancar volta a falar do tempo ("Ela tranca sozinha depois de um tempo sem usar ou quando você fica um tempo fora do app"). Ver D55.
 - [ ] **Parte 2 de E2-F2-H2**: teste automatizado de que cofre quebrado não conta como PIN errado no freio e continua sem campo de PIN.
 - [ ] **Parte 2 de E2-F2-H2**: ao voltar trancada, a faixa de recado é lida pelo leitor de tela e o foco continua no campo do PIN.
 - [ ] **E2-F2-H3**: o botão Voltar do Android na tela "Esqueci o PIN" volta para a tela do PIN, sem sair da aba; tem teste automatizado.
+
+#### Notas da parte 2, revisão do seguranca 17/12
+
+- [ ] **E2-F4-H1**: o gancho obterPendente (hoje devolve null) tem de ler de uma variável em memória ou do campo, de forma síncrona (não pode ser assíncrono antes do desenhar, porque a tela é esvaziada logo depois do afastar()); tem teste com pendente de verdade: esconder, trancar por tempo e falha na gravação.
+- [ ] **E2-F2-H3**: checar o acesso ao armazenamento com try (localStorage pode lançar erro em navegador com armazenamento bloqueado; hoje a tela inteira falharia ao montar), como o cofre já faz; o caminho do código no 'Esqueci o PIN' não pode virar atalho em volta do freio: erros dele contam e as mensagens são fixas.
+- Condição de segurança da parte 1: CUMPRIDA pela parte 2 (seguranca 17/12). Antes de ela guardar dado real, nesta ordem: E2-F3-H3 (apagar e recomeçar), E2-F2-H3 (esqueci o PIN), E2-F3-H1 (aviso de limpar o navegador), E2-F3-H2 (cópia); só então o texto 'não guarde nada de verdade' sai.
 
 Condição de segurança (veto/condição do `seguranca`, 17/12)
 - [ ] CONDIÇÃO: a parte 1 pode ir ao ar antes da parte 2 só enquanto o cofre guarda dado de teste (a tela mantém 'Por enquanto, não guarde nada de verdade aqui'); nenhuma história de registro real (E2-F4 em diante) entra antes de a parte 2 ser mergeada e revista pelo seguranca; a parte 2 precisa de freio persistente (não zera ao recarregar), conferência do Date.now() ao voltar (exigência 7) e bloqueio por tempo.
