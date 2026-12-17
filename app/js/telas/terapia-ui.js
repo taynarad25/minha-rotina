@@ -14,6 +14,8 @@ export const ICONE_VOLTAR = '<path d="M15 6l-6 6 6 6"/>';
 export const ICONE_CADEADO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
 // Cadeado aberto: o arco sobe e fica solto do lado direito.
 export const ICONE_CADEADO_ABERTO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/>';
+// Relógio (tela de espera): círculo com os ponteiros.
+export const ICONE_RELOGIO = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 export const ICONE_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 
 // Se abrir/criar demorar mais que isto, o botão troca "Aguarde..." por "Abrindo..." (D52).

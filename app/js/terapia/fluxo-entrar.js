@@ -1,9 +1,13 @@
-// Entrar na aba Terapia com o PIN e trancar (E2-F2-H2, parte 1), como uma máquina simples, SEM tela.
+// Entrar na aba Terapia com o PIN e trancar (E2-F2-H2, partes 1 e 2), como uma máquina simples, SEM tela.
 // A tela (telas/terapia.js e telas/terapia-entrar.js) só desenha o estado atual e chama estas funções.
 //
 // Estados:  trancada -> abrindo -> aberta -> (falha-gravacao) -> trancada
-//           aberta -> trancando -> trancada          (app escondido: grava e tranca; nesse tempo
+//           aberta -> trancando -> trancada          (pagehide ou tempo: grava e tranca; nesse tempo
 //                                                     entrar() responde 'ocupado')
+//           aberta -> trancando -> afastada -> aberta (escondeu o app ou saiu da aba: a terapia sai
+//                                                     da tela, a chave fica; voltar antes de 1 min
+//                                                     não pede o PIN, D55)
+//           afastada -> trancada                     (passou do tempo, ou o relógio andou para trás)
 //           trancada -> esqueci -> trancada          ("Esqueci o PIN: em breve")
 //
 // Regras de segurança (docs/terapia-seguranca.md, exigências 3 a 9):
@@ -11,50 +15,54 @@
 //  - PIN errado tem SEMPRE a mesma mensagem; qualquer outro erro do cofre (inclusive TypeError)
 //    vira outra mensagem FIXA, sem detalhe. O erro original nunca é repassado nem registrado;
 //  - ao trancar, os dados pendentes são gravados ANTES de a chave ser descartada;
+//  - parte 2: o freio (freio.js) manda esperar após 5 erros seguidos, e o bloqueio por tempo
+//    (bloqueio-tempo.js) tranca com 1 min fora ou 10 min parada. Só o erro 'segredo-errado'
+//    conta para o freio; cofre quebrado, TypeError e outros NÃO contam;
 //  - nada aqui usa console, localStorage, sessionStorage, URL ou variável global.
 //
 // O cofre vem de fora (injetado) para o teste poder usar o de verdade ou um de mentira.
 import { validarPin } from './pin-regras.js';
+import { criarBloqueioTempo } from './bloqueio-tempo.js';
 
 // ---------- Textos fixos ----------
 export const MENSAGENS_ENTRAR = {
   incorreto: 'PIN incorreto. Tente de novo.',
   inesperado: 'Não foi possível abrir agora. Tente de novo.',
   trancada: 'A terapia foi trancada.',
-  // Parte 1: só tranca ao sair do app ou da aba. Quando existir o bloqueio por tempo (parte 2),
-  // volta o texto sobre trancar sozinha depois de um tempo sem usar.
-  'trancada-apoio': 'Ela tranca quando você sai do app ou da aba. Digite o PIN para entrar.',
+  'trancada-apoio': 'Ela tranca sozinha depois de um tempo sem usar ou quando você sai do app. Digite o PIN para entrar.',
   'trancada-sem-salvar': 'A terapia foi trancada. Parte do que você escreveu pode não ter sido salva.',
   'ja-existe':
     'Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos.',
   'gravacao-falhou': 'Não foi possível salvar o que você escreveu. A terapia continua aberta.',
   'gravacao-falhou-apoio': 'Se trancar agora, o que não foi salvo pode se perder.',
+  // Parte 2: espera depois de erros seguidos (textos do docs/design.md).
+  'espera-apoio': 'Isso é só uma pausa. Sua terapia está protegida e nada foi apagado.',
+  'espera-fim': 'Pode tentar de novo.',
 };
 
-// ---------- Constantes da PARTE 2 (ainda NÃO usadas; ficam aqui para ter um lugar só) ----------
-// Freio: a cada 5 erros seguidos, espera 30 s, 1 min, 5 min, 15 min (e fica em 15 min).
-export const ERROS_ATE_ESPERAR = 5;
-export const ESPERAS_SEGUNDOS = [30, 60, 300, 900];
-// Bloqueio por tempo (D43): 1 minuto fora do app, 10 minutos parada.
-export const TEMPO_FORA_MS = 60 * 1000;
-export const TEMPO_PARADA_MS = 10 * 60 * 1000;
+// "Mais 2 tentativas antes de esperar." / "Mais 1 tentativa antes de esperar." (singular certo)
+export function textoTentativas(n) {
+  return `Mais ${n} ${n === 1 ? 'tentativa' : 'tentativas'} antes de esperar.`;
+}
 
-// Gancho do freio (parte 2). Hoje não faz nada: sempre deixa tentar.
-// A parte 2 troca por um freio de verdade que guarda os dois números no aparelho.
-export const FREIO_NENHUM = {
-  podeTentar: () => ({ ok: true }),
-  aoErrar: () => {},
-  aoAcertar: () => {},
-};
+// "Muitas tentativas. Tente de novo em 0:30." (a contagem vem pronta, como m:ss)
+export function textoEspera(contagem) {
+  return `Muitas tentativas. Tente de novo em ${contagem}.`;
+}
 
 // "cofre" precisa ter: abrirComPin, trancar, gravarDados.
+// "freio" (freio.js): podeTentar, aoErrar, aoAcertar, tentativasRestantes. A tela sempre passa um.
+// "relogio": { agora, agendar, cancelar } opcionais, só para o teste controlar o tempo.
+// "aoTrancarSozinha": a tela redesenha quando o TEMPO tranca (ninguém tocou em nada).
 // "obterPendente" devolve o objeto que ainda não foi salvo (ou null). Hoje não há campo de
 // texto, então não há pendente; a E2-F4 liga os campos reais aqui (gancho "salvar antes de trancar").
-export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_NENHUM }) {
+export function criarEntrada({ cofre, obterPendente = () => null, freio = null, relogio = {}, aoTrancarSozinha = () => {} }) {
+  const bloqueio = criarBloqueioTempo({ ...relogio, aoVencer: () => trancarPorTempo() });
   let estado = 'trancada';
   let recado = null;        // faixa na tela Entrar: 'trancada' | 'trancada-sem-salvar' | 'ja-existe' | null
   let ocupado = false;      // uma abertura ou um trancar está em andamento (sem clique duplo)
   let esconderNoMeio = false; // o app foi escondido enquanto o PIN era conferido
+  let voltouNoMeio = false;   // voltou ao app enquanto ainda gravava para sair
 
   // Grava o que estiver pendente enquanto a chave ainda está viva (exigência 6).
   // Lança erro se não conseguir; quem chama decide o que fazer.
@@ -66,9 +74,33 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
 
   // Descarta a chave e vai para a tela do PIN.
   function trancarDeVez(novoRecado) {
+    bloqueio.parar(); // o cronômetro não fica vivo depois de trancar
     cofre.trancar();
     estado = 'trancada';
     recado = novoRecado;
+  }
+
+  // Passou do tempo? Então tranca; senão volta a mostrar a terapia aberta.
+  function conferirVolta() {
+    if (bloqueio.voltou() || !bloqueio.estaAtivo()) trancarDeVez('trancada');
+    else estado = 'aberta';
+  }
+
+  // Chamado pelo bloqueio quando o tempo venceu (1 min fora ou 10 min parada).
+  // Salva antes (gancho), descarta a chave e avisa a tela para redesenhar.
+  async function trancarPorTempo() {
+    if (!(estaAberta() || estado === 'afastada')) return; // 'trancando': o afastar() termina o serviço
+    const eraFalha = estado === 'falha-gravacao';
+    estado = 'trancando';
+    let salvou = true;
+    try {
+      await gravarAntesDeTrancar();
+    } catch {
+      salvou = false;
+    }
+    if (estado !== 'trancando') return;
+    trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar');
+    aoTrancarSozinha();
   }
 
   const estaAberta = () => estado === 'aberta' || estado === 'falha-gravacao';
@@ -84,16 +116,17 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
     // PIN digitado. Devolve { ok: true } ou { ok: false, motivo }:
     //   'nao-numerico' | 'tamanho'  (nada foi ao cofre)
     //   'ocupado'                   (já tem uma abertura em andamento: o 2º clique não faz nada)
-    //   'espera'                    (parte 2: o freio mandou esperar)
+    //   'espera'                    (o freio mandou esperar; vem junto "segundos"; o cofre nem foi chamado)
     //   'incorreto'                 (PIN errado)
     //   'inesperado'                (qualquer outro erro do cofre)
     async entrar(pin) {
       if (estado !== 'trancada' || ocupado) return { ok: false, motivo: 'ocupado' };
+      // Em espera, o cofre nem é chamado (o freio vem antes de tudo).
+      const vez = freio ? freio.podeTentar() : { ok: true };
+      if (!vez.ok) return { ok: false, motivo: 'espera', segundos: vez.segundos };
       const valido = typeof pin === 'string' ? validarPin(pin) : { ok: false, motivo: 'tamanho' };
       // Aqui NÃO recusamos PIN "fácil" (isso é só na criação); só o formato.
       if (!valido.ok && valido.motivo !== 'obvio') return { ok: false, motivo: valido.motivo };
-      const vez = freio.podeTentar();
-      if (!vez.ok) return { ok: false, motivo: 'espera', ...vez };
 
       ocupado = true;
       estado = 'abrindo';
@@ -106,13 +139,13 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
         // Só o ErroCofre "segredo-errado" é PIN errado. Todo o resto (TypeError, cofre
         // quebrado, falta de memória...) vira a mesma mensagem fixa, sem detalhe.
         if (erro && erro.name === 'ErroCofre' && erro.codigo === 'segredo-errado') {
-          freio.aoErrar();
+          if (freio) freio.aoErrar();
           return { ok: false, motivo: 'incorreto' };
         }
         return { ok: false, motivo: 'inesperado' };
       }
       ocupado = false;
-      freio.aoAcertar();
+      if (freio) freio.aoAcertar(); // PIN certo zera os erros seguidos
       if (esconderNoMeio) {
         // O app foi escondido enquanto o PIN era conferido: não deixa aberto.
         trancarDeVez('trancada');
@@ -120,6 +153,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
       }
       estado = 'aberta';
       recado = null;
+      bloqueio.iniciar(); // começa a contar os 10 minutos parada
       return { ok: true };
     },
 
@@ -151,8 +185,11 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
 
     // O app foi escondido, a aba foi trocada ou a página está saindo: não dá tempo de perguntar.
     // Tenta salvar e tranca de qualquer jeito; se não salvou, o recado de volta avisa.
+    // (Usado quando a PÁGINA está saindo, pagehide. Esconder o app sem sair da página usa afastar().)
     async aoEsconder() {
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
+      // Já estava afastada (e gravada): a página está saindo, então descarta a chave também.
+      if (estado === 'afastada') { trancarDeVez('trancada'); return; }
       if (!estaAberta()) return;
       // A tela já pode redesenhar como trancada: mudamos o estado ANTES de salvar.
       let salvou = true;
@@ -167,6 +204,46 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
       trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar');
     },
 
+    // O app foi escondido ou ela saiu da aba Terapia, MAS a regra de tempo ainda vale (D43, D55):
+    // a terapia sai da tela na hora (estado 'trancando' e depois 'afastada'), o que estava
+    // pendente é gravado, e a CHAVE continua viva até passar 1 minuto fora. Se não conseguir
+    // gravar, tranca de vez (o recado ao voltar avisa).
+    async afastar() {
+      if (estado === 'abrindo') { esconderNoMeio = true; return; }
+      if (!estaAberta()) return;
+      bloqueio.saiu();
+      const eraFalha = estado === 'falha-gravacao';
+      estado = 'trancando';
+      let salvou = true;
+      try {
+        await gravarAntesDeTrancar();
+      } catch {
+        salvou = false;
+      }
+      if (estado !== 'trancando') return; // algo já trancou no meio (trancarJa)
+      const bom = salvou && !eraFalha;
+      // O tempo venceu enquanto gravava, ou não salvou: tranca agora.
+      if (!bom || !bloqueio.estaAtivo()) { trancarDeVez(bom ? 'trancada' : 'trancada-sem-salvar'); return; }
+      estado = 'afastada';
+      if (voltouNoMeio) { voltouNoMeio = false; conferirVolta(); }
+    },
+
+    // Ela voltou (app visível de novo ou aba Terapia aberta). Confere a hora ANTES de mostrar
+    // qualquer coisa: passou do tempo, ou o relógio andou para trás, tranca.
+    voltar() {
+      if (estado === 'trancando') { voltouNoMeio = true; return; }
+      if (estado !== 'afastada') return;
+      conferirVolta();
+    },
+
+    // Toque ou tecla no app: reinicia a contagem da parada (ou tranca, se o relógio está estranho).
+    tocou() { if (estaAberta()) bloqueio.tocou(); },
+
+    // Quanto falta esperar por causa de erros seguidos: { ok: true } ou { ok: false, segundos }.
+    verEspera: () => (freio ? freio.podeTentar() : { ok: true }),
+    // 2, 1 ou null: tentativas que faltam antes da espera (frase da tela).
+    tentativasRestantes: () => (freio ? freio.tentativasRestantes() : null),
+
     // A página voltou do cache do navegador (pageshow) e a gravação do "esconder" pode ter sido
     // interrompida: não sobra chave aberta. Tranca na hora, sem esperar.
     trancarJa() {
@@ -178,6 +255,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
 
     // Cofre criado em outra aba: o que ela acabou de anotar não vale.
     avisarJaExiste() {
+      bloqueio.parar();
       cofre.trancar();
       estado = 'trancada';
       recado = 'ja-existe';

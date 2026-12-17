@@ -1,5 +1,6 @@
-// Telas de "Entrar na aba Terapia com o PIN" (E2-F2-H2, parte 1): entrar, destrancada
-// (provisória), falha ao salvar e "Esqueci o PIN: em breve". Quem decide qual desenhar é
+// Telas de "Entrar na aba Terapia com o PIN" (E2-F2-H2, partes 1 e 2): entrar (com o aviso de
+// tentativas e a espera por erros seguidos), destrancada (provisória), falha ao salvar e
+// "Esqueci o PIN: em breve". Quem decide qual desenhar é
 // terapia.js; a lógica (PIN certo/errado, trancar, salvar antes) mora em
 // terapia/fluxo-entrar.js (sem tela, testado no Node).
 //
@@ -7,17 +8,24 @@
 //  - o PIN só existe na variável "pin" dentro de enviar() e no campo; o campo é limpo ao terminar;
 //  - qualquer erro mostra uma mensagem FIXA (nunca o erro do cofre); nada vai a console/URL/storage;
 //  - todo texto entra com textContent (via terapia-ui.js).
-import { MENSAGENS_ENTRAR } from '../terapia/fluxo-entrar.js';
+import { MENSAGENS_ENTRAR, textoTentativas, textoEspera } from '../terapia/fluxo-entrar.js';
+import { formatarEspera, falarEspera } from '../terapia/freio.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
-  ICONE_CADEADO, ICONE_CADEADO_ABERTO, MS_ABRINDO,
+  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, MS_ABRINDO,
 } from './terapia-ui.js';
 
 
 // "redesenhar(focar)" pede à terapia.js para desenhar de novo o estado atual.
 export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
+  // Para a contagem da tela de espera (se houver uma rodando). Chamada ao trocar de tela.
+  let pararContagem = null;
+  function limpar() {
+    if (pararContagem) { pararContagem(); pararContagem = null; }
+  }
+
   // Mostra na região o recado guardado (trancada, ja-existe...) ou nada.
   function mostrarRecado(regiao) {
     const r = entrada.obterRecado();
@@ -30,14 +38,71 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     }
   }
 
+  // O recado entra um instante DEPOIS de a região já estar na tela: só assim o leitor de tela
+  // anuncia a mudança (uma região que já nasce cheia pode passar em branco). O campo também
+  // aponta para a região (aria-describedby), então o recado é lido ao receber o foco.
+  function mostrarRecadoDepois(regiao) {
+    setTimeout(() => { if (regiao.isConnected) mostrarRecado(regiao); }, 100);
+  }
+
+  // Tela de espera: caixa com a contagem (escondida do leitor de tela) e uma região só para
+  // leitor que anuncia no começo e no fim, nunca segundo a segundo.
+  // Devolve { caixa, anuncio, iniciar(segundos, aoFim) }.
+  function criarEspera() {
+    const caixa = el('div', 'aviso-pin aviso-espera');
+    caixa.setAttribute('aria-hidden', 'true'); // o que o leitor ouve vem do "anuncio"
+    const textos = el('div', 'textos-aviso');
+    const frase = el('span', '', '');
+    const contagem = el('strong', 'contagem-espera', '');
+    textos.append(frase, contagem);
+    caixa.append(criarIcone(ICONE_RELOGIO, 'icone'), textos);
+    const anuncio = el('div', 'so-leitor');
+    anuncio.setAttribute('role', 'status');
+    anuncio.setAttribute('aria-live', 'polite');
+    anuncio.id = 'anuncio-espera';
+
+    function iniciar(segundos, aoFim) {
+      let atual = segundos;
+      frase.textContent = 'Muitas tentativas. Tente de novo em';
+      contagem.textContent = formatarEspera(atual);
+      // O anúncio entra depois de a região estar na tela (ver mostrarRecadoDepois).
+      setTimeout(() => {
+        if (anuncio.isConnected && contagem.textContent !== '') {
+          anuncio.textContent = textoEspera(falarEspera(atual));
+        }
+      }, 100);
+      // A cada meio segundo confere o relógio; só troca o número quando ele muda.
+      const id = setInterval(() => {
+        if (!caixa.isConnected) { limpar(); return; } // a tela foi trocada
+        const v = entrada.verEspera();
+        if (v.ok) {
+          limpar();
+          frase.textContent = MENSAGENS_ENTRAR['espera-fim'];
+          contagem.textContent = '';
+          anuncio.textContent = MENSAGENS_ENTRAR['espera-fim'];
+          aoFim();
+        } else if (v.segundos !== atual) {
+          atual = v.segundos;
+          contagem.textContent = formatarEspera(atual);
+        }
+      }, 500);
+      pararContagem = () => clearInterval(id);
+    }
+    return { caixa, anuncio, iniciar };
+  }
+
   // Cofre existente e trancado: cadeado, "Terapia protegida", campo do PIN.
+  // Se os erros seguidos pedem espera, a mesma tela vem com a contagem e o campo desligado.
   function desenharEntrar() {
+    limpar();
+    const espera = entrada.verEspera();
+    const esperando = !espera.ok;
     const h1 = criarTitulo('Terapia');
     const regiao = criarRegiaoAviso('aviso-entrar');
-    mostrarRecado(regiao);
+    if (!esperando) mostrarRecadoDepois(regiao);
     const linha = el('p', 'linha-trancada');
     linha.append(criarIcone(ICONE_CADEADO, 'icone-grande'), el('span', '', 'Terapia protegida'));
-    const apoio = el('p', 'texto-apoio', 'Digite seu PIN para entrar.');
+    const apoio = el('p', 'texto-apoio', esperando ? MENSAGENS_ENTRAR['espera-apoio'] : 'Digite seu PIN para entrar.');
     const bloco = criarCampoPin('PIN de 6 números', 'pin-entrar', regiao);
     const campo = bloco.campo;
     const entrar = botao('Entrar', 'botao-salvar botao-largo');
@@ -54,6 +119,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
       }
     });
 
+    // Durante "Aguarde..." tudo desliga; na espera por erros só "Esqueci o PIN" continua ligado.
     function ligar(ligado) {
       campo.disabled = !ligado;
       esqueci.disabled = !ligado;
@@ -81,11 +147,16 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
       ligar(true);
       entrar.textContent = 'Entrar';
       // Mensagens FIXAS: o erro original do cofre nunca chega aqui.
+      if (r.motivo === 'espera' || (r.motivo === 'incorreto' && !entrada.verEspera().ok)) {
+        redesenhar(true); // o 5º erro (ou outra aba) leva à tela de espera
+        return;
+      }
       if (r.motivo === 'incorreto') {
-        regiao.mostrar(MENSAGENS_ENTRAR.incorreto);
+        // Do 3º ao 4º erro, uma 2ª linha diz quantas tentativas faltam (sem dizer nada sobre o PIN).
+        const faltam = entrada.tentativasRestantes();
+        regiao.mostrar(MENSAGENS_ENTRAR.incorreto, faltam ? { apoio: textoTentativas(faltam) } : {});
         campo.classList.add('com-erro');
       } else if (r.motivo !== 'ocupado') {
-        // parte 2: tratar o motivo 'espera' aqui (hoje cai em 'inesperado')
         regiao.mostrar(MENSAGENS_ENTRAR.inesperado);
       }
       campo.focus();
@@ -94,6 +165,18 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
     esqueci.addEventListener('click', () => { entrada.irParaEsqueci(); redesenhar(true); });
 
+    if (esperando) {
+      const painel = criarEspera();
+      ligar(false);
+      esqueci.disabled = false; // "Esqueci o PIN" continua ligado (a H3 decide o resto)
+      secao.append(h1, regiao, painel.caixa, painel.anuncio, linha, apoio, bloco, entrar, esqueci);
+      painel.iniciar(espera.segundos, () => {
+        ligar(true);
+        apoio.remove();
+        campo.focus();
+      });
+      return h1; // o campo está desligado: o foco vai ao título
+    }
     secao.append(h1, regiao, linha, apoio, bloco, entrar, esqueci);
     return campo;
   }
@@ -152,5 +235,5 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     return h1;
   }
 
-  return { desenharEntrar, desenharDestrancada, desenharFalhaGravacao, desenharEsqueci };
+  return { desenharEntrar, desenharDestrancada, desenharFalhaGravacao, desenharEsqueci, limpar };
 }

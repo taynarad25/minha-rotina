@@ -8,10 +8,13 @@
 //  - todo texto entra com textContent (innerHTML só em criarIcone, com desenhos fixos);
 //  - o código nunca é campo de formulário, não tem botão de copiar e não é selecionável;
 //  - sair da aba, esconder o app ou recarregar descarta tudo (o código seguinte é novo);
-//  - esconder o app ou sair da aba TRANCA a terapia (tira o conteúdo da tela e descarta a chave).
+//  - esconder o app ou sair da aba tira o conteúdo da tela NA HORA; a chave só é descartada pela
+//    regra de tempo (1 min fora ou 10 min parada, D43/D55) ou quando a página sai/recarrega;
+//  - a espera por erros seguidos (freio) fica guardada no aparelho (só dois números, freio.js).
 import { criarFluxo, MENSAGENS } from '../terapia/fluxo-criar.js';
 import { criarEntrada } from '../terapia/fluxo-entrar.js';
 import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
+import { criarFreioDoAparelho } from '../terapia/freio.js';
 import * as cofre from '../terapia/cofre.js';
 import { MENSAGENS_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
@@ -37,8 +40,13 @@ export function criarTela({ irParaDia } = {}) {
   // Os passos moram aqui; a tela só liga o cofre de verdade.
   const fluxo = criarFluxo({ criarCofre: cofre.criarCofre, trancar: cofre.trancar });
   // Entrar e trancar. Ainda não há texto da terapia para salvar (a E2-F4 liga aqui o
-  // "obterPendente"); o freio de tentativas e o tempo parado entram na parte 2 (freio=).
-  const entrada = criarEntrada({ cofre });
+  // "obterPendente"). O freio guarda a espera no aparelho; quando o TEMPO tranca sozinho
+  // (ninguém tocou em nada), a tela é redesenhada aqui.
+  const entrada = criarEntrada({
+    cofre,
+    freio: criarFreioDoAparelho(),
+    aoTrancarSozinha: () => desenhar(false),
+  });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
     secao, entrada, irParaDia,
@@ -318,6 +326,8 @@ export function criarTela({ irParaDia } = {}) {
     if (e === 'aberta') return telasEntrar.desenharDestrancada();
     if (e === 'falha-gravacao') return telasEntrar.desenharFalhaGravacao();
     if (e === 'esqueci') return telasEntrar.desenharEsqueci();
+    // Escondida, em outra aba ou gravando para trancar: NADA da terapia fica na tela.
+    if (e === 'afastada' || e === 'trancando') return null;
     return telasEntrar.desenharEntrar(); // trancada, abrindo ou trancando
   }
 
@@ -328,6 +338,7 @@ export function criarTela({ irParaDia } = {}) {
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
     if (cheia) guarda.ligar(); else guarda.desligar();
+    telasEntrar.limpar(); // para a contagem da espera, se estava rodando
     secao.replaceChildren(); // o código, se estava na tela, sai do DOM aqui
     let alvo;
     if (passo === 'explicacao') alvo = desenharExplicacao();
@@ -385,45 +396,88 @@ export function criarTela({ irParaDia } = {}) {
     }
   }
 
-  // Tranca a terapia aberta: o conteúdo some da tela NA HORA (antes de salvar) e a chave é
-  // descartada logo depois de salvar. Ao esconder o app tranca mesmo se salvar falhar.
-  function trancarAoSair() {
-    const trabalho = entrada.aoEsconder(); // o estado muda na hora; a gravação termina depois
+  // ---------- Sair e voltar (esconder o app, trocar de aba) ----------
+  // "Fora" = o app está escondido OU ela está em outra aba do app. A terapia aberta sai da tela
+  // na hora, mas a chave só é descartada pela regra de tempo (1 min fora, D43/D55): voltar
+  // antes disso não pede o PIN. Quem confere a hora ao voltar é o fluxo-entrar.js.
+  let paginaEscondida = false; // o app está escondido (outro app, tela apagada)
+  let abaSaiu = false;         // ela está em outra aba do app
+  let estavaFora = false;
+
+  const terapiaAberta = () => ['aberta', 'falha-gravacao', 'abrindo'].includes(entrada.obterEstado());
+
+  // Tira a terapia da tela agora; a gravação termina depois e a tela se ajusta.
+  function afastarDaTela() {
+    const trabalho = entrada.afastar(); // o estado muda na hora; a gravação termina depois
     desenhar(false);
-    trabalho.then(() => desenhar(false));
+    trabalho.then(() => desenhar(!estavaFora, true));
   }
+  // Olha se passou de "dentro" para "fora" (afasta) ou de "fora" para "dentro" (confere a hora).
+  function conferirPresenca() {
+    const fora = paginaEscondida || abaSaiu;
+    if (fora === estavaFora) return;
+    estavaFora = fora;
+    if (fora) { if (terapiaAberta()) afastarDaTela(); } else entrada.voltar();
+  }
+
+  // Descarta o que estava em andamento e tira a terapia da tela. Usamos 3 avisos do navegador,
+  // porque nem todo aparelho dispara o mesmo.
   function aoEsconderApp() {
+    paginaEscondida = true;
     descartarSeAtivo();
-    const e = entrada.obterEstado();
-    if (e === 'aberta' || e === 'falha-gravacao' || e === 'abrindo') trancarAoSair();
-    else if (!secao.hidden && !fluxo.estaAtivo()) desenhar(false); // esvazia o campo do PIN
+    conferirPresenca();
+    if (!terapiaAberta() && !secao.hidden && !fluxo.estaAtivo()) desenhar(false); // esvazia o campo do PIN
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') aoEsconderApp();
+    if (document.visibilityState === 'hidden') { aoEsconderApp(); return; }
+    // Voltou: confere a hora ANTES de mostrar qualquer coisa (trancou? então vem a tela do PIN).
+    paginaEscondida = false;
+    conferirPresenca();
+    if (!secao.hidden && !fluxo.estaAtivo()) desenhar(true, true);
   });
-  // Ao sair da página (inclusive indo para o cache de "voltar").
-  window.addEventListener('pagehide', aoEsconderApp);
+  // A PÁGINA está saindo (fechar, recarregar, cache de "voltar"): grava e tranca de vez.
+  window.addEventListener('pagehide', () => {
+    descartarSeAtivo();
+    if (terapiaAberta() || entrada.obterEstado() === 'afastada') {
+      const trabalho = entrada.aoEsconder();
+      desenhar(false);
+      trabalho.then(() => desenhar(false));
+    } else if (!secao.hidden && !fluxo.estaAtivo()) {
+      desenhar(false);
+    }
+  });
   // Ao voltar do cache de "voltar/avançar", nada do que estava aberto pode reaparecer.
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     descartarSeAtivo();
     entrada.trancarJa();
+    paginaEscondida = false;
+    estavaFora = abaSaiu;
     desenhar(false);
   });
 
+  // Toque ou tecla em qualquer lugar do app reinicia a contagem dos 10 minutos parada.
+  // Só olhamos que algo aconteceu; nada do que foi digitado é lido aqui.
+  for (const evento of ['pointerdown', 'keydown', 'touchstart']) {
+    document.addEventListener(evento, () => entrada.tocou(), { passive: true, capture: true });
+  }
+
   // Chamado pelo abas.js ao abrir a aba. Não mexe no que está em andamento.
   secao.atualizar = () => {
+    abaSaiu = false;
+    conferirPresenca(); // voltou de outra aba: confere a hora (pode trancar)
     if (fluxo.estaAtivo()) return;
     desenhar(true, true); // se for a tela do PIN, o foco vai ao campo
   };
-  // Chamado pelo abas.js ao sair da aba: descarta PIN e código e TRANCA a terapia aberta.
+  // Chamado pelo abas.js ao sair da aba: descarta PIN e código; a terapia aberta sai da tela
+  // e a chave segue a regra do 1 minuto fora.
   secao.aoSair = () => {
     if (ocupada) return; // a gravação já começou (o código já foi conferido)
     fluxo.cancelar();
-    const e = entrada.obterEstado();
-    if (e === 'aberta' || e === 'falha-gravacao' || e === 'abrindo') { trancarAoSair(); return; }
-    if (e === 'esqueci') entrada.voltarDoEsqueci();
-    desenhar(false);
+    if (entrada.obterEstado() === 'esqueci') entrada.voltarDoEsqueci();
+    abaSaiu = true;
+    conferirPresenca();
+    if (!terapiaAberta()) desenhar(false);
   };
 
   desenhar(false);
