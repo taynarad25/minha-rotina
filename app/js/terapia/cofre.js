@@ -40,6 +40,13 @@ const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB
 // Só para testes: baixa o número de iterações para a suíte rodar rápido.
 // O app NUNCA chama isto; o padrão é 600.000 e o piso é 300.000.
 export function definirIteracoesSoParaTestes({ padrao, minimo }) {
+  // Trava 1: no navegador (onde existe "document") isto nunca pode rodar.
+  if (typeof document !== 'undefined') throw new Error('so para testes');
+  // Trava 2: os números precisam ser inteiros positivos, e o mínimo não passa do padrão.
+  const inteiroPositivo = (n) => Number.isInteger(n) && n > 0;
+  if (!inteiroPositivo(padrao) || !inteiroPositivo(minimo) || minimo > padrao) {
+    throw new Error('iteracoes invalidas');
+  }
   LIMITES.padrao = padrao;
   LIMITES.minimo = minimo;
 }

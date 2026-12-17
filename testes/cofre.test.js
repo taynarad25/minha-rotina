@@ -462,3 +462,21 @@ test('senha com acento: digitada de dois jeitos (NFC e NFD) abre igual', async (
   await cofre.abrirComPin(nfd);
   assert.deepEqual(await cofre.lerDados(), { a: 1 });
 });
+
+test('definirIteracoesSoParaTestes: recusa rodar no navegador e valores invalidos', () => {
+  // Simula o navegador: existe "document".
+  globalThis.document = {};
+  try {
+    assert.throws(() => cofre.definirIteracoesSoParaTestes(RAPIDO));
+  } finally {
+    delete globalThis.document; // restaura
+  }
+  for (const ruim of [
+    { padrao: 0, minimo: 0 }, { padrao: -5, minimo: 1 }, { padrao: 1000, minimo: -1 },
+    { padrao: 1000.5, minimo: 500 }, { padrao: '1000', minimo: 500 },
+    { padrao: 100, minimo: 500 }, { padrao: NaN, minimo: 1 }, {},
+  ]) {
+    assert.throws(() => cofre.definirIteracoesSoParaTestes(ruim), undefined, JSON.stringify(ruim));
+  }
+  cofre.definirIteracoesSoParaTestes(RAPIDO); // valores bons continuam funcionando
+});
