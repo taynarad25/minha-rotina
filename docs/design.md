@@ -271,6 +271,66 @@ Faixa fixa logo acima da barra de abas, em todas as abas e só no navegador (nun
 6. Fim da lista na aba Dia rolada até o fim: "Baixar cópia..." inteiro acima da faixa (mostra o espaço extra).
 7. Depois de "Agora não" ou de instalar: a tela Dia sem faixa, abas no lugar.
 
+## Criar o PIN da terapia e anotar o código (E2-F2-H1, D16, D45, D46, exigências 9 e 10)
+
+Tom: calmo, passo a passo, sem pressa e sem susto. Nada de vermelho, contador de tentativas ou caveira/cadeado dramático. Nunca escrever "inviolável", "ninguém acessa", "criptografia forte" nem "100% seguro". Cores: só os tokens do guia (azul #2F5D8A para ação, #E8EEF4 como fundo de destaque do convite, ⚠ #8A5A12 para atenção, #F1F4F0 para "pronto"). Não usar roxo (é cor de área). Coluna de 720px, cabeçalho "Voltar" 48px + título 24px, botão principal largura total 48px+ no fim da coluna (no celular, sempre visível sem rolar quando couber). Passos 2 a 4, 7 e 8 mantêm a barra de abas; o passo 6 (código) usa tela cheia.
+
+### Componentes novos
+- **Campo de PIN**: UM campo só (não 6 caixas: 6 caixas atrapalham colar, leitor de tela e teclado). Altura 56px, largura total até 320px, texto 24px, `letter-spacing` 0.4em, máscara de pontos (`type="password"`), `inputmode="numeric"`, `pattern="[0-9]*"`, `maxlength="6"`, `autocomplete="off"`, `autocorrect="off"`, `spellcheck="false"`, sem `<form>` com envio (Enter no campo faz o mesmo que o botão). Rótulo real acima, 16px/600. Borda 2px #52606D; foco = anel 3px #2F5D8A; erro = borda 2px #8A5A12 mais ícone ⚠ e texto (nunca só a cor). Acima do campo, 6 marcas de progresso (o, ponto cheio) só decorativas, `aria-hidden`, e abaixo uma linha 16px #52606D "3 de 6 números" (`aria-live` NÃO; só lida ao focar). Sem botão de "mostrar PIN" (ombro). Letra ou espaço digitado: não aparece no campo e mostra o aviso.
+- **Caixa de aviso**: fundo #F1EEE8 ou #E8EEF4, borda 1px #D9D2C7, padding 16px, cantos 12px, ícone ⚠ #8A5A12 + texto 16px #1F2933.
+- **Botão desligado** (só onde o motivo está escrito perto): fundo #D9D2C7, texto #52606D, borda 2px #52606D; nunca some. Para PIN incompleto o botão fica ligado e, se tocado, explica (como o Salvar das áreas); desligado só durante "Aguarde...".
+
+### Quadros (10)
+
+**1. Aba Terapia, sem cofre**. Título 24px "Terapia". Texto 18px: "Um lugar só seu para anotar como você está e o que levar para a sessão." Texto 16px #52606D: "Antes de começar, vamos proteger com um PIN." Botão principal "Proteger minha terapia" (1 toque, largura total, 48px+). Nada de "Em breve". Sem contadores nem mensagem de culpa.
+
+**2. Antes do PIN** (cabeçalho "Voltar", título 24px "Como funciona a proteção"). Quatro blocos curtos de 16px (título 18px/600 + 1 frase), ícone 24px à esquerda, sem ilustração:
+- "O PIN": "É uma senha de 6 números, só sua. Você vai digitá-lo para abrir a terapia."
+- "O que ele protege": "Sua terapia fica protegida por PIN e criptografia no aparelho. O PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador."
+- "O código de recuperação": "Depois do PIN, você vai anotar um código no papel. Ele serve se você esquecer o PIN ou trocar de celular."
+- "Se perder os dois": "Sem o PIN, sem o código e sem uma cópia, a terapia não pode ser recuperada. Por isso o papel é importante."
+Botão principal "Continuar"; abaixo, botão secundário "Agora não" (volta à aba, nada gravado). Foco inicial no título (tabindex -1).
+
+**3. Criar o PIN** (título "Escolha seu PIN"). Texto 16px: "Use 6 números que você lembre, mas que outra pessoa não adivinhe." Campo "PIN de 6 números". Botão "Continuar". Estados:
+- Vazio: foco no campo, teclado numérico abre; "0 de 6 números".
+- Digitando: pontos, "4 de 6 números".
+- Incompleto ao tocar Continuar: mensagem fixa abaixo do campo (`role="status"`), ⚠: "O PIN precisa ter 6 números." Foco volta ao campo.
+- Letra, espaço ou colado inválido: "Use só números, sem letras nem espaços." (o campo fica só com os dígitos aceitos; colado que não seja 6 números é recusado e o campo é limpo).
+- PIN óbvio: ⚠ "Esse PIN é fácil de adivinhar (como 123456 ou 000000). Escolha outro, com números menos em sequência ou repetidos." Sem culpa, o campo é limpo, foco nele.
+- Botão "Voltar" do cabeçalho: volta ao quadro 2, descarta o que digitou.
+
+**4. Confirmar o PIN** (título "Digite o PIN de novo"). Texto 16px: "Só para ter certeza." Campo "Repita o PIN". Botão "Continuar". Erro (`role="status"`, ⚠): "Os dois PINs são diferentes. Tente de novo." Campo limpo, foco nele. "Voltar" leva ao quadro 3 com os dois campos vazios.
+
+**5. Aguarde / Abrindo**. Depois de Continuar no quadro 4: botão vira desligado com texto "Aguarde..." (se a medição passar de ~1 s, "Abrindo..."); campo e Voltar desligados; `aria-live="polite"` lê o texto. Sem barra de progresso, sem animação obrigatória, sem som. Dura pouco; não troca de tela.
+
+**6. Código de recuperação (tela cheia)**. Cobre também a barra de abas (sem abas, sem "Voltar" solto: ver abaixo), fundo #FAF7F2, rolagem vertical se precisar, `padding-bottom` com `env(safe-area-inset-bottom)`; o botão fica no fim da rolagem (no celular baixo, fixo embaixo com fundo para não cobrir texto). Ordem:
+- Título 24px: "Seu código de recuperação".
+- Texto 16px: "Anote este código no papel, agora. Guarde como guarda um documento importante. Quem tiver o código abre sua terapia sem o PIN."
+- Caixa de código: cartão branco, borda 2px #1F2933, padding 16px. 6 grupos de 4 caracteres, 2 colunas x 3 linhas (no celular), em 1 linha de 6 no notebook se couber; fonte `ui-monospace`, 28px/700, `letter-spacing` 0.12em, #1F2933; cada grupo com o número pequeno "1" a "6" em 14px #52606D acima (ajuda a copiar para o papel sem pular). `user-select: none`, `-webkit-touch-callout: none`, não é campo de formulário, sem botão de copiar, baixar, compartilhar ou imprimir (não desenhar nenhum). Alfabeto sem 0, O, 1, I: não aparece confusão.
+- Caixa de aviso (⚠) em destaque, 16px/600: "Sem o PIN, sem o código e sem cópia, a terapia não se recupera." Linha abaixo, 16px: "Não tire print nem salve no celular. Este código aparece só esta vez."
+- Botão principal "Anotei, continuar" (largura total, 48px+).
+- Sair: link-botão secundário 48px "Cancelar e voltar" abaixo do principal. Toque abre pergunta curta na própria tela (folha): "Sair sem proteger? Nada foi guardado e este código será descartado." Botões "Continuar aqui" (foco) e "Sair". Esc/Voltar do aparelho = mesma pergunta.
+- Foco inicial: título. Leitor de tela: a caixa tem `role="group"` com `aria-label="Código de recuperação, 6 grupos de 4 caracteres"`; cada grupo é um elemento com `aria-label` "Grupo 1: A, B, C, D" (letras separadas por vírgula; sem ler o código inteiro de uma vez). Trocar de aba, esconder o app ou recarregar: descarta tudo (código novo se ela recomeçar).
+
+**7. Digitar o código de volta** (título "Digite o código para conferir", tela com abas ocultas como a 6). Texto 16px: "Olhe o papel e digite o código aqui. Assim sabemos que você o anotou certo." Campo "Código de recuperação" (1 campo, 56px, `type="text"`, `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="characters"`, `spellcheck="false"`, `maxlength="40"`, fonte monospace 22px, `text-transform: uppercase`; aceita espaços e hífens e ignora na conferência; sem `name` que sugira senha). Linha de apoio 16px #52606D: "Pode digitar com ou sem espaços." Botão principal "Confirmar código". Estados: foco (anel 3px), erro (⚠ #8A5A12, `role="status"`): "Esse código não confere. Confira o papel e tente de novo." (sem dizer qual caractere; o campo mantém o texto para ela corrigir). Botão secundário "Voltar": abre folha "Voltar e recomeçar?" com texto "Se você voltar, vamos criar um código novo e este deixa de valer. Anote o novo no papel." Botões "Continuar digitando" (foco) e "Voltar e recomeçar" (neutro, nunca vermelho). O código não aparece mais na tela (nó removido do DOM do quadro 6).
+
+**8. Falha ao proteger**. Depois de confirmar o código, se a gravação falhar: volta para a mesma tela com caixa de aviso fixa (`role="status"`, ⚠ #8A5A12): "Não foi possível proteger agora. Nada foi gravado. Tente de novo." Botão principal "Tentar de novo" (repete a criação com o que já está na memória, sem pedir tudo de novo) e secundário "Cancelar", que descarta e volta à aba Terapia. Sem detalhe técnico.
+
+**9. Terapia protegida** (provisória; some quando vier a H2/registro). Título 24px "Terapia protegida" com ✓ (ícone, não só cor), fundo #F1F4F0. Texto 16px: "Sua terapia agora está protegida por PIN e criptografia no aparelho. Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui." Botão "Ir para o Dia" (secundário, 1 toque). O código foi removido da tela; o foco vai ao título. Sem confete, sem comemoração.
+
+**10. Aba com cofre existente e trancada** (provisória até a E2-F2-H2). Título "Terapia", ícone de cadeado 24px + texto 18px "Terapia protegida". Texto 16px #52606D: "Entrar com o PIN chega em breve." Nenhum botão de criar nem de sobrescrever. Sem contagem, sem data de sessão.
+
+### Toques e acessibilidade
+- Criar PIN: aba Terapia (1), Proteger minha terapia (2), Continuar na explicação (3), PIN e Continuar (4), repetir e Continuar (5), Anotei, continuar (6), digitar o código e Confirmar (7), digitando mais o PIN duas vezes e o código.
+- Cada passo: foco no título ou no primeiro campo (campo se o passo é só digitar). Erros e "Aguarde..." em `aria-live="polite"`; erro no campo ligado por `aria-describedby`. Rótulos reais (`label`), sem placeholder como rótulo. Enter ativa o botão do passo. Esc = Voltar do passo (quadro 6 e 7 perguntam).
+- Alvos 48px ou mais; botões empilhados com 12px; texto mínimo 16px (14px só no número do grupo, com o grupo já falado no rótulo).
+- Textos sempre via `textContent`. O artefato deve mostrar o PIN só como pontos e o código de exemplo claramente falso (ex.: "ABCD EFGH JKLM NPQR STUV WXYZ"), sem confundir com um real.
+- O que NÃO mostrar: promessas de inviolável, contagem de tentativas, cores fortes, frase que culpe ("você deveria ter..."), código em campo selecionável, botão de copiar, PIN em texto aberto.
+- E-ink futuro: sem animação; passo e erros já são texto; grupo de código com número de grupo em texto.
+
+### Quadros para o artefato
+1 aba Terapia sem cofre; 2 explicação; 3a PIN vazio e digitando, 3b PIN óbvio e tamanho/letras (lado a lado); 4 confirmar com erro "diferentes"; 5 "Aguarde..." e "Abrindo..."; 6 código em tela cheia (celular) e versão larga (notebook), mais a pergunta de sair; 7 digitar o código com erro e a folha "Voltar e recomeçar?"; 8 falha com "Tentar de novo"; 9 Terapia protegida; 10 aba trancada.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
@@ -296,6 +356,7 @@ O app abre direto na aba Dia. Ordem na tela: cabeçalho com a data, tarefas e ro
 | Remover área com tarefas | 4 (Gerenciar, Remover, escolher manter ou apagar); sem tarefas, 2 |
 | Instalar o app pelo convite | 1 (botão "Instalar") mais a confirmação do navegador; "Agora não" = 1 |
 | Abrir a terapia | 1 (aba Terapia; PIN depois) |
+| Proteger a terapia (criar PIN e anotar o código) | 7 toques de botão (Proteger, Continuar, Continuar, Continuar, Anotei, Confirmar), mais digitar o PIN 2 vezes e o código |
 
 ## Versão e-ink (futura)
 
