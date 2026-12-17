@@ -39,4 +39,7 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `mensagem-hoje-vazio.test.js`: mensagem do bloco Hoje sem pendentes ("Tudo feito por hoje." ou "Nada para hoje.").
 - `armazenamento.test.js`: dados que permanecem ao reler, "tudo ou nada" quando a gravação falha, tarefas antigas sem `feitaEm`, e terapia e backup intocados.
 - `areas.test.js`: áreas (D41 e D24): nomes (vazio, 60 e 61 letras, repetido com acento, caixa e espaços, "Sem área" reservado), cor e ícone hostis (`__proto__` etc.), visual das áreas antigas, primeira cor livre, contar uso, remover (manter ou apagar, tudo ou nada com falha simulada), exportar e restaurar, e o visual mostrado na tela.
+- `cofre.test.js`: cofre da terapia (E2-F1-H1): vetores, ida e volta, IV novo a cada gravação, PIN errado, trocar PIN e código sem perder dados, envelope adulterado ou com iterações fora da faixa, gravação atômica, varredura do armazenamento sem PIN, código nem texto da terapia, e nenhuma saída de console.
+- `recuperacao.test.js`: gerador do código de recuperação (tamanho, alfabeto de 32 letras, sem viés, normalização).
+- `varredura-html.test.js`: falha se aparecer `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` ou `new Function` no app (só os ícones fixos estão liberados, em lista).
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.
