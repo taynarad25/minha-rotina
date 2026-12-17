@@ -16,6 +16,9 @@ export const ICONE_CADEADO = '<rect x="5" y="11" width="14" height="9" rx="2"/><
 export const ICONE_CADEADO_ABERTO = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/>';
 export const ICONE_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 
+// Se abrir/criar demorar mais que isto, o botão troca "Aguarde..." por "Abrindo..." (D52).
+export const MS_ABRINDO = 1000;
+
 // Cria um elemento com classe e texto (sempre textContent).
 export function el(tag, classe, texto) {
   const e = document.createElement(tag);
@@ -34,6 +37,14 @@ export function botao(texto, classe) {
 export function criarTitulo(texto) {
   const h1 = el('h1', 'titulo-terapia', texto);
   h1.tabIndex = -1;
+  return h1;
+}
+
+// Título com ícone grande na frente (telas "Terapia protegida").
+export function criarTituloComIcone(icone, texto) {
+  const h1 = criarTitulo('');
+  h1.append(criarIcone(icone, 'icone-grande'), el('span', '', texto));
+  h1.className = 'titulo-terapia titulo-com-icone';
   return h1;
 }
 

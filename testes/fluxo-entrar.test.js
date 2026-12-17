@@ -292,3 +292,52 @@ test('nada de PIN, código nem texto da terapia em storage, e nenhuma saída de 
   }
   assert.deepEqual([...falso.memoria.keys()], [TERAPIA]); // só o envelope cifrado
 });
+
+// ---------- Corridas: app escondido no meio de uma operação (revisão do arquiteto) ----------
+
+test('esconder o app durante a gravação de "Trancar agora": fica trancada com o recado de não salvo', async () => {
+  const pendentes = []; // cada gravação (a do "Trancar agora" e a do "esconder") fica esperando
+  const c = cofreFalso(async () => {});
+  c.gravarDados = () => new Promise((_, no) => { pendentes.push(no); });
+  const e = criarEntrada({ cofre: c, obterPendente: () => ({ x: 1 }) });
+  await e.entrar(PIN);
+  const trancando = e.trancarAgora();           // fica esperando a gravação
+  const escondendo = e.aoEsconder();            // o app é escondido no meio
+  assert.equal(e.obterEstado(), 'trancando');
+  pendentes.forEach((no) => no(new Error('x')));  // as gravações falham
+  assert.deepEqual(await trancando, { ok: false, motivo: 'ocupado' });
+  await escondendo;
+  // Não pode voltar para 'falha-gravacao' nem 'aberta', e o recado não pode ser apagado.
+  assert.equal(e.obterEstado(), 'trancada');
+  assert.equal(e.obterRecado(), 'trancada-sem-salvar');
+  assert.equal(c.chamadas.trancar, 1);
+});
+
+test('esconder durante a gravação de "Trancar agora" que dá certo: não tranca duas vezes', async () => {
+  const pendentes = [];
+  const c = cofreFalso(async () => {});
+  c.gravarDados = () => new Promise((ok) => { pendentes.push(ok); });
+  const e = criarEntrada({ cofre: c, obterPendente: () => ({ x: 1 }) });
+  await e.entrar(PIN);
+  const trancando = e.trancarAgora();
+  const escondendo = e.aoEsconder();
+  pendentes.forEach((ok) => ok());
+  assert.equal((await trancando).ok, false);
+  await escondendo;
+  assert.equal(e.obterEstado(), 'trancada');
+  assert.equal(e.estaAberta(), false);
+});
+
+test('trancarJa durante "abrindo": o entrar() termina trancado, nunca aberto', async () => {
+  let liberar;
+  const c = cofreFalso(() => new Promise((ok) => { liberar = ok; }));
+  const e = criarEntrada({ cofre: c });
+  const a = e.entrar(PIN);
+  e.trancarJa();
+  assert.equal(e.obterEstado(), 'abrindo'); // quem tranca é o entrar(), ao terminar
+  liberar();
+  assert.equal((await a).motivo, 'escondido');
+  assert.equal(e.obterEstado(), 'trancada');
+  assert.equal(e.estaAberta(), false);
+  assert.equal(c.chamadas.trancar, 1);
+});

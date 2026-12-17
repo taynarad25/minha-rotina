@@ -18,8 +18,8 @@ import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 import { criarTelasEntrar } from './terapia-entrar.js';
 import {
-  el, botao, criarTitulo, criarVoltar, criarRegiaoAviso, criarCampoPin,
-  ICONE_AVISO, ICONE_CADEADO, ICONE_CHECK,
+  el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
+  ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
 } from './terapia-ui.js';
 
 // Desenhos fixos só da explicação (traço simples, como os outros ícones do app).
@@ -29,9 +29,6 @@ const ICONES_BLOCOS = {
   codigo: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
   perda: '<path d="M12 3L2 20h20z"/><path d="M12 10v4.5M12 17v.5"/>',
 };
-
-// Se criar o cofre demorar mais que isto, o botão troca "Aguarde..." por "Abrindo...".
-const MS_ABRINDO = 1000;
 
 export function criarTela({ irParaDia } = {}) {
   const secao = document.createElement('section');
@@ -243,9 +240,7 @@ export function criarTela({ irParaDia } = {}) {
   // 9. Terapia protegida (provisório).
   function desenharPronta() {
     const caixa = el('div', 'caixa-pronta');
-    const h1 = criarTitulo('');
-    h1.append(criarIcone(ICONE_CHECK, 'icone-grande'), el('span', '', 'Terapia protegida'));
-    h1.className = 'titulo-terapia titulo-com-icone';
+    const h1 = criarTituloComIcone(ICONE_CHECK, 'Terapia protegida');
     const texto = el('p', 'texto-apoio',
       'Sua terapia agora está protegida por PIN e criptografia no aparelho. Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui.');
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');

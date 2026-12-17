@@ -2,6 +2,8 @@
 // A tela (telas/terapia.js e telas/terapia-entrar.js) só desenha o estado atual e chama estas funções.
 //
 // Estados:  trancada -> abrindo -> aberta -> (falha-gravacao) -> trancada
+//           aberta -> trancando -> trancada          (app escondido: grava e tranca; nesse tempo
+//                                                     entrar() responde 'ocupado')
 //           trancada -> esqueci -> trancada          ("Esqueci o PIN: em breve")
 //
 // Regras de segurança (docs/terapia-seguranca.md, exigências 3 a 9):
@@ -12,7 +14,7 @@
 //  - nada aqui usa console, localStorage, sessionStorage, URL ou variável global.
 //
 // O cofre vem de fora (injetado) para o teste poder usar o de verdade ou um de mentira.
-import { TAMANHO_PIN, validarPin } from './pin-regras.js';
+import { validarPin } from './pin-regras.js';
 
 // ---------- Textos fixos ----------
 export const MENSAGENS_ENTRAR = {
@@ -127,10 +129,14 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
         await gravarAntesDeTrancar();
       } catch {
         ocupado = false;
+        // Se o app foi escondido durante a gravação, o aoEsconder() já cuidou de tudo
+        // (estado 'trancando'/'trancada' e o recado): não sobrescrever.
+        if (!estaAberta()) return { ok: false, motivo: 'ocupado' };
         estado = 'falha-gravacao'; // continua aberta; a tela mostra "Tentar salvar de novo"
         return { ok: false, motivo: 'gravacao' };
       }
       ocupado = false;
+      if (!estaAberta()) return { ok: false, motivo: 'ocupado' }; // idem: já foi trancada por fora
       trancarDeVez(null); // ela mesma trancou: sem faixa de recado
       return { ok: true };
     },
@@ -163,6 +169,8 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = FREIO_
     // interrompida: não sobra chave aberta. Tranca na hora, sem esperar.
     trancarJa() {
       if (estado === 'trancada' || estado === 'esqueci') return;
+      // Abrindo: o entrar() ainda vai terminar e poria 'aberta'. Deixa ele trancar ao acabar.
+      if (estado === 'abrindo') { esconderNoMeio = true; return; }
       trancarDeVez('trancada-sem-salvar');
     },
 

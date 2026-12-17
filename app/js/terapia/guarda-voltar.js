@@ -26,6 +26,8 @@ export function criarGuardaVoltar({ historico, aoVoltar }) {
     ligar() {
       if (!ativa) colocar();
     },
+    // AVISO: desligar() usa history.back(), que é ASSÍNCRONO. Se chamar ligar() logo em seguida,
+    // o back atrasado pode remover a entrada NOVA. Evite desligar() + ligar() imediatos.
     // Desliga: tira a nossa entrada do histórico sem avisar a tela.
     desligar() {
       if (!ativa) return;

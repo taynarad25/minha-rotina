@@ -11,12 +11,10 @@ import { MENSAGENS_ENTRAR } from '../terapia/fluxo-entrar.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import {
-  el, botao, criarTitulo, criarVoltar, criarRegiaoAviso, criarCampoPin,
-  ICONE_CADEADO, ICONE_CADEADO_ABERTO,
+  el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
+  ICONE_CADEADO, ICONE_CADEADO_ABERTO, MS_ABRINDO,
 } from './terapia-ui.js';
 
-// Se abrir demorar mais que isto, o botão troca "Aguarde..." por "Abrindo..." (D52).
-const MS_ABRINDO = 1000;
 
 // "redesenhar(focar)" pede à terapia.js para desenhar de novo o estado atual.
 export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
@@ -47,6 +45,8 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     const esqueci = botao('Esqueci o PIN', 'botao-link');
 
     // A faixa some quando ela começa a digitar (menos o aviso de "só números").
+    // Atenção: o campo (terapia-ui.js) trata a tecla ANTES de nós; se ele acabou de mostrar o
+    // aviso "só números" na região, esse texto é exatamente MENSAGENS_PIN['nao-numerico'] e fica.
     campo.addEventListener('input', () => {
       if (regiao.textContent !== MENSAGENS_PIN['nao-numerico']) {
         regiao.mostrar('');
@@ -85,6 +85,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
         regiao.mostrar(MENSAGENS_ENTRAR.incorreto);
         campo.classList.add('com-erro');
       } else if (r.motivo !== 'ocupado') {
+        // parte 2: tratar o motivo 'espera' aqui (hoje cai em 'inesperado')
         regiao.mostrar(MENSAGENS_ENTRAR.inesperado);
       }
       campo.focus();
@@ -100,9 +101,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
   // Aberta (provisória até a E2-F4 trazer os registros).
   function desenharDestrancada() {
     const caixa = el('div', 'caixa-pronta');
-    const h1 = criarTitulo('');
-    h1.append(criarIcone(ICONE_CADEADO_ABERTO, 'icone-grande'), el('span', '', 'Terapia protegida'));
-    h1.className = 'titulo-terapia titulo-com-icone';
+    const h1 = criarTituloComIcone(ICONE_CADEADO_ABERTO, 'Terapia protegida');
     const texto = el('p', 'texto-apoio', 'Você entrou. Registrar o dia chega nas próximas etapas.');
     const aviso = criarRegiaoAviso('aviso-destrancada');
     aviso.mostrar('Por enquanto, não guarde nada de verdade aqui.');
@@ -122,9 +121,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
   // Não deu para salvar antes de trancar: a terapia continua aberta e ela escolhe.
   function desenharFalhaGravacao() {
     const caixa = el('div', 'caixa-pronta');
-    const h1 = criarTitulo('');
-    h1.append(criarIcone(ICONE_CADEADO_ABERTO, 'icone-grande'), el('span', '', 'Terapia protegida'));
-    h1.className = 'titulo-terapia titulo-com-icone';
+    const h1 = criarTituloComIcone(ICONE_CADEADO_ABERTO, 'Terapia protegida');
     const aviso = criarRegiaoAviso('aviso-gravacao');
     aviso.mostrar(MENSAGENS_ENTRAR['gravacao-falhou'], { forte: true });
     const apoio = el('p', 'texto-apoio', MENSAGENS_ENTRAR['gravacao-falhou-apoio']);
