@@ -174,3 +174,22 @@ test('formato da contagem: m:ss e frase para leitor de tela', () => {
   assert.equal(falarEspera(300), '5 minutos');
   assert.equal(falarEspera(900), '15 minutos');
 });
+
+test('falha de gravação usa a memória; com a gravação funcionando, o disco manda (outra aba acertou)', () => {
+  const rel = relogioFalso();
+  const m = new Map();
+  let quebrar = true;
+  const arm = {
+    getItem: (c) => (m.has(c) ? m.get(c) : null),
+    setItem: (c, v) => { if (quebrar) throw new Error('cheio'); m.set(c, v); },
+    removeItem: (c) => { m.delete(c); },
+  };
+  const freio = criarFreio({ armazenamento: arm, agora: rel.agora });
+  errar(freio, 5); // não grava: só memória
+  assert.equal(freio.podeTentar().ok, false);
+  quebrar = false;
+  freio.aoErrar(); // 6º erro grava no disco e a memória é descartada
+  assert.equal(JSON.parse(m.get(CHAVE_FREIO)).erros, 6);
+  m.clear();       // "outra aba acertou": o disco foi zerado
+  assert.deepEqual(freio.podeTentar(), { ok: true });
+});

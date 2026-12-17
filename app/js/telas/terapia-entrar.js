@@ -73,7 +73,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
       }, 100);
       // A cada meio segundo confere o relógio; só troca o número quando ele muda.
       const id = setInterval(() => {
-        if (!caixa.isConnected) { limpar(); return; } // a tela foi trocada
+        if (!caixa.isConnected) { clearInterval(id); return; } // a tela foi trocada
         const v = entrada.verEspera();
         if (v.ok) {
           limpar();

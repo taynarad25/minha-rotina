@@ -20,6 +20,11 @@
 //    conta para o freio; cofre quebrado, TypeError e outros NÃO contam;
 //  - nada aqui usa console, localStorage, sessionStorage, URL ou variável global.
 //
+// Quem usa o quê (a tela chama cada um em um momento):
+//   afastar         = visibilitychange (app escondido) e saída da aba Terapia
+//   aoEsconder      = pagehide (a página está saindo de vez)
+//   trancarPorTempo = o cronômetro do bloqueio-tempo.js (1 min fora ou 10 min parada)
+//
 // O cofre vem de fora (injetado) para o teste poder usar o de verdade ou um de mentira.
 import { validarPin } from './pin-regras.js';
 import { criarBloqueioTempo } from './bloqueio-tempo.js';
@@ -63,6 +68,13 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
   let ocupado = false;      // uma abertura ou um trancar está em andamento (sem clique duplo)
   let esconderNoMeio = false; // o app foi escondido enquanto o PIN era conferido
   let voltouNoMeio = false;   // voltou ao app enquanto ainda gravava para sair
+  const estaAberta = () => estado === 'aberta' || estado === 'falha-gravacao';
+
+  // Zera os avisos "no meio" para uma flag velha nunca vazar para a próxima saída.
+  function reiniciarFlags() {
+    esconderNoMeio = false;
+    voltouNoMeio = false;
+  }
 
   // Grava o que estiver pendente enquanto a chave ainda está viva (exigência 6).
   // Lança erro se não conseguir; quem chama decide o que fazer.
@@ -75,6 +87,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
   // Descarta a chave e vai para a tela do PIN.
   function trancarDeVez(novoRecado) {
     bloqueio.parar(); // o cronômetro não fica vivo depois de trancar
+    reiniciarFlags();
     cofre.trancar();
     estado = 'trancada';
     recado = novoRecado;
@@ -82,6 +95,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
 
   // Passou do tempo? Então tranca; senão volta a mostrar a terapia aberta.
   function conferirVolta() {
+    // "!estaAtivo()": o cronômetro já venceu e desligou o bloqueio, então não há o que conferir: tranca.
     if (bloqueio.voltou() || !bloqueio.estaAtivo()) trancarDeVez('trancada');
     else estado = 'aberta';
   }
@@ -102,8 +116,6 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar');
     aoTrancarSozinha();
   }
-
-  const estaAberta = () => estado === 'aberta' || estado === 'falha-gravacao';
 
   return {
     obterEstado: () => estado,
@@ -211,6 +223,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     async afastar() {
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
       if (!estaAberta()) return;
+      voltouNoMeio = false; // começa limpo: só vale um "voltei" que chegar durante ESTA gravação
       bloqueio.saiu();
       const eraFalha = estado === 'falha-gravacao';
       estado = 'trancando';
@@ -256,6 +269,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     // Cofre criado em outra aba: o que ela acabou de anotar não vale.
     avisarJaExiste() {
       bloqueio.parar();
+      reiniciarFlags();
       cofre.trancar();
       estado = 'trancada';
       recado = 'ja-existe';

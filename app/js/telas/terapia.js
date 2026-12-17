@@ -45,7 +45,10 @@ export function criarTela({ irParaDia } = {}) {
   const entrada = criarEntrada({
     cofre,
     freio: criarFreioDoAparelho(),
-    aoTrancarSozinha: () => desenhar(false),
+    aoTrancarSozinha: () => {
+      // Trancou pelo tempo: se a página está visível, leva o foco ao campo do PIN.
+      desenhar(document.visibilityState !== 'hidden', true);
+    },
   });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
@@ -328,7 +331,7 @@ export function criarTela({ irParaDia } = {}) {
     if (e === 'esqueci') return telasEntrar.desenharEsqueci();
     // Escondida, em outra aba ou gravando para trancar: NADA da terapia fica na tela.
     if (e === 'afastada' || e === 'trancando') return null;
-    return telasEntrar.desenharEntrar(); // trancada, abrindo ou trancando
+    return telasEntrar.desenharEntrar(); // trancada ou abrindo
   }
 
   // Redesenha o passo atual. "focar" leva o foco ao título ou ao primeiro campo.

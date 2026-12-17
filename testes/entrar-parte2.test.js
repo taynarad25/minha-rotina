@@ -295,3 +295,62 @@ test('o temporizador de tempo não guarda nem expõe nada da terapia', () => {
     .split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.ok(!/console|localStorage|sessionStorage|pin|dados|cofre/i.test(fonte), 'só horas, nada de PIN, dados ou cofre');
 });
+
+// ---------- Flag "voltou no meio" não pode ficar presa ----------
+
+// Cofre de verdade, mas a gravação só termina quando o teste manda (para controlar o "meio").
+function cofreSegurado() {
+  const g = { segurar: false, soltar: [] };
+  return {
+    g,
+    abrirComPin: (pin) => cofre.abrirComPin(pin),
+    trancar: () => cofre.trancar(),
+    gravarDados: (d) => (g.segurar
+      ? new Promise((ok) => g.soltar.push(() => ok(cofre.gravarDados(d))))
+      : cofre.gravarDados(d)),
+  };
+}
+const soltarTudo = (g) => { g.segurar = false; g.soltar.splice(0).forEach((f) => f()); };
+
+test('o cronômetro de 1 min tranca durante a gravação e o voltar() chega no meio: a flag não vaza', async () => {
+  await cofreNovo();
+  const k = cofreSegurado();
+  const m = montar({ cofreUsado: k, obterPendente: () => ({ nota: 'x' }) });
+  assert.deepEqual(await m.e.entrar(PIN), { ok: true });
+  await m.e.afastar();
+  assert.equal(m.e.obterEstado(), 'afastada');
+  k.g.segurar = true;
+  m.rel.passar(TEMPO_FORA_MS);          // o cronômetro dispara: 'trancando', gravando
+  assert.equal(m.e.obterEstado(), 'trancando');
+  m.e.voltar();                         // chegou no meio da gravação (liga a flag)
+  k.g.segurar = false;
+  soltarTudo(k.g);
+  for (let i = 0; i < 200 && m.e.obterEstado() === 'trancando'; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.equal(m.e.obterEstado(), 'trancada');
+  // Entra de novo, sai e volta com menos de 1 min: a flag velha não pode reabrir sozinha.
+  assert.deepEqual(await m.e.entrar(PIN), { ok: true });
+  await m.e.afastar();
+  assert.equal(m.e.obterEstado(), 'afastada', 'sem flag velha, continua afastada até ela voltar');
+  m.rel.passar(TEMPO_FORA_MS);          // a regra de 1 min fora continua valendo
+  for (let i = 0; i < 200 && m.e.obterEstado() === 'trancando'; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.equal(m.e.obterEstado(), 'trancada');
+  assert.equal(cofre.estaAberto(), false);
+});
+
+test('o cronômetro vence durante a gravação do afastar() e o voltar() chega no meio: tranca e não vaza', async () => {
+  await cofreNovo();
+  const k = cofreSegurado();
+  const m = montar({ cofreUsado: k, obterPendente: () => ({ nota: 'y' }) });
+  assert.deepEqual(await m.e.entrar(PIN), { ok: true });
+  k.g.segurar = true;
+  const saindo = m.e.afastar();
+  m.rel.passar(TEMPO_FORA_MS);          // vence durante a gravação
+  m.e.voltar();                         // e o voltar chega no meio
+  soltarTudo(k.g);
+  await saindo;
+  assert.equal(m.e.obterEstado(), 'trancada');
+  assert.deepEqual(await m.e.entrar(PIN), { ok: true });
+  await m.e.afastar();
+  assert.equal(m.e.obterEstado(), 'afastada', 'a flag velha não reabre a terapia');
+  m.e.trancarJa();
+});

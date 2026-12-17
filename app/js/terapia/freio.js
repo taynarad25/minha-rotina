@@ -77,14 +77,19 @@ export function criarFreio({ armazenamento, agora = () => Date.now() }) {
 
   function ler() {
     const guardado = lerGuardado(armazenamento);
-    // Vale o mais "freado" entre o armazenamento e a memória desta página.
+    // 'memoria' só existe se a última gravação FALHOU; aí vale o mais "freado" dos dois.
+    // Com a gravação funcionando, o disco manda (assim "outra aba acertou" volta a valer).
     if (memoria && memoria.erros > guardado.erros) return { ...memoria };
     return guardado;
   }
 
   function gravar(estado) {
-    memoria = { ...estado };
-    try { armazenamento.setItem(CHAVE_FREIO, JSON.stringify(estado)); } catch { /* sem espaço: fica só na memória */ }
+    try {
+      armazenamento.setItem(CHAVE_FREIO, JSON.stringify(estado));
+      memoria = null; // gravou: o disco é a verdade
+    } catch {
+      memoria = { ...estado }; // sem espaço: fica só na memória desta página
+    }
   }
 
   // Relógio voltou para trás (ou número absurdo): a espera vale inteira a partir de agora.
