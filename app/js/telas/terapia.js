@@ -439,8 +439,10 @@ export function criarTela({ irParaDia } = {}) {
   }
 
   // Esc = "Voltar" do passo (nos passos do código, abre a pergunta).
-  secao.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || ocupada) return;
+  // Ouvimos o documento todo (e não só a seção) porque o foco pode estar no <body>.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || ocupada || secao.hidden || !fluxo.estaAtivo()) return;
+    if (document.body.classList.contains('folha-aberta')) return; // a folha cuida do próprio Esc
     const passo = fluxo.obterPasso();
     if (passo === 'explicacao') sairDoFluxo();
     else if (passo === 'pin' || passo === 'confirmar') { fluxo.voltar(); desenhar(true); }
