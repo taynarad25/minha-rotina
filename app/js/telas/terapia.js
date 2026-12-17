@@ -106,14 +106,14 @@ export function criarTela({ irParaDia } = {}) {
     campo.spellcheck = false;
     // Sem <form>, sem "name" e sem campo de usuário: o navegador não oferece salvar senha.
 
-    const contagem = el('p', 'contagem-pin', '0 de 6 números');
+    const contagem = el('p', 'contagem-pin', `0 de ${TAMANHO_PIN} números`);
     contagem.id = id + '-contagem';
     campo.setAttribute('aria-describedby', contagem.id + ' ' + regiao.id);
 
     function atualizarMarcas() {
       const n = campo.value.length;
       [...marcas.children].forEach((m, i) => m.classList.toggle('cheia', i < n));
-      contagem.textContent = `${n} de 6 números`;
+      contagem.textContent = `${n} de ${TAMANHO_PIN} números`;
     }
     // Letra ou espaço: não fica no campo e aparece o aviso.
     campo.addEventListener('input', () => {
@@ -452,6 +452,8 @@ export function criarTela({ irParaDia } = {}) {
 
   // Esconder o app (trocar de app, bloquear a tela) descarta o que estava em andamento.
   document.addEventListener('visibilitychange', () => {
+    // Se o cofre está sendo criado (ocupada), não cancela: igual ao aoSair.
+    if (ocupada) return;
     if (document.visibilityState === 'hidden' && fluxo.estaAtivo()) {
       fluxo.cancelar();
       desenhar(false);

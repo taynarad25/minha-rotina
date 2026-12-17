@@ -37,3 +37,15 @@ test('o campo de PIN tem os atributos exigidos e não há <form> na tela', () =>
   }
   assert.ok(!/createElement\(\s*['"]form['"]/.test(fonte));
 });
+
+test('visibilitychange não cancela o fluxo enquanto o cofre está sendo criado', () => {
+  const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  const bloco = fonte.slice(fonte.indexOf("addEventListener('visibilitychange'"));
+  const trecho = bloco.slice(0, bloco.indexOf('});'));
+  assert.ok(trecho.indexOf('if (ocupada) return') !== -1 && trecho.indexOf('if (ocupada) return') < trecho.indexOf('fluxo.cancelar()'));
+});
+
+test('a contagem do PIN usa TAMANHO_PIN, sem o 6 escrito direto', () => {
+  const fonte = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  assert.ok(!/de 6 números['`]/.test(fonte.split('\n').filter((l) => l.includes('contagem')).join('\n')));
+});

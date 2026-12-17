@@ -404,9 +404,9 @@ main { padding-bottom: calc(56px + 16px + env(safe-area-inset-bottom) + var(--al
 /* Caixa de aviso: âmbar, com ícone e texto (nunca só cor) */
 .aviso-pin {
   display: flex; gap: 10px; align-items: flex-start; box-sizing: border-box; margin: 0 0 16px; padding: 16px;
-  font-size: 16px; color: var(--texto); background: #F1EEE8; border: 1px solid var(--borda); border-radius: 12px;
+  font-size: 16px; color: var(--texto); background: var(--cor-aviso-fundo); border: 1px solid var(--borda); border-radius: 12px;
 }
-.aviso-pin .icone { width: 24px; height: 24px; color: #8A5A12; }
+.aviso-pin .icone { width: 24px; height: 24px; color: var(--cor-aviso-icone); }
 .aviso-forte { font-weight: 600; }
 
 /* Tela cheia (código e conferência): cobre a barra de abas e rola sozinha */
