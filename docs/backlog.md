@@ -666,6 +666,10 @@ Testes e fechamento
 - [ ] Testes antigos da suíte continuam passando (D37); `dev` e `frontend` rodam antes de abrir o PR.
 - [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem. O `arquiteto` decide em uma linha se `el()` e `botao()` vão para um arquivo comum (dívida da E2-F2-H1), sem duplicar. Linguagem: "protegida por PIN e criptografia no aparelho", nunca "inviolável" nem "ninguém acessa" (veto 4); o texto de explicação continua dizendo que o PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador (D45).
 
+Condição de segurança (veto/condição do `seguranca`, 17/12)
+- [ ] CONDIÇÃO: a parte 1 pode ir ao ar antes da parte 2 só enquanto o cofre guarda dado de teste (a tela mantém 'Por enquanto, não guarde nada de verdade aqui'); nenhuma história de registro real (E2-F4 em diante) entra antes de a parte 2 ser mergeada e revista pelo seguranca; a parte 2 precisa de freio persistente (não zera ao recarregar), conferência do Date.now() ao voltar (exigência 7) e bloqueio por tempo.
+- Dívida (E2-F2-H4, trocar o PIN): fluxo-entrar.js só valida PIN de 6 números; se a fechadura passar a tipo 'senha', usar cofre.tipoDoPin(). O qa mantém teste de que o freio da parte 2 não conta 'cofre-quebrado' como PIN errado e de que a mensagem do inesperado continua fixa.
+
 Pontas soltas (registradas pelo `produto`)
 - Ciclo fechado: ela cria o PIN (H1), entra com ele (esta), mas ainda não recupera se esquecer (E2-F2-H3), nem apaga e recomeça (E2-F3-H3), nem faz cópia (E2-F3-H2). A ordem já registrada é H2, E2-F3-H3, H3, H4, E2-F3-H2; nenhum registro real (E2-F4) antes disso.
 - Sem decisão de negócio nova: a D43 já definiu os tempos e a D44 já definiu o que o Dia mostra. Nenhuma pergunta para a usuária. O freio de 5 erros com espera de 30 s a 15 min é proposta técnica já aprovada pelo `seguranca` (estava na proposta do `arquiteto`); a usuária só vai sentir se errar o PIN muitas vezes.

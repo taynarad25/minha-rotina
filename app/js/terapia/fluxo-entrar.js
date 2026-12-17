@@ -21,7 +21,9 @@ export const MENSAGENS_ENTRAR = {
   incorreto: 'PIN incorreto. Tente de novo.',
   inesperado: 'Não foi possível abrir agora. Tente de novo.',
   trancada: 'A terapia foi trancada.',
-  'trancada-apoio': 'Ela tranca sozinha quando você fica um tempo sem usar. Digite o PIN para entrar.',
+  // Parte 1: só tranca ao sair do app ou da aba. Quando existir o bloqueio por tempo (parte 2),
+  // volta o texto sobre trancar sozinha depois de um tempo sem usar.
+  'trancada-apoio': 'Ela tranca quando você sai do app ou da aba. Digite o PIN para entrar.',
   'trancada-sem-salvar': 'A terapia foi trancada. Parte do que você escreveu pode não ter sido salva.',
   'ja-existe':
     'Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos.',
