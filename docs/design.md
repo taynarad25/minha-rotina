@@ -463,6 +463,70 @@ Todos: coluna de 720px, título 24px, botões empilhados com 12px, texto mínimo
 ### Quadros para o artefato
 1 TerapiaEntrar com link (e o erro igual); 2 TerapiaEsperaComApagar (0:30, link ligado); 3 TerapiaEsqueciApagar; 4 TerapiaQuebradaComApagar; 5 TerapiaApagar1 (celular, rolado até os botões); 6 TerapiaApagar2 (vazio com "Apagar agora" desligado, e certo com o botão ligado, lado a lado); 7 TerapiaApagando; 8 TerapiaApagado (volta ao convite); 9 TerapiaApagarFalhou. Os quadros 1 a 4 mostram só onde o link entra; os 5 a 9 são o fluxo novo.
 
+## Esqueci o PIN: entrar com o código (E2-F2-H3, D16, D45, D46, D52)
+
+Tom: o mesmo da H1, H2 e F3-H3. Esquecer o PIN é normal ("Tudo bem, isso acontece."). Sem culpa, sem susto, sem vermelho, sem "invasor". Só tokens do guia (azul #2F5D8A para ação, ⚠ #8A5A12, caixas #F1EEE8 e #E8EEF4, #F1F4F0 para pronto, #52606D apoio, #D9D2C7 desligado). Sem roxo, sem animação, sem som. Nunca "inviolável", "ninguém acessa" nem "criptografia forte". Em nenhum quadro aparece o código nem o PIN em texto aberto; o artefato mostra o código só como letras escondidas (pontos) e o PIN só como pontos.
+
+### Reaproveita e o que muda
+- Reaproveita: cabeçalho "Voltar" 48px + título 24px; caixa de aviso (⚠); botão desligado; campo de PIN com 6 marcas e "N de 6 números" (H1); regras e mensagens de PIN fácil e de "os dois PINs são diferentes" (H1); quadro de espera (H2); botão "Apagar e recomeçar" e suas telas (F3-H3, nada muda nelas).
+- **Campo do código**: igual ao da conferência da H1 (56px, anel 3px #2F5D8A, rótulo real 16px/600, monospace 22px, `maxlength="40"`, `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"`, sem `name`, sem `<form>`), mas **com as letras escondidas** (`type="password"`, pontos). Sem "mostrar", copiar nem colar especial. Enter faz o mesmo que "Continuar". Desligado: fundo #D9D2C7, texto #52606D, borda 2px #52606D, sem foco.
+- Todas as telas deste fluxo ficam **sem barra de abas** (como o apagar), só "Voltar" e o conteúdo.
+- Troca em relação à F3-H3: a tela "Esqueci o PIN" deixa de ter só o apagar. **TerapiaEsqueciApagar passa a ser TerapiaEsqueciCodigo**; "Apagar e recomeçar" vira o último item (discreto). O "Em breve" não existe mais.
+
+### Quadros (8 mais variações)
+Coluna de 720px, título 24px, botões empilhados com 12px, texto mínimo 16px, alvos 48px, 320px sem cortes.
+
+**TerapiaEsqueciCodigo** (entrada da tela). Cabeçalho "Voltar" + título "Esqueci o PIN". Ordem, de cima para baixo (e a mesma ordem do Tab):
+1. Texto 18px: "Tudo bem, isso acontece. Digite o código de recuperação que você anotou no papel."
+2. Rótulo "Código de recuperação" e campo (letras escondidas).
+3. Ajuda 16px #52606D (ligada ao campo por `aria-describedby`): "O código tem 24 caracteres (letras e números). Pode digitar com ou sem espaços e hífens, em maiúsculas ou minúsculas. As letras ficam escondidas enquanto você digita."
+4. Caixa de aviso ⚠ 16px (também no `aria-describedby`): "Quem tem o código abre sua terapia sem o PIN. Guarde o papel em lugar seguro."
+5. Botão principal azul "Continuar" (largura total, 48px+).
+6. Botão secundário "Voltar" (volta à tela do PIN; descarta o que digitou).
+7. **Por último, separado por 24px e uma linha fina #D9D2C7**: frase 16px #52606D "Se você perdeu o código também, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito." e o link "Apagar e recomeçar" (16px, #52606D, sublinhado, alvo 48px, à esquerda, sem ícone; é o mesmo link discreto da F3-H3, nunca azul). Ao tocar abre TerapiaApagar1 com "Voltar" levando de volta a esta tela.
+- Estados: vazio (foco no campo, teclado de letras abre); digitando (pontos); foco com anel 3px. "Continuar" fica sempre ligado, exceto em Aguarde e espera.
+- Código vazio, curto, longo ou com caracteres fora do alfabeto ao tocar "Continuar": a mesma mensagem fixa de TerapiaEsqueciCodigoErro (sem dizer qual caractere); o campo é limpo e o foco volta nele. Esses casos não contam como tentativa, e a tela não diz isso.
+- Foco inicial: no campo. Esc, Voltar do Android e gesto = "Voltar".
+- Linha extra, só quando já houve erro de PIN ou de código no freio: ver "Mais N tentativas" abaixo.
+
+**TerapiaEsqueciCodigoErro** (código não confere). Mesma tela. Caixa ⚠ no topo da coluna, abaixo do título, `role="status"`: "Esse código não confere. Confira o papel e tente de novo." **Única e fixa**: vale para código errado, vazio, curto, longo ou com letra fora do alfabeto; nunca diz qual grupo ou caractere, nem quantos acertou. Campo limpo, borda 2px #8A5A12 até a próxima tecla, foco no campo. Do 3º ao 4º erro seguido (somando erros de PIN e de código, freio único), segunda linha 16px na mesma caixa: "Mais 2 tentativas antes de esperar." / "Mais 1 tentativa antes de esperar." (singular certo). Sem número de erros feitos, sem "falhou". O 5º erro leva a TerapiaEsqueciEspera.
+- Outro erro do cofre (não conta no freio): caixa ⚠ diferente e também fixa, "Não foi possível conferir agora. Tente de novo." Campo limpo, foco nele. Sem detalhe.
+
+**TerapiaEsqueciEspera** (reaproveita o quadro TerapiaEspera da H2). Cabeçalho "Voltar" + título "Esqueci o PIN". Caixa #E8EEF4 com ⚠ ou relógio: "Muitas tentativas. Tente de novo em 0:30." (m:ss 24px/700, algarismos tabulares, muda a cada segundo; esperas de 0:30, 1:00, 5:00, 15:00). Texto 16px: "Isso é só uma pausa. Sua terapia está protegida e nada foi apagado." **Campo do código e "Continuar" desligados** (sem foco). **Ligados**: "Voltar" e "Apagar e recomeçar" (mesma posição e mesmo link discreto, com a frase). O código certo digitado antes da pausa não vale: nada é aberto durante a espera. Ao chegar a 0:00: campo e botão ligam, a caixa troca para "Pode tentar de novo." e o foco vai ao campo. Recarregar continua a contagem do ponto certo.
+- Leitor de tela: contagem visível `aria-hidden`; texto só para leitor `role="status"` anuncia "Muitas tentativas. Tente de novo em 30 segundos." (ou "1 minuto", "5 minutos", "15 minutos") e, no fim, "Pode tentar de novo." Nunca segundo a segundo.
+- Se outra aba puser a espera no meio do caminho (nos passos do PIN novo), tudo é descartado e a tela vira esta.
+
+**TerapiaEsqueciAbrindo** (conferindo o código). Mesma tela de TerapiaEsqueciCodigo. "Continuar" vira desligado com "Aguarde..." e, passando de ~1 s, "Abrindo..." (D52). Campo, "Voltar" e "Apagar e recomeçar" desligados (texto cinza, sem sumir). `aria-live="polite"` lê o texto. Sem barra, sem animação. Toque duplo e Enter repetido não fazem nada. O mesmo "Aguarde..." / "Abrindo..." vale ao gravar o PIN novo (ver TerapiaEsqueciPinConfirmar). O Voltar do Android não faz nada durante esse estado. Entre os passos o cofre fica **trancado**; a tela não mostra isso.
+
+**TerapiaEsqueciPinNovo** (código certo). Cabeçalho "Voltar" + título "Escolha um PIN novo". Caixa de apoio #F1F4F0 com ✓ (ícone e texto): "Código conferido. Agora escolha um PIN novo." Texto 16px: "Use 6 números que você lembre, mas que outra pessoa não adivinhe." Rótulo "PIN novo de 6 números", campo de PIN da H1 (marcas, "N de 6 números", pontos). Botão principal "Continuar". "Voltar" do cabeçalho: volta ao código **descartando-o da memória** (precisa digitar de novo; nenhuma pergunta). Mensagens (iguais às da H1, `role="status"`, ⚠, campo limpo e foco nele): "O PIN precisa ter 6 números." / "Use só números, sem letras nem espaços." / PIN fácil: "Esse PIN é fácil de adivinhar (como 123456 ou 000000). Escolha outro, com números menos em sequência ou repetidos." Foco inicial: campo. Esc = Voltar.
+
+**TerapiaEsqueciPinConfirmar**. Título "Digite o PIN novo de novo". Texto: "Só para ter certeza." Rótulo "Repita o PIN novo", campo de PIN. Botão "Criar PIN novo" (principal). Erro (`role="status"`, ⚠): "Os dois PINs são diferentes. Tente de novo." Campo limpo, foco nele. "Voltar" leva a TerapiaEsqueciPinNovo com os dois campos vazios. Ao tocar "Criar PIN novo": "Aguarde..." e depois "Abrindo..." (mesmo estado desligado; campo e "Voltar" desligados). Se o código deixar de conferir nesse instante (outra aba o trocou), vale a mensagem fixa do código errado, a tela volta a TerapiaEsqueciCodigoErro e conta no freio. Foco inicial: campo.
+
+**TerapiaEsqueciSucesso** (a terapia abre sozinha). Tela de terapia aberta (TerapiaDestrancada, H2), com **faixa no topo** (fundo #F1F4F0, ✓ no ícone, `role="status"`, lida pelo leitor de tela): título da faixa 16px/700 "PIN novo criado. Sua terapia está aberta." e abaixo, 16px: **"Seu código de recuperação continua o mesmo. Guarde o papel em lugar seguro: quem tem o código abre sua terapia."** Sem prometer código novo, sem confete. Em seguida o resto da tela como na H2 ("Trancar agora", "Ir para o Dia", aviso "Por enquanto, não guarde nada de verdade aqui."). Foco inicial: a faixa (para o leitor ler), depois Tab em "Trancar agora". A faixa fica até ela sair da tela ou trancar. O PIN antigo deixa de abrir; o código continua abrindo.
+- Variação **TerapiaEsqueciSucessoEscondeu** (ela escondeu o app durante a gravação): o PIN novo vale, a terapia tranca em seguida e a tela do PIN (TerapiaEntrar) mostra uma faixa ⚠/✓ `role="status"`: "PIN novo criado. Entre com ele." Foco no campo. Nada aberto por trás.
+
+**TerapiaEsqueciFalha** (falha no meio). Mesma tela do passo de confirmar (campo limpo). Caixa ⚠ `role="status"`, 16px/600: "Não foi possível criar o PIN novo. Seu PIN antigo continua valendo e nada foi apagado." Botão principal "Tentar de novo" (repete a criação com o PIN novo já em memória; se o código já foi descartado, volta a pedir o código), secundário "Voltar" (volta à tela do PIN, descartando tudo). Sem detalhe técnico, sem código de erro. Foco inicial: a caixa de aviso, depois "Tentar de novo". O cofre continua trancado.
+
+### Ordem na tela "Esqueci o PIN" (resumo)
+Título, frase de acolhimento, campo do código, ajuda, aviso do papel, **Continuar** (azul), **Voltar**, linha fina e, **por último e discreto**, "Apagar e recomeçar" (cinza #52606D, sublinhado). Só "Continuar" é azul. Durante a espera ou "Aguarde...", o campo e "Continuar" ficam desligados; só "Voltar" e "Apagar e recomeçar" ficam ligados na espera; no "Aguarde..." tudo fica desligado.
+
+### Voltar, Esc, esconder o app
+- Esc, Voltar do Android e gesto recuam um passo: confirmar para PIN novo; PIN novo para código (descarta o código); código para a tela do PIN. Nunca saem da aba. Durante "Aguarde..." não fazem nada. Sem folha de pergunta (nada de valor se perde, só o que ela digitou).
+- Esconder o app ou trocar de aba descarta código, PIN novo e confirmação e volta à tela do PIN (o PIN antigo continua valendo). Não há faixa de recado nesse caso (nada foi aberto).
+- O bloqueio por tempo da H2 vale para a terapia aberta depois do PIN novo.
+
+### Toques e acessibilidade
+- Toques: de TerapiaEntrar até terapia aberta: "Esqueci o PIN" (1), código e "Continuar" (2), PIN novo e "Continuar" (3), repetir e "Criar PIN novo" (4). Cancelar em qualquer passo: "Voltar" (1). "Apagar e recomeçar": 1 toque para o aviso e mais 2 como já definido na F3-H3.
+- Foco: campo do código em TerapiaEsqueciCodigo e no erro; campo em PinNovo e PinConfirmar; faixa em Sucesso; caixa em Falha; campo ao fim da espera. No campo desligado o foco vai ao título.
+- Erros, espera, "Aguarde..."/"Abrindo...", sucesso e falha em `aria-live="polite"` (região sempre no DOM, nunca `assertive`). O campo liga a região por `aria-describedby`; o campo do código liga também a ajuda e o aviso do papel.
+- Cor nunca é a única informação: avisos com ⚠ e palavras; campo desligado com borda, texto cinza e frase; sucesso com ✓ e palavras.
+- Textos só com `textContent`; código, PIN novo e confirmação nunca em storage, URL, título nem console; campos limpos a cada passo.
+- O que NÃO mostrar: o código ou o PIN em texto aberto, quantos erros já fez, qual caractere errou, "tentativa de invasão", botão de copiar/mostrar, promessa de "código novo" (é a E2-F7-H1), frase de culpa ("você deveria ter guardado melhor"), vermelho forte, confete, contagem regressiva para apagar.
+- E-ink futuro: tudo já é texto; a contagem (m:ss) troca sem animação; avisos com a palavra "Aviso" antes do texto.
+
+### Quadros para o artefato
+1 TerapiaEsqueciCodigo (celular e notebook, vazio e digitando, lado a lado); 2 TerapiaEsqueciCodigoErro (1º erro, 3º erro com "Mais 2 tentativas antes de esperar." e o erro "Não foi possível conferir agora."); 3 TerapiaEsqueciEspera (0:30, com campo desligado e "Apagar e recomeçar" ligado); 4 TerapiaEsqueciAbrindo ("Aguarde..." e "Abrindo..."); 5 TerapiaEsqueciPinNovo (com "Código conferido." e com PIN fácil recusado); 6 TerapiaEsqueciPinConfirmar (com "Os dois PINs são diferentes."); 7 TerapiaEsqueciSucesso (faixa com "o código continua o mesmo") e a variação TerapiaEsqueciSucessoEscondeu ("PIN novo criado. Entre com ele." na tela do PIN); 8 TerapiaEsqueciFalha ("Seu PIN antigo continua valendo"). O código e o PIN aparecem só como pontos.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".

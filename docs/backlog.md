@@ -456,7 +456,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2 | Proteger a terapia com PIN | | | | | |
 | E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, mergeado) | E2-F1-H1 | completo |
 | E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | feita (PR 61, parte 1, e PR 62, parte 2; 17/12; aguardando merge do PR 62) | E2-F2-H1 | completo |
-| E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR | dev e frontend / forte | a fazer | E2-F2-H2 | completo |
+| E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR (cabe em ~3h; se passar disso, dividir: parte 1 de 2 = lógica sem tela e testes com o cofre real; parte 2 de 2 = telas, Voltar e textos) | dev e frontend / forte; design / médio (telas); qa / médio (testes) | a fazer (critérios detalhados em 18/12, ver "Critérios de aceite: E2-F2-H3") | E2-F2-H2 | completo (dados sensíveis, PIN, segredos) |
 | E2-F2-H4 | Trocar o PIN | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
 | E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer | E2-F2-H2 | completo |
@@ -485,7 +485,7 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F1-H1 cofre | 3h |
 | E2-F2-H1 criar PIN e código | 3h |
 | E2-F2-H2 entrar com PIN e trancar | 3h |
-| E2-F2-H3 esqueci o PIN | 2h30 |
+| E2-F2-H3 esqueci o PIN | 3h (revisada em 18/12: dois passos de PIN novo, freio compartilhado e testes com o cofre real) |
 | E2-F2-H4 trocar o PIN | 2h |
 | E2-F3-H3 apagar e recomeçar | 1h30 |
 | E2-F3-H1 aviso de limpar o navegador | 1h30 |
@@ -797,6 +797,81 @@ Para o `design` desenhar (só desta história):
 - [ ] **E2-F3-H1**: o convite "Proteger minha terapia" mostrado depois de apagar também diz "Por enquanto, não guarde nada de verdade aqui" enquanto a E2-F3-H2 não estiver mergeada. Tem teste automatizado.
 - [ ] **E2-F3-H2**: troca `FRASE_COPIA` (em `fluxo-apagar.js`) por "Se você tiver uma cópia da terapia, guarde-a antes de apagar", com caminho para restaurar; avisa também que uma cópia antiga em arquivo continua abrindo com o código antigo. Tem teste automatizado.
 - Dívida técnica (arquiteto, 18/12): textos de apagar espalhados fora de `TEXTOS_APAGAR`; reunir na constante quando houver outra mexida em `telas/terapia-apagar.js` (por exemplo na E2-F3-H2).
+
+### Critérios de aceite: E2-F2-H3 "Esqueci o PIN: entrar com o código de recuperação e criar PIN novo" (`produto`, 18/12)
+
+**História:** Como usuária, quero entrar com o código de recuperação que anotei no papel e criar um PIN novo, para não perder minha terapia se eu esquecer o PIN.
+
+**Classificação:** fluxo completo (dados sensíveis de terapia, PIN e segredos; D20). Cabe em **1 PR** (estimativa 3h). Se o `dev` passar de ~3h, divide: parte 1 de 2 (lógica sem tela, `entrada.aposRedefinir()` e testes com o cofre real) e parte 2 de 2 (telas, Voltar/Esc e textos). Agente: `dev` e `frontend` (forte); `design` (médio) desenha antes; `qa` (médio) escreve os testes. Lembrete à equipe: **terapia é dado sensível**; nada de PIN, código ou texto da terapia em console, URL, título ou armazenamento aberto.
+
+**Decisões do `produto` (técnicas ou pequenas, sem pergunta à usuária; o `seguranca` confere na revisão):**
+1. **Freio compartilhado com o PIN** (mesmo contador e mesmas esperas de 30 s, 1, 5 e 15 min). Motivo: a regra "o caminho do código não vira atalho em volta do freio" fica simples e testável (um contador só, nada para somar errado); com contadores separados, quem pega o celular teria o dobro de tentativas por rodada. Para ela, o custo é pequeno: errar o código 5 vezes por engano de digitação gera só 30 s de pausa e o "Apagar e recomeçar" continua ligado. Só conta o erro de verdade do cofre (`segredo-errado`); código curto demais, vazio ou com letra fora do alfabeto não vai ao cofre e **não conta** (nada foi testado), mas mostra a mesma mensagem fixa.
+2. **O código de recuperação continua o MESMO depois** (não gira): o PIN novo troca só a fechadura do PIN, a chave dos dados não muda. Gerar código novo é a E2-F7-H1 (exige o PIN e gira a chave); fazer isso aqui exigiria outro fluxo de "anote e digite de volta" e dobraria a história. A tela diz isso com clareza. O `seguranca` confirma na revisão que não precisa girar já nesta história (risco aceito: o código acabou de ser digitado neste aparelho; quem já viu o papel continua com acesso até a E2-F7-H1). Registrar como decisão (próximo número livre em `docs/decisoes.md`) no aceite.
+3. **Dois passos para o código certo, cofre sempre fechado entre eles**: o passo 1 confere o código com `cofre.abrirComCodigo` e **tranca na hora** (`cofre.trancar()`); o código fica só na memória do fluxo; o passo 3 chama `redefinirPinComCodigo(código, PIN novo)` (que abre o cofre só depois de gravar). Custa duas derivações (cerca de 1 a 2 s no total, com "Aguarde..." e "Abrindo..."), mas nunca existe cofre aberto sem PIN novo. Se for ruim no celular dela, o `arquiteto` pode propor uma função única; não bloqueia.
+4. **Pergunta de negócio à usuária: nenhuma.** O que ela sente (código primeiro, código continua o mesmo, aviso do papel) já está decidido aqui por produto e não muda privacidade em relação ao que ela já aceitou (D16, D45, D46).
+
+**Ordem segura de implementação (o `dev` segue nesta ordem; cada passo com teste antes do próximo):**
+1. `qa`: teste de contrato com o **cofre real** (criar, trancar, `redefinirPinComCodigo`, PIN novo abre, PIN antigo recusado, código antigo ainda abre, falha na gravação deixa o PIN antigo valendo). Sem tela.
+2. `dev`: `app/js/terapia/fluxo-esqueci.js` (sem tela): passos `codigo`, `verificando`, `pin`, `confirmar`, `salvando`, `falha`; recebe cofre, freio e validação de PIN por injeção, como `fluxo-entrar.js`. Devolve só motivos (`espera`, `incorreto`, `inesperado`, `ocupado`...), nunca o erro do cofre.
+3. `dev`: `entrada.aposRedefinir()` em `fluxo-entrar.js` (abre a terapia, começa o bloqueio por tempo, zera o freio só depois de gravar, respeita "escondeu no meio") e `criarFreioDoAparelho` com `try` no acesso ao `localStorage`.
+4. `design`: telas no artefato Design (D23) antes do `frontend`.
+5. `frontend`: tela do código (novo arquivo `telas/terapia-esqueci.js`, para não inchar `terapia-entrar.js`), depois PIN novo e confirmação reaproveitando `criarCampoPin`, faixa de sucesso na terapia aberta.
+6. `frontend`: Voltar do Android, Esc, esconder o app e sair da aba.
+7. `qa`: teste de varredura (sem `innerHTML`, console, nada em storage), a suíte inteira e as telas.
+8. Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem; depois o aceite do `produto`.
+
+#### Tela e textos
+
+- [ ] A tela "Esqueci o PIN" (hoje só oferece "Apagar e recomeçar") passa a pedir **primeiro o código de recuperação**. Ordem na tela: título, frase de acolhimento, campo do código, botão principal "Continuar", "Voltar" e, **por último, "Apagar e recomeçar"** (última saída, com a frase "Se você perdeu o código também, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito."). "Apagar e recomeçar" continua ligado em todos os estados (inclusive durante a espera).
+- [ ] Textos (fixos, sem culpa): "Tudo bem, isso acontece. Digite o código de recuperação que você anotou no papel."; ajuda "O código tem 24 caracteres (letras e números). Pode digitar com ou sem espaços e hífens, em maiúsculas ou minúsculas. As letras ficam escondidas enquanto você digita."; aviso honesto "Quem tem o código abre sua terapia sem o PIN. Guarde o papel em lugar seguro." Nenhuma palavra de culpa ("erro seu", "você errou") nem de susto.
+- [ ] O campo aceita 24 caracteres com minúsculas, espaços e hífens (usa `normalizarCodigo` de `recuperacao.js`; não duplicar a regra). Limite de digitação folgado (como na conferência da criação, 40) para caber os hífens.
+- [ ] Atributos do campo (exigência 9; igual à conferência do código da H1): `type="password"` (letras escondidas e o teclado não aprende a palavra), `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"`, rótulo real "Código de recuperação", `aria-describedby` apontando para a ajuda e para a faixa de aviso, **sem `<form>`**, sem `name` e sem campo de usuário. Sem botão de copiar, de colar especial nem de mostrar o código.
+- [ ] Alvos de toque de 48 px; nada cortado em tela pequena; foco no campo do código ao entrar na tela (no título se o campo estiver desligado); o foco volta ao campo depois de erro; avisos de erro, de espera, "Aguarde..." e "Abrindo..." em região `aria-live`; contraste conforme `docs/design.md` e o artefato Design (D23).
+
+#### Erros do código e freio (o caminho do código NÃO é atalho)
+
+- [ ] Código errado (vai ao cofre e volta `segredo-errado`) mostra **uma mensagem única e fixa**: "Esse código não confere. Confira o papel e tente de novo." A mesma mensagem vale para código vazio, curto, longo ou com caracteres fora do alfabeto (esses nem vão ao cofre e não contam no freio). Nunca diz qual caractere ou grupo está errado, nem quantos acertou.
+- [ ] O erro do código **conta no mesmo freio persistente do PIN** (mesma chave `minhaRotina:terapia-freio`, mesmas esperas). Na 5ª tentativa errada (somando PIN e código) vem a espera de 30 s, e a tela é a mesma de espera já aprovada ("Muitas tentativas. Tente de novo em 0:30.", "Isso é só uma pausa. Sua terapia está protegida e nada foi apagado."). A frase "Mais N tentativas antes de esperar." também aparece na tela do código.
+- [ ] Durante a espera, **o campo do código e o "Continuar" ficam desligados**; "Voltar" e "Apagar e recomeçar" continuam ligados. Recarregar a página não zera a espera. Quando a espera acaba, o campo volta e recebe o foco.
+- [ ] Qualquer outro erro do cofre (cofre quebrado, `TypeError`, armazenamento bloqueado, falta de memória) vira **uma mensagem fixa diferente** ("Não foi possível conferir agora. Tente de novo."), sem detalhe, sem console, sem travar a tela, e **não conta** no freio (como no PIN). Cofre quebrado não oferece o "Esqueci o PIN" (a tela do cofre quebrado continua só com "Apagar e recomeçar").
+- [ ] Clique duplo, Enter repetido e toques seguidos no "Continuar" fazem **uma só chamada** ao cofre; durante "Aguarde..." tudo fica desligado.
+- [ ] Código certo durante a espera **não abre nada**: o freio vem antes de tudo e o cofre nem é chamado. O freio também é conferido de novo logo antes da gravação do PIN novo (se outra aba pôs a espera no meio, tudo é descartado e volta à tela de espera).
+
+#### Código certo, PIN novo e conclusão
+
+- [ ] Código certo: a tela mostra "Código conferido. Agora escolha um PIN novo." e passa ao passo do PIN novo; o cofre **fica trancado** nesse intervalo (`estaAberto()` falso).
+- [ ] PIN novo: 6 números, **mesma regra de PIN óbvio** (000000, 123456, sequências e repetições recusados, com as mesmas mensagens de `MENSAGENS_PIN`), depois "Repita o PIN novo" com a mesma regra de "os dois PINs são diferentes". Reaproveita `criarCampoPin` e `pin-regras.js` (nada de regra duplicada). O tipo da fechadura nova é sempre `pin6` (senha longa é da E2-F2-H4).
+- [ ] Ao confirmar, usa `redefinirPinComCodigo(código, PIN novo)`. **Só depois de gravar** o PIN novo: a terapia abre, o bloqueio por tempo começa e o freio é zerado. Mostra "Aguarde..." e "Abrindo..." (D52) e tem clique duplo bloqueado.
+- [ ] Se falhar no meio (gravação recusada, armazenamento cheio ou bloqueado, qualquer erro): **nada fica pela metade**. O PIN antigo continua valendo, o cofre continua trancado, a mensagem é fixa ("Não foi possível criar o PIN novo. Seu PIN antigo continua valendo e nada foi apagado.") e há "Tentar de novo" e "Voltar". Se o código deixar de conferir nessa última etapa (outra aba o trocou), vale a mensagem do código errado e conta no freio.
+- [ ] Ao concluir, a terapia aberta mostra uma faixa (lida pelo leitor de tela): "PIN novo criado. Sua terapia está aberta." com a frase de apoio **"Seu código de recuperação continua o mesmo. Guarde o papel em lugar seguro: quem tem o código abre sua terapia."** O texto não promete código novo (isso é a E2-F7-H1). O PIN novo vale a partir daí, o antigo não abre mais, o código continua abrindo.
+- [ ] Se ela esconder o app **durante** o "Aguarde..." da gravação, o PIN novo termina de gravar (vale), a terapia **tranca em seguida** e a tela do PIN mostra "PIN novo criado. Entre com ele." Sem terapia aberta por trás de tela escondida.
+- [ ] Limpeza: PIN novo, confirmação e código saem da memória do fluxo e dos campos ao terminar (certo, errado, falha ou cancelar); campos limpos a cada passo. O código nunca fica em estado global, `localStorage`, `sessionStorage`, URL, título ou console.
+
+#### Voltar, Esc, esconder o app e bloqueio por tempo
+
+- [ ] O botão **Voltar do Android** (e o gesto) na tela "Esqueci o PIN" volta para a tela do PIN, sem sair da aba e sem perder nada do PIN antigo; nos passos seguintes recua um passo (confirmação para PIN novo; PIN novo para o código, **descartando o código da memória**, que precisa ser digitado de novo); durante "Aguarde..." não faz nada. Usa a guarda do histórico (`guarda-voltar.js`) sem ligar e desligar em seguida (aviso do arquivo); tem teste automatizado.
+- [ ] **Esc** faz o mesmo que o Voltar em cada passo (já existe só para a tela inicial do "Esqueci").
+- [ ] Esconder o app ou trocar de aba **descarta tudo**: código, PIN novo e confirmação saem da memória e dos campos, e a tela volta ao PIN (o PIN antigo continua valendo). Ao voltar, ela precisa digitar o código de novo.
+- [ ] O bloqueio por tempo (1 min fora, 10 min parada, D43/D55) continua valendo para a terapia aberta depois do PIN novo, como depois de entrar com o PIN.
+- [ ] O "Esqueci o PIN" continua só quando o cofre existe e está trancado e legível; com a terapia aberta ele não aparece.
+
+#### Armazenamento bloqueado (exigência herdada da parte 2)
+
+- [ ] O acesso ao `localStorage` em `criarFreioDoAparelho` e em quem monta a tela é feito com `try`: navegador com armazenamento bloqueado **não derruba a tela**; o freio passa a valer só na memória da página e a tela mostra a mensagem fixa de "não foi possível abrir agora". Tem teste automatizado com `localStorage` que lança erro.
+
+#### Testes e fechamento
+
+- [ ] **Tem teste automatizado do `qa`**, com o **cofre real** (não de mentira): criar o cofre, trancar, "esqueci", código certo (em minúsculas, com espaços e com hífens), PIN novo abre, PIN antigo é recusado, o código continua abrindo e a chave dos dados é a mesma (dados antigos continuam legíveis); código errado conta no freio e na 5ª tentativa errada (somando erros de PIN) vem a espera com os segundos certos; erros de PIN e de código somam no mesmo contador; durante a espera o código certo é recusado **sem chamar o cofre**; depois da espera o código certo funciona; relógio para trás; código curto/vazio/fora do alfabeto não conta e mostra a mesma mensagem; cofre quebrado não oferece o "Esqueci" e `dados-corrompidos` não conta; `TypeError` do cofre vira a mensagem fixa e não conta; falha simulada na gravação do PIN novo (PIN antigo continua valendo, cofre trancado, repetir funciona); clique duplo executa uma só vez; esconder o app durante a gravação; esconder ou trocar de aba descarta tudo; Voltar do Android e Esc em cada passo; nada de PIN, código ou terapia em `localStorage`/`sessionStorage` (só os dois números do freio); nenhuma saída de console; varredura sem `innerHTML` e afins (exigências 11 e 12); `localStorage` bloqueado; a tela de "Esqueci o PIN" não tem `<form>` e o campo tem os atributos acima; texto "em breve" e "Em breve" não existem mais na tela.
+- [ ] Testes antigos da suíte continuam passando (D37); `dev` e `frontend` rodam antes de abrir ou atualizar o PR.
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem. O `seguranca` confere: freio compartilhado, que o código não gira, o cofre fechado entre os passos, a limpeza da memória e a linguagem (nada de "inviolável", "ninguém acessa" ou "criptografia forte"; veto 4).
+
+#### Pontas soltas (registradas pelo `produto`)
+
+- Ciclo fechado desta história: esquece o PIN, volta pelo código, cria PIN novo e entra. Se perdeu o PIN **e** o código, a saída é "Apagar e recomeçar" (E2-F3-H3, já pronta e agora última opção na mesma tela).
+- O texto "Por enquanto, não guarde nada de verdade aqui" **não sai nesta história**: continua até E2-F3-H1 e E2-F3-H2 estarem mergeadas (D57). O `qa` confere por busca no código que ele ainda existe.
+- Quem esqueceu o PIN e tem o papel por perto continua com o mesmo código; trocar o código é a E2-F7-H1 (pode ficar para o fim, já registrado). Quando existir, o "Esqueci o PIN" não muda.
+- Dívida herdada (E2-F2-H4): se a fechadura passar a ser `senha`, a tela do código e do PIN novo devem usar `cofre.tipoDoPin()`; hoje só existe `pin6`.
+- Para o `design` desenhar (só desta história): (1) "Esqueci o PIN" com o campo do código, ajuda, aviso do papel, "Continuar", "Voltar" e "Apagar e recomeçar" por último; (2) erro do código (mensagem fixa e "Mais N tentativas"); (3) espera (campo desligado, apagar ligado); (4) "Aguarde..." e "Abrindo..."; (5) PIN novo e "Repita o PIN novo"; (6) falha ao criar o PIN novo com "Tentar de novo"; (7) faixa de sucesso na terapia aberta com a frase de que o código continua o mesmo; (8) recado "PIN novo criado. Entre com ele." na tela do PIN.
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
