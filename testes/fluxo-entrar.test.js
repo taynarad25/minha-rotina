@@ -6,8 +6,9 @@ import { instalarLocalStorageFalso, TERAPIA } from './auxiliar.js';
 
 const falso = instalarLocalStorageFalso();
 const cofre = await import('../app/js/terapia/cofre.js');
-const { criarEntrada, MENSAGENS_ENTRAR, ERROS_ATE_ESPERAR, ESPERAS_SEGUNDOS, TEMPO_FORA_MS, TEMPO_PARADA_MS } =
-  await import('../app/js/terapia/fluxo-entrar.js');
+const { criarEntrada, MENSAGENS_ENTRAR } = await import('../app/js/terapia/fluxo-entrar.js');
+const { ERROS_ATE_ESPERAR, ESPERAS_SEGUNDOS } = await import('../app/js/terapia/freio.js');
+const { TEMPO_FORA_MS, TEMPO_PARADA_MS } = await import('../app/js/terapia/bloqueio-tempo.js');
 cofre.definirIteracoesSoParaTestes({ padrao: 1000, minimo: 500 });
 
 const PIN = '482916';
@@ -87,7 +88,7 @@ test('o freio da parte 2 pode mandar esperar sem chamar o cofre (só o gancho)',
   const e = criarEntrada({ cofre: c, freio: { podeTentar: () => ({ ok: false, segundos: 30 }), aoErrar() {}, aoAcertar() {} } });
   assert.equal((await e.entrar(PIN)).motivo, 'espera');
   assert.equal(c.chamadas.abrir, 0);
-  // Constantes da parte 2 já existem num lugar só.
+  // As constantes da parte 2 moram em freio.js e bloqueio-tempo.js (um lugar só cada).
   assert.equal(ERROS_ATE_ESPERAR, 5);
   assert.deepEqual(ESPERAS_SEGUNDOS, [30, 60, 300, 900]);
   assert.equal(TEMPO_FORA_MS, 60000);
