@@ -7,7 +7,7 @@ import { criarRelogioFalso } from './auxiliar-tempo.js';
 
 const falso = instalarLocalStorageFalso();
 const cofre = await import('../app/js/terapia/cofre.js');
-const { criarFluxoEsqueci, TEXTOS_ESQUECI } = await import('../app/js/terapia/fluxo-esqueci.js');
+const { criarFluxoEsqueci, TEXTOS_ESQUECI, TEMPO_PARADA_ESQUECI_MS } = await import('../app/js/terapia/fluxo-esqueci.js');
 const { criarEntrada } = await import('../app/js/terapia/fluxo-entrar.js');
 const { criarFreio, criarFreioDoAparelho, CHAVE_FREIO, ERROS_ATE_ESPERAR } = await import('../app/js/terapia/freio.js');
 const { TEMPO_PARADA_MS } = await import('../app/js/terapia/bloqueio-tempo.js');
@@ -481,5 +481,112 @@ test('código que deixa de conferir na gravação com o app escondido: devolve i
   assert.equal(esqueci.obterPasso(), 'codigo');
   assert.equal(cofre.estaAberto(), false);
   await cofre.abrirComPin(PIN); // PIN antigo intacto
+  cofre.trancar();
+});
+
+// ---------- Parada de 2 minutos nos passos do PIN novo (exigência do seguranca, PR 66) ----------
+
+// Monta entrada + fluxo com relógio falso também no fluxo; "expirou" conta os avisos à tela.
+function montarComParada() {
+  const rel = criarRelogioFalso();
+  const freio = criarFreio({ armazenamento: falso, agora: rel.agora });
+  const relogio = { agora: rel.agora, agendar: rel.agendar, cancelar: rel.cancelar };
+  const entrada = criarEntrada({ cofre, freio, relogio });
+  const expirou = [];
+  const esqueci = criarFluxoEsqueci({
+    cofre, freio, relogio,
+    aoGravar: (o) => entrada.aposRedefinir(o),
+    aoExpirar: () => { entrada.voltarDoEsqueci(); expirou.push(1); },
+  });
+  entrada.irParaEsqueci();
+  return { entrada, esqueci, rel, expirou };
+}
+
+test('parado 2 min no passo do PIN novo: descarta o código, volta ao PIN e o cofre segue trancado', async () => {
+  await cofreNovo();
+  const { entrada, esqueci, rel, expirou } = montarComParada();
+  await esqueci.conferirCodigo(CODIGO);
+  assert.equal(esqueci.obterPasso(), 'pin');
+  rel.passar(TEMPO_PARADA_ESQUECI_MS - 1000);
+  assert.equal(esqueci.obterPasso(), 'pin', 'ainda não venceu');
+  rel.passar(1000);
+  assert.equal(esqueci.obterPasso(), 'codigo');
+  assert.equal(entrada.obterEstado(), 'trancada');
+  assert.equal(cofre.estaAberto(), false);
+  assert.equal(expirou.length, 1);
+  assert.deepEqual(esqueci.enviarPin(PIN_NOVO), { ok: false, motivo: 'passo' }, 'o código sumiu da memória');
+  assert.equal(rel.pendentes(), 0, 'nenhum cronômetro vivo');
+});
+
+test('parado 2 min na confirmação e na falha: mesmo descarte', async () => {
+  await cofreNovo();
+  const a = montarComParada();
+  await a.esqueci.conferirCodigo(CODIGO);
+  a.esqueci.enviarPin(PIN_NOVO);
+  assert.equal(a.esqueci.obterPasso(), 'confirmar');
+  a.rel.passar(TEMPO_PARADA_ESQUECI_MS);
+  assert.equal(a.esqueci.obterPasso(), 'codigo');
+  assert.equal(a.entrada.obterEstado(), 'trancada');
+  assert.deepEqual(await a.esqueci.enviarConfirmacao(PIN_NOVO), { ok: false, motivo: 'passo' });
+  assert.equal(a.rel.pendentes(), 0);
+
+  const b = montarComParada();
+  await b.esqueci.conferirCodigo(CODIGO);
+  b.esqueci.enviarPin(PIN_NOVO);
+  falso.falharAoGravar = true;
+  assert.equal((await b.esqueci.enviarConfirmacao(PIN_NOVO)).motivo, 'falha');
+  falso.falharAoGravar = false;
+  b.rel.passar(TEMPO_PARADA_ESQUECI_MS);
+  assert.equal(b.esqueci.obterPasso(), 'codigo');
+  assert.equal(b.entrada.obterEstado(), 'trancada');
+  assert.deepEqual(await b.esqueci.tentarDeNovo(), { ok: false, motivo: 'passo' });
+  assert.equal(cofre.estaAberto(), false);
+  await cofre.abrirComPin(PIN); // PIN antigo intacto
+  cofre.trancar();
+});
+
+test('toque ou tecla reinicia a contagem; só conta nos passos do PIN novo', async () => {
+  await cofreNovo();
+  const { esqueci, rel, expirou } = montarComParada();
+  esqueci.tocou();
+  assert.equal(rel.pendentes(), 0, 'no passo do código não há cronômetro');
+  await esqueci.conferirCodigo(CODIGO);
+  rel.passar(TEMPO_PARADA_ESQUECI_MS - 1000);
+  esqueci.tocou(); // reinicia
+  rel.passar(TEMPO_PARADA_ESQUECI_MS - 1000);
+  assert.equal(esqueci.obterPasso(), 'pin');
+  rel.passar(1000);
+  assert.equal(esqueci.obterPasso(), 'codigo');
+  assert.equal(expirou.length, 1);
+});
+
+test('nenhum cronômetro fica vivo depois de voltar, esconder ou gravar', async () => {
+  await cofreNovo();
+  const { esqueci, rel } = montarComParada();
+  await esqueci.conferirCodigo(CODIGO);
+  assert.equal(rel.pendentes(), 1);
+  esqueci.voltar(); // pin -> código
+  assert.equal(rel.pendentes(), 0);
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  esqueci.voltar(); // confirmar -> pin (recomeça a contar, um só)
+  assert.equal(rel.pendentes(), 1);
+  esqueci.aoEsconder();
+  assert.equal(rel.pendentes(), 0);
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  await esqueci.enviarConfirmacao(PIN_NOVO); // grava e abre
+  assert.equal(rel.pendentes() , 1, 'só o cronômetro de 10 min da terapia aberta');
+  cofre.trancar();
+});
+
+test('durante a gravação o cronômetro não existe (nada dispara no meio)', async () => {
+  await cofreNovo();
+  const { esqueci, rel } = montarComParada();
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  const promessa = esqueci.enviarConfirmacao(PIN_NOVO);
+  assert.equal(rel.pendentes(), 0);
+  await promessa;
   cofre.trancar();
 });

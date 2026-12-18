@@ -60,6 +60,9 @@ export const TEXTOS_ESQUECI = {
   abrindo: 'Abrindo...',
 };
 
+// Quanto tempo parada nos passos do PIN novo antes de descartar tudo (decisão do `seguranca`).
+export const TEMPO_PARADA_ESQUECI_MS = 2 * 60 * 1000;
+
 // Tamanho máximo digitado no campo do código (folga para os hífens e espaços).
 export const MAXIMO_DIGITADO_CODIGO = 40;
 
@@ -72,18 +75,53 @@ function ehSegredoErrado(erro) {
 // "freio" (freio.js): podeTentar, aoErrar. Obrigatório (é o freio compartilhado com o PIN).
 // "validarPin": a regra de PIN da criação (pin-regras.js), para não duplicar nada.
 // "aoGravar({ escondeu })": avisa quem abre a terapia (entrada.aposRedefinir) DEPOIS de gravar.
-export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao, aoGravar = () => {} }) {
+export function criarFluxoEsqueci({
+  cofre, freio, validarPin = validarPinPadrao, aoGravar = () => {},
+  // Parada demais: avisa a tela para voltar à tela do PIN (tudo já foi descartado). Só o teste muda o relógio.
+  aoExpirar = () => {}, relogio = {},
+}) {
+  // "unref" (só existe no Node, nos testes) evita que um cronômetro esquecido segure o processo.
+  const agendar = relogio.agendar || ((f, ms) => { const id = setTimeout(f, ms); if (id && id.unref) id.unref(); return id; });
+  const cancelar = relogio.cancelar || ((id) => clearTimeout(id));
+  let cronometro = null; // o cronômetro da parada (só existe nos passos 'pin', 'confirmar' e 'falha')
+
   let passo = 'codigo';
   let codigo = '';           // o código já conferido (normalizado); só na memória
   let pinNovo = '';          // o PIN novo escolhido; só na memória
   let escondeuNoMeio = false; // o app foi escondido enquanto conferia ou gravava
+
+  // Decisão do `seguranca` (PR 66): o código já conferido fica na memória enquanto ela escolhe o PIN
+  // novo. Para não ficar para sempre, depois de 2 minutos SEM toque nem tecla nos passos 'pin',
+  // 'confirmar' e 'falha', tudo é descartado e a tela volta ao PIN (ideia do bloqueio-tempo.js).
+  function esperaParada() { return passo === 'pin' || passo === 'confirmar' || passo === 'falha'; }
+  function pararCronometro() {
+    if (cronometro !== null) { cancelar(cronometro); cronometro = null; }
+  }
+  // (Re)começa a contar se o passo pede; senão não deixa nenhum cronômetro vivo.
+  function ajustarCronometro() {
+    pararCronometro();
+    if (esperaParada()) cronometro = agendar(vencer, TEMPO_PARADA_ESQUECI_MS);
+  }
+  function vencer() {
+    cronometro = null;
+    // Conferindo ou gravando: não dispara; o fluxo termina e descarta, como ao esconder o app.
+    if (ocupado()) { escondeuNoMeio = true; return; }
+    if (!esperaParada()) return;
+    zerar();
+    aoExpirar();
+  }
+  // Muda de passo e acerta o cronômetro (a cada mudança a contagem recomeça).
+  function irPara(novo) {
+    passo = novo;
+    ajustarCronometro();
+  }
 
   // Esquece tudo o que é segredo e volta ao repouso.
   function zerar() {
     codigo = '';
     pinNovo = '';
     escondeuNoMeio = false;
-    passo = 'codigo';
+    irPara('codigo');
   }
 
   const ocupado = () => passo === 'verificando' || passo === 'salvando';
@@ -99,7 +137,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
     // Outra aba pode ter posto a espera no meio do caminho: descarta tudo.
     const barrado = barradoPeloFreio();
     if (barrado) { zerar(); return barrado; }
-    passo = 'salvando';
+    irPara('salvando');
     try {
       await cofre.redefinirPinComCodigo(codigo, pinNovo, 'pin6');
     } catch (erro) {
@@ -112,7 +150,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
       }
       // Qualquer outra falha: nada ficou pela metade. O erro original nunca sai daqui.
       if (escondeuNoMeio) { zerar(); return { ok: false, motivo: 'escondido' }; }
-      passo = 'falha';
+      irPara('falha');
       return { ok: false, motivo: 'falha' };
     }
     // Gravou: o PIN novo vale e o cofre está aberto. Os segredos saem da memória do fluxo.
@@ -131,6 +169,8 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
 
   return {
     obterPasso: () => passo,
+    // Toque ou tecla na tela: reinicia a contagem da parada (só conta nos 3 passos).
+    tocou() { if (esperaParada()) ajustarCronometro(); },
     estaOcupado: ocupado,
     // Passo 1: confere o código com o cofre e TRANCA em seguida.
     // Devolve { ok: true } ou { ok: false, motivo }:
@@ -148,7 +188,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
       // Forma errada: nem vai ao cofre e não conta no freio (nada foi testado).
       if (!codigoValido(normalizado)) return { ok: false, motivo: 'incorreto' };
 
-      passo = 'verificando';
+      irPara('verificando');
       try {
         await cofre.abrirComCodigo(normalizado);
         cofre.trancar(); // cofre sempre fechado entre os passos
@@ -156,7 +196,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
         try { cofre.trancar(); } catch { /* nada a fazer */ }
         const escondeu = escondeuNoMeio;
         escondeuNoMeio = false;
-        passo = 'codigo';
+        irPara('codigo');
         if (ehSegredoErrado(erro)) {
           freio.aoErrar();
           return { ok: false, motivo: escondeu ? 'escondido' : 'incorreto' };
@@ -165,7 +205,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
       }
       if (escondeuNoMeio) { zerar(); return { ok: false, motivo: 'escondido' }; }
       codigo = normalizado;
-      passo = 'pin';
+      irPara('pin');
       return { ok: true };
     },
 
@@ -176,7 +216,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
       const r = validarPin(typeof texto === 'string' ? texto : '');
       if (!r.ok) return { ok: false, motivo: r.motivo };
       pinNovo = texto;
-      passo = 'confirmar';
+      irPara('confirmar');
       return { ok: true };
     },
 
@@ -203,7 +243,7 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
     // PIN) ou null (não dá agora: está conferindo ou gravando).
     voltar() {
       if (ocupado()) return null;
-      if (passo === 'confirmar') { pinNovo = ''; passo = 'pin'; return 'pin'; }
+      if (passo === 'confirmar') { pinNovo = ''; irPara('pin'); return 'pin'; }
       if (passo === 'pin') { zerar(); return 'codigo'; } // o código sai da memória
       zerar(); // 'codigo' e 'falha': volta à tela do PIN, descartando tudo
       return 'origem';

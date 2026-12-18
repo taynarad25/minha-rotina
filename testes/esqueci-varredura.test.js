@@ -95,7 +95,11 @@ test('Voltar do Android, Esc e esconder o app: um passo por vez, sem sair da aba
   assert.ok(/function descartarEsqueci\(\)[\s\S]*esqueci\.aoEsconder\(\) === 'ocupado'\) return;[\s\S]*entrada\.voltarDoEsqueci\(\)/.test(tela));
   assert.ok(/secao\.aoSair[\s\S]*esqueci\.aoEsconder\(\) !== 'ocupado'\) entrada\.voltarDoEsqueci\(\)/.test(tela));
   // O fluxo usa o MESMO freio e abre a terapia só pela entrada, depois de gravar.
-  assert.ok(tela.includes('criarFluxoEsqueci({ cofre, freio, aoGravar: (o) => entrada.aposRedefinir(o) })'));
+  assert.ok(/criarFluxoEsqueci\(\{\s*cofre, freio, aoGravar: \(o\) => entrada\.aposRedefinir\(o\),/.test(tela));
+  // Parada de 2 min: o fluxo avisa a tela, que volta ao PIN; toque e tecla reiniciam a contagem.
+  assert.ok(/aoExpirar: \(\) => \{[\s\S]*entrada\.voltarDoEsqueci\(\);/.test(tela));
+  assert.ok(tela.includes('entrada.tocou(); esqueci.tocou();'));
+  assert.ok(fluxo.includes('TEMPO_PARADA_ESQUECI_MS = 2 * 60 * 1000'));
 });
 
 test('o botão "Esqueci o PIN" leva à tela nova; o "Em breve" e a tela antiga saíram', () => {

@@ -61,7 +61,15 @@ export function criarTela({ irParaDia } = {}) {
   });
   // "Esqueci o PIN" (E2-F2-H3): código de recuperação e PIN novo. Usa o MESMO freio do PIN.
   // Só depois de GRAVAR o PIN novo a entrada abre a terapia (aposRedefinir).
-  const esqueci = criarFluxoEsqueci({ cofre, freio, aoGravar: (o) => entrada.aposRedefinir(o) });
+  const esqueci = criarFluxoEsqueci({
+    cofre, freio, aoGravar: (o) => entrada.aposRedefinir(o),
+    // Parada por 2 min: o fluxo já descartou tudo; volta à tela do PIN (cofre segue trancado).
+    aoExpirar: () => {
+      if (entrada.obterEstado() !== 'esqueci') return;
+      entrada.voltarDoEsqueci();
+      desenhar(document.visibilityState !== 'hidden', true);
+    },
+  });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
     secao, entrada, apagar, irParaDia,
@@ -517,7 +525,7 @@ export function criarTela({ irParaDia } = {}) {
   // Toque ou tecla em qualquer lugar do app reinicia a contagem dos 10 minutos parada.
   // Só olhamos que algo aconteceu; nada do que foi digitado é lido aqui.
   for (const evento of ['pointerdown', 'keydown', 'touchstart']) {
-    document.addEventListener(evento, () => entrada.tocou(), { passive: true, capture: true });
+    document.addEventListener(evento, () => { entrada.tocou(); esqueci.tocou(); }, { passive: true, capture: true });
   }
 
   // Chamado pelo abas.js ao abrir a aba. Não mexe no que está em andamento.
