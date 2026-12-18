@@ -981,6 +981,15 @@ Perguntas de negócio da E3 e da E4 (17/12, `produto`; recomendação em negrito
 
 ## Dívida técnica
 
+
+#### Exigências do `seguranca` ao PR da E2-F3-H3 (18/12)
+
+- [ ] **Antes da E2-F4 (média)**: `gravarDados` (e `trocarPin`, `trocarCodigo`, reembrulhar) confirma que o envelope ainda é o do cofre aberto antes de gravar (ex.: decifrar o envelope lido com a chave aberta e recusar com `cofre-quebrado` ou `conflito-gravacao` se falhar). Caso real: aba B com chave antiga, aba A apaga e recria o cofre, e a B gravaria por cima das fechaduras do cofre novo. Tem teste automatizado (aba B com chave antiga não grava e o cofre novo continua legível).
+- [ ] **Antes da E2-F4 (baixa)**: `abrirComPin` e `abrirComCodigo` releem o texto do envelope depois do `await` longo (PBKDF2) e recusam se mudou (outra aba apagou nesse intervalo).
+- Conhecido (baixa): se a aba B errar o PIN durante o apagar da aba A, o freio pode recriar a chave `terapia-freio`; o resultado é "quebrado" e basta apagar de novo. Sem correção agora.
+- [ ] **E2-F3-H2 (cópia)**: o texto do aviso e o de sucesso de apagar dizem que uma cópia antiga em arquivo continua abrindo com o código antigo.
+- [ ] **E2-F2-H3 (esqueci o PIN)**: na tela, o código de recuperação aparece primeiro e "Apagar e recomeçar" fica como última saída.
+
 ### Dívidas da E2-F3-H3, arquiteto 18/12
 
 - Dívida: se a aba B está com a terapia aberta e a aba A apaga, a B continua com a chave na memória (gravarDados falha com cofre-inexistente e nada é recriado); melhoria futura: o evento storage tranca a aba B.
