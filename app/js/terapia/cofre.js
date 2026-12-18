@@ -29,11 +29,16 @@ import {
   decifrar,
 } from './cripto.js';
 import { normalizarCodigo, codigoValido } from './recuperacao.js';
+import { CHAVE_FREIO } from './freio.js';
 
 // Chave PRÓPRIA da terapia no localStorage (nunca 'dados-corrompidos').
 export const CHAVE_TERAPIA = 'minhaRotina:terapia';
 // Se o envelope quebrar, guardamos uma cópia aqui (também só da terapia) e não apagamos nada.
 export const CHAVE_TERAPIA_QUEBRADA = 'minhaRotina:terapia-quebrada';
+
+// Toda chave da terapia no aparelho começa por este prefixo (cofre, cópia, freio...).
+// Usado só para apagar e para conferir que não sobrou nada (E2-F3-H3).
+export const PREFIXO_TERAPIA = 'minhaRotina:terapia';
 
 const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -172,12 +177,57 @@ function exigirEnvelope() {
 }
 
 // Existe um cofre guardado? ('nenhum' | 'ok' | 'quebrado')
+// Sobrou "resto" (cópia, freio...) sem envelope? Então NÃO é 'nenhum': conta como 'quebrado',
+// para a aba nunca oferecer um cofre novo por cima de resto (E2-F3-H3).
 export function estadoDoCofre() {
   try {
-    return lerEnvelope() === null ? 'nenhum' : 'ok';
+    if (lerEnvelope() !== null) return 'ok';
+    return chavesDaTerapia().length === 0 ? 'nenhum' : 'quebrado';
   } catch {
     return 'quebrado';
   }
+}
+
+// Lista as chaves da terapia que existem no localStorage (as três conhecidas e qualquer
+// outra com o prefixo). Só LÊ.
+function chavesDaTerapia() {
+  const achadas = new Set();
+  for (const chave of [CHAVE_TERAPIA, CHAVE_TERAPIA_QUEBRADA, CHAVE_FREIO]) {
+    if (localStorage.getItem(chave) !== null) achadas.add(chave);
+  }
+  // Varre o resto (ex.: um recado) quando o armazenamento permite listar as chaves.
+  if (typeof localStorage.key === 'function') {
+    for (let i = 0; i < localStorage.length; i++) {
+      const chave = localStorage.key(i);
+      if (typeof chave === 'string' && chave.startsWith(PREFIXO_TERAPIA)) achadas.add(chave);
+    }
+  }
+  return [...achadas];
+}
+
+// ---------- Apagar a terapia deste aparelho (E2-F3-H3) ----------
+// ÚNICA porta para apagar. Devolve { ok: true } ou { ok: false, motivo } com motivo FIXO:
+//   'aberto' = o cofre está aberto (recusa: ela precisa trancar antes);
+//   'falha'  = algum passo falhou ou sobrou resto. É seguro repetir (chave que já sumiu não dá erro).
+// Ordem (se algo falhar no meio, o pior é sobrar a cópia ou o freio, nunca um cofre sem freio):
+//   1) cópia 'terapia-quebrada'  2) envelope 'terapia'  3) freio 'terapia-freio'
+// Cada passo é CONFERIDO por leitura; ao primeiro que falhar, paramos (não seguimos adiante).
+// Por fim varre qualquer outra chave com o prefixo e confere que não sobrou nenhuma.
+// Nunca mostra, registra nem repassa o erro original.
+export function apagarTerapia() {
+  if (chaveAberta !== null) return { ok: false, motivo: 'aberto' };
+  chaveAberta = null; // nada da chave fica na memória
+  try {
+    for (const chave of [CHAVE_TERAPIA_QUEBRADA, CHAVE_TERAPIA, CHAVE_FREIO]) {
+      localStorage.removeItem(chave);
+      if (localStorage.getItem(chave) !== null) return { ok: false, motivo: 'falha' };
+    }
+    for (const chave of chavesDaTerapia()) localStorage.removeItem(chave);
+    if (chavesDaTerapia().length > 0) return { ok: false, motivo: 'falha' };
+  } catch {
+    return { ok: false, motivo: 'falha' };
+  }
+  return { ok: true };
 }
 
 // Grava o envelope novo SÓ se ele abrir (exigência 5).
@@ -246,6 +296,8 @@ async function conferirDados(env, chave) {
 // Deixa o cofre ABERTO ao terminar.
 export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
   if (lerEnvelope() !== null) throw new ErroCofre('cofre-ja-existe');
+  // Resto de uma terapia apagada pela metade (cópia, freio): nunca criar por cima.
+  if (chavesDaTerapia().length > 0) throw new ErroCofre('cofre-ja-existe');
   if (!objetoSimples(dados)) throw new ErroCofre('dados-invalidos');
   const codigoNorm = normalizarCodigo(codigo);
   if (!pinValido(pin, tipo)) throw new ErroCofre('pin-invalido');
