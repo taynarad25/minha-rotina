@@ -13,6 +13,7 @@
 //  - a espera por erros seguidos (freio) fica guardada no aparelho (só dois números, freio.js).
 import { criarFluxo, MENSAGENS } from '../terapia/fluxo-criar.js';
 import { criarEntrada } from '../terapia/fluxo-entrar.js';
+import { criarFluxoApagar, TEXTOS_APAGAR, TEXTO_OFERTA_APAGAR } from '../terapia/fluxo-apagar.js';
 import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
 import { criarFreioDoAparelho } from '../terapia/freio.js';
 import * as cofre from '../terapia/cofre.js';
@@ -20,6 +21,7 @@ import { MENSAGENS_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 import { criarTelasEntrar } from './terapia-entrar.js';
+import { criarTelasApagar } from './terapia-apagar.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
   ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
@@ -39,12 +41,16 @@ export function criarTela({ irParaDia } = {}) {
 
   // Os passos moram aqui; a tela só liga o cofre de verdade.
   const fluxo = criarFluxo({ criarCofre: cofre.criarCofre, trancar: cofre.trancar });
+  // Apagar e recomeçar (E2-F3-H3): as regras moram em fluxo-apagar.js. Depois de apagar, a entrada
+  // volta ao repouso (sem "esqueci", sem recado, sem cronômetro) e o freio esquece a espera.
+  const freio = criarFreioDoAparelho();
+  const apagar = criarFluxoApagar({ cofre, freio, aoApagado: () => entrada.aposApagar() });
   // Entrar e trancar. Ainda não há texto da terapia para salvar (a E2-F4 liga aqui o
   // "obterPendente"). O freio guarda a espera no aparelho; quando o TEMPO tranca sozinho
   // (ninguém tocou em nada), a tela é redesenhada aqui.
   const entrada = criarEntrada({
     cofre,
-    freio: criarFreioDoAparelho(),
+    freio,
     aoTrancarSozinha: () => {
       // Trancou pelo tempo: se a página está visível, leva o foco ao campo do PIN.
       desenhar(document.visibilityState !== 'hidden', true);
@@ -52,9 +58,10 @@ export function criarTela({ irParaDia } = {}) {
   });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
-    secao, entrada, irParaDia,
+    secao, entrada, apagar, irParaDia,
     redesenhar: (focar) => desenhar(focar),
   });
+  const telasApagar = criarTelasApagar({ secao, apagar, redesenhar: (focar) => desenhar(focar) });
   // Botão Voltar do Android nos passos do código e da conferência (E2-F2-H2): abre a pergunta.
   const guarda = criarGuardaVoltar({ historico: window.history, aoVoltar: aoVoltarDoAndroid });
   window.addEventListener('popstate', () => guarda.aoPopstate());
@@ -64,19 +71,35 @@ export function criarTela({ irParaDia } = {}) {
 
   // 1. Convite (sem cofre).
   function desenharConvite() {
+    // Acabou de apagar? Uma faixa avisa uma vez só (E2-F3-H3).
+    const apagou = apagar.obterPasso() === 'sucesso';
+    const faixa = criarRegiaoAviso('aviso-apagado');
+    faixa.tabIndex = -1; // recebe o foco para o leitor de tela ler o recado
     const h1 = criarTitulo('Terapia');
     const texto = el('p', 'texto-grande', 'Um lugar só seu para anotar como você está e o que levar para a sessão.');
     const apoio = el('p', 'apoio-terapia', 'Antes de começar, vamos proteger com um PIN.');
     const b = botao('Proteger minha terapia', 'botao-salvar botao-largo');
-    b.addEventListener('click', () => { fluxo.iniciar(); desenhar(true); });
-    secao.append(h1, texto, apoio, b);
-    return h1;
+    b.addEventListener('click', () => { apagar.terminar(); fluxo.iniciar(); desenhar(true); });
+    if (!apagou) { secao.append(h1, texto, apoio, b); return h1; }
+    // O recado entra um instante depois de a região estar na tela, para o leitor anunciar.
+    setTimeout(() => {
+      if (faixa.isConnected) faixa.mostrar(TEXTOS_APAGAR.sucesso, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+    }, 100);
+    secao.append(faixa, el('p', 'texto-apoio', TEXTOS_APAGAR.sucessoApoio), h1, texto, apoio, b);
+    return faixa;
   }
 
   // Cofre ilegível: nada é apagado nem sobrescrito.
   function desenharQuebrada() {
     const h1 = criarTitulo('Terapia');
-    secao.append(h1, el('p', 'texto-grande', 'Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado.'));
+    // Sem campo de PIN. A única saída é apagar e recomeçar (botão secundário, largura total).
+    const aviso = el('div', 'aviso-pin');
+    aviso.append(criarIcone(ICONE_AVISO, 'icone'),
+      el('span', '', 'Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado.'));
+    const oferta = el('p', 'texto-apoio', TEXTO_OFERTA_APAGAR);
+    const apagarBotao = botao('Apagar e recomeçar', 'botao-secundario botao-largo');
+    apagarBotao.addEventListener('click', () => { apagar.iniciar(); desenhar(true); });
+    secao.append(h1, aviso, oferta, apagarBotao);
     return h1;
   }
 
@@ -337,14 +360,18 @@ export function criarTela({ irParaDia } = {}) {
   // Redesenha o passo atual. "focar" leva o foco ao título ou ao primeiro campo.
   function desenhar(focar, soCampo = false) {
     const passo = fluxo.obterPasso();
-    const cheia = ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
+    // Defesa: com a terapia aberta o apagar nunca fica na tela.
+    if (apagar.estaAtivo() && cofre.estaAberto()) apagar.sair();
+    const apagando = apagar.estaAtivo();
+    const cheia = apagando || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
     if (cheia) guarda.ligar(); else guarda.desligar();
     telasEntrar.limpar(); // para a contagem da espera, se estava rodando
     secao.replaceChildren(); // o código, se estava na tela, sai do DOM aqui
     let alvo;
-    if (passo === 'explicacao') alvo = desenharExplicacao();
+    if (apagando) alvo = telasApagar.desenhar();
+    else if (passo === 'explicacao') alvo = desenharExplicacao();
     else if (passo === 'pin') alvo = desenharPin(false);
     else if (passo === 'confirmar') alvo = desenharPin(true);
     else if (passo === 'codigo') alvo = desenharCodigo();
@@ -364,6 +391,8 @@ export function criarTela({ irParaDia } = {}) {
 
   // Voltar do Android (ou gesto): nada de descartar sozinho, sempre pergunta.
   function aoVoltarDoAndroid() {
+    // Apagar: recua um passo, sem apagar. Do passo 1 volta à tela de origem. Durante "Apagando..." nada.
+    if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
     // Pergunta já aberta + Voltar de novo = fecha a pergunta e continua no passo.
     if (folhaAberta) { folhaAberta.fechar('cancelou'); return; }
     const passo = fluxo.obterPasso();
@@ -379,6 +408,7 @@ export function criarTela({ irParaDia } = {}) {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || ocupada || secao.hidden) return;
     if (document.body.classList.contains('folha-aberta')) return; // a folha cuida do próprio Esc
+    if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
     if (entrada.obterEstado() === 'esqueci') { entrada.voltarDoEsqueci(); desenhar(true); return; }
     if (!fluxo.estaAtivo()) return;
     const passo = fluxo.obterPasso();
@@ -393,6 +423,8 @@ export function criarTela({ irParaDia } = {}) {
   function descartarSeAtivo() {
     // Se o cofre está sendo criado (ocupada), não cancela: igual ao aoSair.
     if (ocupada) return;
+    // Apagar: o que foi digitado some e volta ao passo 1 (nada fica guardado).
+    if (apagar.estaAtivo() || apagar.obterPasso() === 'sucesso') { apagar.reiniciar(); desenhar(false); }
     if (fluxo.estaAtivo()) {
       fluxo.cancelar();
       desenhar(false);
@@ -477,6 +509,7 @@ export function criarTela({ irParaDia } = {}) {
   secao.aoSair = () => {
     if (ocupada) return; // a gravação já começou (o código já foi conferido)
     fluxo.cancelar();
+    apagar.reiniciar();
     if (entrada.obterEstado() === 'esqueci') entrada.voltarDoEsqueci();
     abaSaiu = true;
     conferirPresenca();

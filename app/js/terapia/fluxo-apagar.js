@@ -23,6 +23,10 @@ export const PALAVRA_APAGAR = 'APAGAR';
 export const FRASE_COPIA =
   'A cópia da terapia em arquivo chega em breve; por isso, por enquanto, ainda não guarde nada de verdade aqui.';
 
+// Frase que oferece o caminho nas telas "Esqueci o PIN" e "cofre quebrado".
+export const TEXTO_OFERTA_APAGAR =
+  'Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito.';
+
 // Textos fixos do fluxo (design.md). Nenhum carrega dado da terapia.
 export const TEXTOS_APAGAR = {
   tituloAviso: 'Apagar a terapia deste aparelho?',
@@ -123,6 +127,7 @@ export function criarFluxoApagar({ cofre, freio = null, aoApagado = () => {} }) 
     // Volta ao passo 1 (e a tela é redesenhada sem o que foi digitado). Durante "Apagando..." não mexe.
     reiniciar() {
       if (passo === 'confirmar' || passo === 'falha') passo = 'aviso';
+      else if (passo === 'sucesso') passo = 'nenhum'; // o recado de sucesso aparece uma vez só
     },
 
     // A tela já mostrou o recado de sucesso; o fluxo volta ao repouso.
