@@ -22,7 +22,7 @@ const PIN = '482916';
 const CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXY2';
 const DADOS_DO_APP = 'minhaRotina:dados';
 
-const chavesDaTerapia = () => [...falso.memoria.keys()].filter((k) => k.startsWith('minhaRotina:terapia'));
+const chavesDaTerapia = () => [...falso.memoria.keys()].filter((k) => cofre.ehChaveDaTerapia(k));
 
 // Cofre de verdade, trancado, com freio com erros e um recado qualquer guardado.
 async function cenario() {
@@ -55,7 +55,7 @@ test('apagar remove cofre, cópia, freio e recado; localStorage e sessionStorage
   assert.ok(chavesDaTerapia().length >= 4);
   assert.deepEqual(cofre.apagarTerapia(), { ok: true });
   assert.deepEqual(chavesDaTerapia(), []);
-  assert.deepEqual([...sessao.keys()].filter((k) => k.startsWith('minhaRotina:terapia')), []);
+  assert.deepEqual([...sessao.keys()].filter((k) => cofre.ehChaveDaTerapia(k)), []);
   assert.equal(sessao.size, 0);
   // Tarefas, áreas e o Dia não são tocados.
   assert.equal(falso.getItem(DADOS_DO_APP), '{"tarefas":[]}');
@@ -187,4 +187,14 @@ test('outra aba com a terapia aberta não ressuscita o cofre apagado ao gravar',
   await assert.rejects(() => cofre.gravarDados({ nota: 'nova' }), (e) => e.name === 'ErroCofre' && e.codigo === 'cofre-inexistente');
   assert.deepEqual(chavesDaTerapia(), []); // nada foi recriado
   cofre.trancar();
+});
+
+test('chave parecida (minhaRotina:terapias-x) NÃO é da terapia e não é apagada', async () => {
+  await cenario();
+  falso.setItem('minhaRotina:terapias-x', 'outra coisa');
+  assert.equal(cofre.ehChaveDaTerapia('minhaRotina:terapias-x'), false);
+  assert.equal(cofre.ehChaveDaTerapia('minhaRotina:terapia-nova'), true);
+  assert.equal(cofre.ehChaveDaTerapia('minhaRotina:terapia:nova'), true);
+  assert.deepEqual(cofre.apagarTerapia(), { ok: true });
+  assert.equal(falso.getItem('minhaRotina:terapias-x'), 'outra coisa');
 });

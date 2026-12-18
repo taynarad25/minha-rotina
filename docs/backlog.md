@@ -981,6 +981,11 @@ Perguntas de negócio da E3 e da E4 (17/12, `produto`; recomendação em negrito
 
 ## Dívida técnica
 
+### Dívidas da E2-F3-H3, arquiteto 18/12
+
+- Dívida: se a aba B está com a terapia aberta e a aba A apaga, a B continua com a chave na memória (gravarDados falha com cofre-inexistente e nada é recriado); melhoria futura: o evento storage tranca a aba B.
+- Dívida pequena de texto: se sobrar só o freio e ela tentar criar o cofre, o erro cofre-ja-existe mostra 'Já havia uma terapia protegida...', enganoso para resto de apagamento (a tela redesenha como cofre quebrado e oferece apagar).
+
 - ~~Extrair `folha-base.js` (abrir, inert, Tab, Esc) quando surgir a terceira folha.~~ Paga na E1-F3-H2: `componentes-folha.js` (`criarFolha`) é usado por `editar.js`, `folha-restaurar.js` e as folhas das áreas.
 
 - Cópias antigas de `criarIcone` (classe fixa `icone` ou `icone-botao`) em `componentes-form.js`, `bloco-dados.js` e `abas.js`: trocar por `criarIcone(desenho, classe)` de `app/js/telas/icone.js`.

@@ -44,6 +44,7 @@ export function criarTela({ irParaDia } = {}) {
   // Apagar e recomeçar (E2-F3-H3): as regras moram em fluxo-apagar.js. Depois de apagar, a entrada
   // volta ao repouso (sem "esqueci", sem recado, sem cronômetro) e o freio esquece a espera.
   const freio = criarFreioDoAparelho();
+  // 'entrada' é declarada mais abaixo, mas a chamada é tardia (só depois de apagar).
   const apagar = criarFluxoApagar({ cofre, freio, aoApagado: () => entrada.aposApagar() });
   // Entrar e trancar. Ainda não há texto da terapia para salvar (a E2-F4 liga aqui o
   // "obterPendente"). O freio guarda a espera no aparelho; quando o TEMPO tranca sozinho
@@ -362,15 +363,15 @@ export function criarTela({ irParaDia } = {}) {
     const passo = fluxo.obterPasso();
     // Defesa: com a terapia aberta o apagar nunca fica na tela.
     if (apagar.estaAtivo() && cofre.estaAberto()) apagar.sair();
-    const apagando = apagar.estaAtivo();
-    const cheia = apagando || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
+    const emApagar = apagar.estaAtivo(); // fluxo de apagar ativo
+    const cheia = emApagar || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
     if (cheia) guarda.ligar(); else guarda.desligar();
     telasEntrar.limpar(); // para a contagem da espera, se estava rodando
     secao.replaceChildren(); // o código, se estava na tela, sai do DOM aqui
     let alvo;
-    if (apagando) alvo = telasApagar.desenhar();
+    if (emApagar) alvo = telasApagar.desenhar();
     else if (passo === 'explicacao') alvo = desenharExplicacao();
     else if (passo === 'pin') alvo = desenharPin(false);
     else if (passo === 'confirmar') alvo = desenharPin(true);

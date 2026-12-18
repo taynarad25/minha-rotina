@@ -67,7 +67,7 @@ test('telas de apagar: sem barra de abas, Voltar/Esc/Android sem apagar, foco e 
   assert.ok(linhaAgora && !linhaAgora.includes('botao-salvar'), '"Apagar agora" nunca é o botão de destaque');
   assert.ok(a.includes('FRASE_COPIA') && !a.includes('chega em breve'), 'a frase vem da constante');
   // Tela cheia (sem barra de abas), Voltar do Android e Esc.
-  assert.ok(/const cheia = apagando \|\|/.test(tela));
+  assert.ok(/const cheia = emApagar \|\|/.test(tela) && tela.includes('emApagar = apagar.estaAtivo()'));
   assert.ok(/function aoVoltarDoAndroid\(\) \{\s*\n[^\n]*apagar\.estaAtivo\(\)[^\n]*apagar\.voltar\(\)/.test(tela));
   assert.ok(/apagar\.estaAtivo\(\)\) \{ if \(apagar\.voltar\(\) !== null\) desenhar\(true\); return; \}\s*\n\s*if \(entrada\.obterEstado\(\) === 'esqueci'/.test(tela));
   // O gesto passa por guarda-voltar.js; as telas de apagar não mexem no histórico.

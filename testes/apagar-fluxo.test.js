@@ -156,3 +156,30 @@ test('a frase sobre a cópia em arquivo fica numa constante só e ainda diz "che
   assert.ok(FRASE_COPIA.includes('chega em breve'));
   assert.ok(FRASE_COPIA.includes('ainda não guarde nada de verdade aqui'));
 });
+
+test('apagar a partir da espera do freio: nenhum cronômetro fica pendente e o recado é nulo', async () => {
+  falso.memoria.clear(); cofre.trancar();
+  await cofre.criarCofre({ pin: '482916', codigo: 'ABCDEFGHJKLMNPQRSTUVWXY2', dados: { n: 1 } });
+  cofre.trancar();
+  // Relógio injetado: guarda os cronômetros ainda vivos (agendados e não cancelados nem disparados).
+  let agora = 1_000_000;
+  let proximo = 1;
+  const pendentes = new Map();
+  const relogio = {
+    agora: () => agora,
+    agendar: (f, ms) => { const id = proximo++; pendentes.set(id, { f, ms }); return id; },
+    cancelar: (id) => { pendentes.delete(id); },
+  };
+  const freio = criarFreio({ armazenamento: falso, agora: () => agora });
+  const entrada = criarEntrada({ cofre, freio, relogio });
+  for (let i = 0; i < ERROS_ATE_ESPERAR; i++) await entrada.entrar('111222');
+  assert.equal(entrada.verEspera().ok, false); // está na espera do freio
+  entrada.irParaEsqueci();
+  const f = criarFluxoApagar({ cofre, freio, aoApagado: () => entrada.aposApagar() });
+  f.iniciar();
+  f.continuar();
+  assert.deepEqual(await f.apagar('APAGAR'), { ok: true });
+  assert.equal(pendentes.size, 0, 'nenhum cronômetro pendente');
+  assert.equal(entrada.obterRecado(), null);
+  assert.equal(entrada.obterEstado(), 'trancada');
+});

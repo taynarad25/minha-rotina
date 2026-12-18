@@ -36,9 +36,17 @@ export const CHAVE_TERAPIA = 'minhaRotina:terapia';
 // Se o envelope quebrar, guardamos uma cópia aqui (também só da terapia) e não apagamos nada.
 export const CHAVE_TERAPIA_QUEBRADA = 'minhaRotina:terapia-quebrada';
 
-// Toda chave da terapia no aparelho começa por este prefixo (cofre, cópia, freio...).
-// Usado só para apagar e para conferir que não sobrou nada (E2-F3-H3).
+// Toda chave da terapia no aparelho é igual a este prefixo ou começa por 'prefixo-' ou 'prefixo:'
+// (cofre, cópia, freio...). Usado só para apagar e para conferir que não sobrou nada (E2-F3-H3).
+// Chave nova da terapia deve entrar aqui DE PROPÓSITO. O arquivo de cópia da E2-F3-H2 NÃO fica
+// no localStorage e não pode usar este prefixo se não for para ser apagado.
 export const PREFIXO_TERAPIA = 'minhaRotina:terapia';
+
+// Diz se uma chave do armazenamento é da terapia ('minhaRotina:terapias-x' NÃO é).
+export function ehChaveDaTerapia(chave) {
+  return typeof chave === 'string'
+    && (chave === PREFIXO_TERAPIA || chave.startsWith(PREFIXO_TERAPIA + '-') || chave.startsWith(PREFIXO_TERAPIA + ':'));
+}
 
 const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -199,7 +207,7 @@ function chavesDaTerapia() {
   if (typeof localStorage.key === 'function') {
     for (let i = 0; i < localStorage.length; i++) {
       const chave = localStorage.key(i);
-      if (typeof chave === 'string' && chave.startsWith(PREFIXO_TERAPIA)) achadas.add(chave);
+      if (ehChaveDaTerapia(chave)) achadas.add(chave);
     }
   }
   return [...achadas];
@@ -216,7 +224,6 @@ function chavesDaTerapia() {
 // Nunca mostra, registra nem repassa o erro original.
 export function apagarTerapia() {
   if (chaveAberta !== null) return { ok: false, motivo: 'aberto' };
-  chaveAberta = null; // nada da chave fica na memória
   try {
     for (const chave of [CHAVE_TERAPIA_QUEBRADA, CHAVE_TERAPIA, CHAVE_FREIO]) {
       localStorage.removeItem(chave);

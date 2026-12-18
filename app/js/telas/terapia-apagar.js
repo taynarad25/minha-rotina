@@ -119,13 +119,18 @@ export function criarTelasApagar({ secao, apagar, redesenhar }) {
     }
     campo.addEventListener('input', atualizar);
 
-    // Um toque (ou Enter) só: tudo desliga e aparece "Apagando...". O 2º toque não faz nada.
-    async function executar() {
-      if (agora.disabled || !palavraConfere(campo.value)) return;
+    // Desliga os 4 controles de uma vez (sem toque duplo).
+    function travarTudo() {
       topo.disabled = true;
       campo.disabled = true;
       nao.disabled = true;
       agora.disabled = true;
+    }
+
+    // Um toque (ou Enter) só: tudo desliga e aparece "Apagando...". O 2º toque não faz nada.
+    async function executar() {
+      if (agora.disabled || !palavraConfere(campo.value)) return;
+      travarTudo();
       textoAgora.textContent = TEXTOS_APAGAR.apagando;
       status.textContent = TEXTOS_APAGAR.apagando;
       await apagar.apagar(campo.value); // a palavra passa direto, sem ser guardada
@@ -135,7 +140,7 @@ export function criarTelasApagar({ secao, apagar, redesenhar }) {
     campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); executar(); } });
 
     if (apagando) {
-      topo.disabled = true; campo.disabled = true; nao.disabled = true;
+      travarTudo();
       textoAgora.textContent = TEXTOS_APAGAR.apagando;
     }
     barra.append(nao, agora);
