@@ -77,7 +77,6 @@ test('código certo (minúsculas, espaços e hífens): confere, tranca, PIN novo
   assert.equal(entrada.obterEstado(), 'aberta');
   assert.equal(entrada.obterRecado(), 'pin-novo');
   assert.equal(esqueci.obterPasso(), 'codigo', 'segredos saíram da memória do fluxo');
-  assert.equal(esqueci.temPinNovo(), false);
   // O PIN novo abre, o antigo não, o código (o mesmo) continua abrindo, e os dados estão lá.
   cofre.trancar();
   await assert.rejects(() => cofre.abrirComPin(PIN), { codigo: 'segredo-errado' });
@@ -139,7 +138,7 @@ test('código errado de verdade conta no MESMO freio do PIN; 5 erros somados (PI
   assert.equal(chamadas.codigo, 3);
   const guardado = JSON.parse(falso.getItem(CHAVE_FREIO));
   assert.equal(guardado.erros, ERROS_ATE_ESPERAR, 'mesma chave, soma única');
-  const espera = esqueci.verEspera();
+  const espera = entrada.verEspera();
   assert.equal(espera.ok, false);
   assert.equal(espera.segundos, 30);
   assert.equal(entrada.verEspera().ok, false, 'a entrada vê a mesma espera');
@@ -232,7 +231,6 @@ test('falha ao gravar: PIN antigo continua valendo, cofre trancado, nada apagado
   assert.equal(esqueci.obterPasso(), 'falha');
   assert.equal(cofre.estaAberto(), false);
   assert.equal(entrada.obterEstado(), 'esqueci');
-  assert.equal(esqueci.temPinNovo(), true);
   assert.deepEqual(freio.podeTentar(), { ok: true }, 'falha de gravação não conta');
   falso.falharAoGravar = false;
   cofre.trancar();
@@ -275,7 +273,6 @@ test('o código deixa de conferir no último passo (outra aba o trocou): vale a 
   assert.deepEqual(r, { ok: false, motivo: 'incorreto' });
   assert.equal(JSON.parse(falso.getItem(CHAVE_FREIO)).erros, 1, 'contou');
   assert.equal(esqueci.obterPasso(), 'codigo');
-  assert.equal(esqueci.temPinNovo(), false, 'tudo descartado');
   assert.equal(entrada.obterEstado(), 'esqueci');
   assert.equal(cofre.estaAberto(), false);
   await cofre.abrirComPin(PIN); // o PIN antigo continua valendo
@@ -292,7 +289,6 @@ test('o freio é conferido de novo antes de gravar: espera posta por outra aba d
   assert.equal(r.motivo, 'espera');
   assert.equal(chamadas.redefinir, 0);
   assert.equal(esqueci.obterPasso(), 'codigo');
-  assert.equal(esqueci.temPinNovo(), false);
   await cofre.abrirComPin(PIN); // PIN antigo intacto
 });
 
@@ -304,7 +300,6 @@ test('Voltar recua um passo e descarta: confirmar -> PIN novo -> código (precis
   await esqueci.conferirCodigo(CODIGO);
   esqueci.enviarPin(PIN_NOVO);
   assert.equal(esqueci.voltar(), 'pin');
-  assert.equal(esqueci.temPinNovo(), false);
   assert.equal(esqueci.voltar(), 'codigo');
   assert.equal(esqueci.obterPasso(), 'codigo');
   // O código sumiu da memória: não dá para seguir sem digitá-lo de novo.
@@ -321,7 +316,6 @@ test('Voltar na falha vai à tela do PIN e descarta o PIN novo e o código; dura
   await esqueci.enviarConfirmacao(PIN_NOVO);
   falso.falharAoGravar = false;
   assert.equal(esqueci.voltar(), 'origem');
-  assert.equal(esqueci.temPinNovo(), false);
   assert.deepEqual(await esqueci.tentarDeNovo(), { ok: false, motivo: 'passo' });
   // Durante a conferência: Voltar devolve null.
   const promessa = esqueci.conferirCodigo(CODIGO);
@@ -337,7 +331,6 @@ test('esconder o app descarta código, PIN novo e confirmação (volta ao repous
   esqueci.enviarPin(PIN_NOVO);
   assert.equal(esqueci.aoEsconder(), 'descartou');
   assert.equal(esqueci.obterPasso(), 'codigo');
-  assert.equal(esqueci.temPinNovo(), false);
   assert.deepEqual(await esqueci.enviarConfirmacao(PIN_NOVO), { ok: false, motivo: 'passo' });
   await cofre.abrirComPin(PIN);
 });
@@ -433,4 +426,60 @@ test('textos novos: a mensagem do código é única e sem palavra de culpa', () 
   assert.equal(TEXTOS_ESQUECI.inesperado, 'Não foi possível conferir agora. Tente de novo.');
   assert.equal(TEXTOS_ESQUECI.falha, 'Não foi possível criar o PIN novo. Seu PIN antigo continua valendo e nada foi apagado.');
   for (const t of Object.values(TEXTOS_ESQUECI)) assert.ok(!/erro seu|você errou|inviolável|ninguém acessa/i.test(t));
+});
+
+// ---------- Ajustes da revisão técnica do PR 66 ----------
+
+test('falha, esconder o app: volta ao repouso e "Tentar de novo" responde passo; depois falha, tentar de novo e abre', async () => {
+  await cofreNovo();
+  const { entrada, esqueci } = montar();
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  falso.falharAoGravar = true;
+  assert.equal((await esqueci.enviarConfirmacao(PIN_NOVO)).motivo, 'falha');
+  falso.falharAoGravar = false;
+  assert.equal(esqueci.aoEsconder(), 'descartou');
+  assert.equal(esqueci.obterPasso(), 'codigo');
+  assert.deepEqual(await esqueci.tentarDeNovo(), { ok: false, motivo: 'passo' });
+  // Nova rodada completa: falha, tentar de novo, sucesso.
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  falso.falharAoGravar = true;
+  assert.equal((await esqueci.enviarConfirmacao(PIN_NOVO)).motivo, 'falha');
+  falso.falharAoGravar = false;
+  assert.deepEqual(await esqueci.tentarDeNovo(), { ok: true, escondeu: false });
+  assert.equal(entrada.obterEstado(), 'aberta');
+  cofre.trancar();
+});
+
+test('aoGravar que lança erro: o PIN novo já foi gravado, então tranca e devolve ok com escondeu (sem mentir "falha")', async () => {
+  await cofreNovo();
+  const freio = criarFreio({ armazenamento: falso });
+  const esqueci = criarFluxoEsqueci({ cofre, freio, aoGravar: () => { throw new TypeError('detalhe que não pode sair'); } });
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  const r = await esqueci.enviarConfirmacao(PIN_NOVO);
+  assert.deepEqual(r, { ok: true, escondeu: true });
+  assert.equal(cofre.estaAberto(), false, 'cofre trancado');
+  assert.equal(esqueci.obterPasso(), 'codigo');
+  await cofre.abrirComPin(PIN_NOVO); // o PIN novo vale
+  cofre.trancar();
+});
+
+test('código que deixa de conferir na gravação com o app escondido: devolve incorreto, conta no freio e descarta tudo', async () => {
+  await cofreNovo();
+  const { esqueci } = montar();
+  await esqueci.conferirCodigo(CODIGO);
+  esqueci.enviarPin(PIN_NOVO);
+  await cofre.trocarCodigo(PIN, 'KLMNPQRSTUVWXYZ234567892'); // "outra aba"
+  cofre.trancar();
+  const promessa = esqueci.enviarConfirmacao(PIN_NOVO);
+  assert.equal(esqueci.aoEsconder(), 'ocupado');
+  const r = await promessa;
+  assert.deepEqual(r, { ok: false, motivo: 'incorreto' }); // comportamento aceito (dívida 1.2 do arquiteto)
+  assert.equal(JSON.parse(falso.getItem(CHAVE_FREIO)).erros, 1);
+  assert.equal(esqueci.obterPasso(), 'codigo');
+  assert.equal(cofre.estaAberto(), false);
+  await cofre.abrirComPin(PIN); // PIN antigo intacto
+  cofre.trancar();
 });

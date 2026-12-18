@@ -75,7 +75,8 @@ test('o fluxo nunca repassa o erro do cofre, só motivos fixos; o freio vem ante
   assert.equal((fluxo.match(/freio\.aoErrar\(\)/g) || []).length, 2, 'conferir e gravar');
   assert.ok(fluxo.includes("erro.codigo === 'segredo-errado'"));
   // Tranca logo depois de conferir; grava com a função única do cofre.
-  assert.ok(fluxo.includes('cofre.trancar(); // cofre sempre fechado entre os passos'));
+  const confere = fluxo.slice(fluxo.indexOf('async conferirCodigo'));
+  assert.ok(confere.indexOf('await cofre.abrirComCodigo(') < confere.indexOf('cofre.trancar()'), 'abre e tranca em seguida');
   assert.ok(fluxo.includes("cofre.redefinirPinComCodigo(codigo, pinNovo, 'pin6')"));
   // Regras reaproveitadas, nunca copiadas.
   assert.ok(fluxo.includes("from './recuperacao.js'") && fluxo.includes("from './pin-regras.js'"));

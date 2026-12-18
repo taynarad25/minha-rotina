@@ -14,7 +14,7 @@
 //  - o passo 1 confere o código com abrirComCodigo e TRANCA na hora: entre os passos nunca existe
 //    cofre aberto sem PIN novo. O código fica só na memória deste fluxo;
 //  - o passo 3 usa redefinirPinComCodigo (o cofre só abre DEPOIS de gravar a fechadura nova).
-//    Escolha do frontend (a registrar em docs/decisoes.md): ficam duas derivações do código (conferir e gravar), cerca de 1 a 2 s
+//    Decisão D59: ficam duas derivações do código (conferir e gravar), cerca de 1 a 2 s
 //    no total, porque uma função única exigiria manter a chave aberta entre os passos;
 //  - se falhar no meio, o PIN antigo continua valendo e nada é apagado (o cofre só grava um envelope
 //    que abre);
@@ -118,20 +118,20 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
     // Gravou: o PIN novo vale e o cofre está aberto. Os segredos saem da memória do fluxo.
     const escondeu = escondeuNoMeio;
     zerar();
-    aoGravar({ escondeu });
+    // O PIN novo JÁ foi gravado. Se avisar a entrada lançar erro, não dizemos "falha" (mentiria):
+    // trancamos e pedimos para entrar com o PIN novo, como se ela tivesse escondido o app.
+    try {
+      aoGravar({ escondeu });
+    } catch {
+      try { cofre.trancar(); } catch { /* nada a fazer */ }
+      return { ok: true, escondeu: true };
+    }
     return { ok: true, escondeu };
   }
 
   return {
     obterPasso: () => passo,
     estaOcupado: ocupado,
-    // O PIN novo e o código só são lidos pelo cofre; a tela nunca os lê.
-    // Tem PIN novo em memória (para "Tentar de novo")?
-    temPinNovo: () => pinNovo !== '',
-
-    // Quanto falta esperar: { ok: true } ou { ok: false, segundos }.
-    verEspera: () => freio.podeTentar(),
-
     // Passo 1: confere o código com o cofre e TRANCA em seguida.
     // Devolve { ok: true } ou { ok: false, motivo }:
     //   'ocupado' | 'passo'  (nada foi feito)
@@ -217,7 +217,5 @@ export function criarFluxoEsqueci({ cofre, freio, validarPin = validarPinPadrao,
       return 'descartou';
     },
 
-    // Descarta tudo (menos durante conferir/gravar). Para quem sai do caminho.
-    descartar() { if (!ocupado()) zerar(); },
   };
 }
