@@ -460,3 +460,27 @@ body.tela-cheia-aberta { overflow: hidden; }
 .aviso-espera { background: #E8EEF4; }
 .aviso-espera .icone { color: var(--acao); }
 .contagem-espera { display: block; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Aba Terapia: apagar e recomeçar (E2-F3-H3) ---- */
+/* Link discreto (cor de apoio, não a cor de ação), alvo de 48 px, sublinhado */
+.botao-link-apagar { color: var(--texto-secundario); margin-top: 8px; }
+.botao-link-apagar:disabled { text-decoration: none; }
+/* Listas "Vai ser apagado" e "Não será apagado" */
+.bloco-lista-apagar { margin: 0 0 16px; }
+.bloco-lista-apagar h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.lista-apagar { margin: 0; padding-left: 24px; font-size: 16px; }
+.lista-apagar li { margin: 0 0 4px; }
+/* Botão destrutivo: branco, borda âmbar de 2 px e ⚠. Nunca o azul de destaque. */
+.botao-apagar-agora {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; box-sizing: border-box;
+  font: inherit; font-size: 16px; font-weight: 700; color: var(--texto); background: var(--cartao);
+  border: 2px solid var(--cor-aviso-icone); border-radius: 12px; cursor: pointer;
+}
+.botao-apagar-agora .icone-botao { color: var(--cor-aviso-icone); }
+.botao-apagar-agora:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+.botao-apagar-agora:disabled { color: var(--texto-secundario); background: var(--borda); border-color: var(--texto-secundario); cursor: default; }
+.botao-apagar-agora:disabled .icone-botao { color: var(--texto-secundario); }
+/* Faixa de "Pronto. A terapia foi apagada." */
+.aviso-feito { background: var(--cartao-feito); }
+.aviso-feito .icone { color: var(--feito); }
+#aviso-apagado:focus { outline: none; }

@@ -50,6 +50,14 @@ export function criarTituloComIcone(icone, texto) {
   return h1;
 }
 
+// Link "Apagar e recomeçar" (E2-F3-H3): discreto, sublinhado, alvo de 48 px, sempre abaixo de
+// "Esqueci o PIN" e nunca ao lado de "Entrar". Só existe com a terapia trancada ou quebrada.
+export function criarLinkApagar(aoTocar) {
+  const b = botao('Apagar e recomeçar', 'botao-link botao-link-apagar');
+  b.addEventListener('click', aoTocar);
+  return b;
+}
+
 // Botão "Voltar" do cabeçalho (48 px).
 export function criarVoltar(aoTocar) {
   const b = botao('', 'botao-voltar');
@@ -68,9 +76,9 @@ export function criarRegiaoAviso(id) {
   regiao.id = id;
   regiao.setAttribute('role', 'status');
   regiao.setAttribute('aria-live', 'polite');
-  regiao.mostrar = (texto, { apoio, icone = ICONE_AVISO, forte = false } = {}) => {
+  regiao.mostrar = (texto, { apoio, icone = ICONE_AVISO, forte = false, classe = '' } = {}) => {
     if (!texto) { regiao.replaceChildren(); return; }
-    const caixa = el('div', forte ? 'aviso-pin aviso-forte' : 'aviso-pin');
+    const caixa = el('div', (forte ? 'aviso-pin aviso-forte' : 'aviso-pin') + (classe ? ' ' + classe : ''));
     const textos = el('div', 'textos-aviso');
     textos.append(el('span', '', texto));
     if (apoio) textos.append(el('p', 'apoio-aviso', apoio));

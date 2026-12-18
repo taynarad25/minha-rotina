@@ -1,6 +1,6 @@
 // Telas de "Entrar na aba Terapia com o PIN" (E2-F2-H2, partes 1 e 2): entrar (com o aviso de
 // tentativas e a espera por erros seguidos), destrancada (provisória), falha ao salvar e
-// "Esqueci o PIN: em breve". Quem decide qual desenhar é
+// "Esqueci o PIN" (que oferece "Apagar e recomeçar"; a E2-F2-H3 trará o código de recuperação). Quem decide qual desenhar é
 // terapia.js; a lógica (PIN certo/errado, trancar, salvar antes) mora em
 // terapia/fluxo-entrar.js (sem tela, testado no Node).
 //
@@ -10,16 +10,18 @@
 //  - todo texto entra com textContent (via terapia-ui.js).
 import { MENSAGENS_ENTRAR, textoTentativas, textoEspera } from '../terapia/fluxo-entrar.js';
 import { formatarEspera, falarEspera } from '../terapia/freio.js';
+import { TEXTOS_APAGAR, TEXTO_OFERTA_APAGAR } from '../terapia/fluxo-apagar.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import {
-  el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
+  el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin, criarLinkApagar,
   ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, MS_ABRINDO,
 } from './terapia-ui.js';
 
 
 // "redesenhar(focar)" pede à terapia.js para desenhar de novo o estado atual.
-export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
+// "apagar" é o fluxo de apagar (fluxo-apagar.js): os links só chamam apagar.iniciar().
+export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia }) {
   // Para a contagem da tela de espera (se houver uma rodando). Chamada ao trocar de tela.
   let pararContagem = null;
   function limpar() {
@@ -108,6 +110,8 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     const entrar = botao('Entrar', 'botao-salvar botao-largo');
     entrar.setAttribute('aria-live', 'polite'); // lê "Aguarde..." e "Abrindo..."
     const esqueci = botao('Esqueci o PIN', 'botao-link');
+    // "Apagar e recomeçar": abaixo de "Esqueci o PIN". Fica ligado durante toda a espera (é a saída).
+    const apagarLink = criarLinkApagar(() => { apagar.iniciar(); redesenhar(true); });
 
     // A faixa some quando ela começa a digitar (menos o aviso de "só números").
     // Atenção: o campo (terapia-ui.js) trata a tecla ANTES de nós; se ele acabou de mostrar o
@@ -123,6 +127,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     function ligar(ligado) {
       campo.disabled = !ligado;
       esqueci.disabled = !ligado;
+      apagarLink.disabled = !ligado;
       entrar.disabled = !ligado;
     }
 
@@ -168,8 +173,9 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     if (esperando) {
       const painel = criarEspera();
       ligar(false);
-      esqueci.disabled = false; // "Esqueci o PIN" continua ligado (a H3 decide o resto)
-      secao.append(h1, regiao, painel.caixa, painel.anuncio, linha, apoio, bloco, entrar, esqueci);
+      esqueci.disabled = false; // "Esqueci o PIN" e "Apagar e recomeçar" continuam ligados
+      apagarLink.disabled = false;
+      secao.append(h1, regiao, painel.caixa, painel.anuncio, linha, apoio, bloco, entrar, esqueci, apagarLink);
       painel.iniciar(espera.segundos, () => {
         ligar(true);
         apoio.remove();
@@ -177,7 +183,7 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
       });
       return h1; // o campo está desligado: o foco vai ao título
     }
-    secao.append(h1, regiao, linha, apoio, bloco, entrar, esqueci);
+    secao.append(h1, regiao, linha, apoio, bloco, entrar, esqueci, apagarLink);
     return campo;
   }
 
@@ -222,16 +228,19 @@ export function criarTelasEntrar({ secao, entrada, redesenhar, irParaDia }) {
     return h1;
   }
 
-  // "Esqueci o PIN": em breve (a E2-F2-H3 faz de verdade).
+  // "Esqueci o PIN": acolhe e oferece apagar e recomeçar. Nada sobre código de recuperação
+  // (isso é da E2-F2-H3). O azul fica em "Voltar"; "Apagar e recomeçar" é o botão secundário.
   function desenharEsqueci() {
     const voltar = () => { entrada.voltarDoEsqueci(); redesenhar(true); };
     const topo = criarVoltar(voltar);
     const h1 = criarTitulo('Esqueci o PIN');
-    const texto = el('p', 'texto-grande', 'Em breve.');
-    const apoio = el('p', 'texto-apoio', 'Esta parte ainda está sendo feita. Sua terapia continua guardada e nada foi apagado.');
+    const texto = el('p', 'texto-grande', TEXTOS_APAGAR.acolhimento);
+    const apoio = el('p', 'texto-apoio', TEXTO_OFERTA_APAGAR);
     const b = botao('Voltar', 'botao-salvar botao-largo');
     b.addEventListener('click', voltar);
-    secao.append(topo, h1, texto, apoio, b);
+    const apagarBotao = botao('Apagar e recomeçar', 'botao-secundario botao-largo');
+    apagarBotao.addEventListener('click', () => { apagar.iniciar(); redesenhar(true); });
+    secao.append(topo, h1, texto, apoio, b, apagarBotao);
     return h1;
   }
 

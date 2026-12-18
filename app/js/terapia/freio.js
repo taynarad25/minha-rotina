@@ -125,6 +125,11 @@ export function criarFreio({ armazenamento, agora = () => Date.now() }) {
       memoria = null;
       try { armazenamento.removeItem(CHAVE_FREIO); } catch { /* nada a fazer */ }
     },
+    // Depois de apagar a terapia: esquece também o que ficou só na memória desta página.
+    zerar() {
+      memoria = null;
+      try { armazenamento.removeItem(CHAVE_FREIO); } catch { /* nada a fazer */ }
+    },
     // 2, 1 ou null: quantas tentativas faltam antes de esperar (para a frase da tela).
     tentativasRestantes() {
       return tentativasAntesDaEspera(corrigir(ler()).erros);

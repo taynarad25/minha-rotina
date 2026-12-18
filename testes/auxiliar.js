@@ -19,6 +19,9 @@ export function instalarLocalStorageFalso() {
     falharAoGravar: false,
     // Acesso direto ao conteúdo, para o teste conferir o que foi guardado.
     memoria,
+    // Listar chaves (como o localStorage de verdade): usado para conferir "nada sobrou".
+    get length() { return memoria.size; },
+    key: (i) => [...memoria.keys()][i] ?? null,
     getItem: (chave) => (memoria.has(chave) ? memoria.get(chave) : null),
     setItem(chave, valor) {
       if (falso.falharAoGravar) throw new Error('armazenamento cheio');

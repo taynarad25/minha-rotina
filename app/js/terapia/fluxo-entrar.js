@@ -275,7 +275,17 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       recado = 'ja-existe';
     },
 
-    // "Esqueci o PIN: em breve" (a E2-F2-H3 faz de verdade).
+    // Depois de apagar a terapia (E2-F3-H3): volta ao repouso, sem recado, sem cronômetro vivo.
+    aposApagar() {
+      bloqueio.parar();
+      reiniciarFlags();
+      cofre.trancar();
+      estado = 'trancada';
+      recado = null;
+      ocupado = false;
+    },
+
+    // "Esqueci o PIN": hoje só oferece apagar e recomeçar (a E2-F2-H3 traz o código de recuperação).
     irParaEsqueci() { if (estado === 'trancada' && !ocupado) estado = 'esqueci'; },
     voltarDoEsqueci() { if (estado === 'esqueci') estado = 'trancada'; },
   };
