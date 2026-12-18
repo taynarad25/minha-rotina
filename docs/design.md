@@ -390,6 +390,79 @@ Todos têm título 24px "Terapia", coluna de 720px, abas visíveis (exceto onde 
 ### Quadros para o artefato
 1 TerapiaEntrar (vazio e digitando, lado a lado); 2 TerapiaEntrarErro (1º erro e 3º erro com "Mais 2 tentativas antes de esperar."); 3 TerapiaErroInesperado; 4 TerapiaAbrindo ("Aguarde..." e "Abrindo..."); 5 TerapiaEspera (0:30 e 15:00, e o instante "Pode tentar de novo."); 6 TerapiaDestrancada; 7 TerapiaTrancadaInatividade; 8 TerapiaGravacaoFalhou (e a faixa ao voltar); 9 TerapiaEsqueci; 10 TerapiaJaExiste; 11 TerapiaVoltarCodigo (as duas folhas, já desenhadas na H1); 12 TerapiaQuebrada. Os quadros 2, 5 e a faixa de "tentativas" são da parte 2; os demais, da parte 1.
 
+## Apagar e recomeçar (E2-F3-H3, D43, D56, D57, exigências 5, 7, 8 e 11)
+
+Tom: a saída honesta, não um castigo. Calmo, direto, sem culpa ("Tudo bem esquecer o PIN. Dá para recomeçar."). Nada de vermelho forte, caveira, lixeira dramática, "perigo!" nem contagem regressiva. O peso vem de texto e ícone ⚠ #8A5A12, não de cor. Nunca pede o PIN (ela pode tê-lo esquecido). Sem "inviolável" nem "ninguém acessa". Só tokens do guia; sem roxo; sem animação; sem som.
+
+### Reaproveita e o que é novo
+- Reaproveita: cabeçalho "Voltar" 48px + título 24px, caixa de aviso (⚠ #8A5A12, fundo #F1EEE8, borda 1px #D9D2C7), botão principal azul 48px+ largura total, botão secundário, botão desligado (#D9D2C7, texto e borda #52606D), faixa `role="status"`, folha não usada aqui.
+- **Link "Apagar e recomeçar"**: 16px, cor #52606D (apoio, de propósito mais discreto que o azul de "Esqueci o PIN"), sublinhado, alvo 48px de altura, alinhado à esquerda, sempre com texto (sem ícone de lixeira). Contraste de #52606D sobre #FAF7F2 passa de 4,5:1.
+- **Botão "Apagar agora"** (destrutivo, só no passo 2): mesmo tamanho dos outros (48px+, largura total), fundo branco, borda 2px #8A5A12, texto 16px/700 #1F2933 com ⚠ à esquerda. Nunca azul preenchido, nunca vermelho, nunca o botão de destaque. Desligado: padrão do guia (#D9D2C7 / #52606D) e o motivo escrito logo acima.
+- **Campo da palavra**: o campo de texto do guia (56px, anel de foco 3px #2F5D8A, rótulo real 16px/600), `type="text"`, monospace 22px, `text-transform: uppercase`, `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="characters"`, `spellcheck="false"`, sem `<form>` com envio. Não é campo de senha (a palavra aparece, não pontos).
+- Telas de apagar não mostram a barra de abas (como o código da H1): só "Voltar" e o conteúdo, para ninguém tocar numa aba no meio sem querer.
+
+### Como o link aparece nos quatro lugares
+Regra: o link só existe com a terapia trancada ou quebrada; destrancada, nenhuma tela o mostra. Em todos, vem **depois** do botão principal e de "Esqueci o PIN", separado por 8px, nunca ao lado de "Entrar", nunca com cor de ação. A ordem de Tab é: campo, Entrar, Esqueci o PIN, Apagar e recomeçar. Ao tocar, abre TerapiaApagar1 (1 toque) com o "Voltar" levando de volta à tela de onde veio.
+1. **Tela do PIN** (TerapiaEntrar): abaixo de "Esqueci o PIN".
+2. **Espera** (TerapiaEspera): continua ligado durante toda a contagem; é a única coisa ligada além de "Esqueci o PIN". Ao tocar, a contagem segue por trás e, ao voltar, a tela reflete o tempo certo.
+3. **Esqueci o PIN**: vira botão (ver TerapiaEsqueciApagar).
+4. **Cofre quebrado**: vira botão secundário (ver TerapiaQuebradaComApagar).
+Durante "Aguarde..." / "Abrindo...", o link fica desligado como texto cinza (igual a "Esqueci o PIN", sem sumir).
+
+### Quadros (9)
+Todos: coluna de 720px, título 24px, botões empilhados com 12px, texto mínimo 16px. Cada passo do apagar tem cabeçalho "Voltar" (volta um passo sem apagar; no passo 1, volta à tela de origem).
+
+**TerapiaEntrar com link** (e **TerapiaEntrarErro** igual). Igual ao quadro da H2 e, depois de "Esqueci o PIN", a linha 48px: link "Apagar e recomeçar". Nada mais muda: "Entrar" continua o único botão azul. Sem texto explicando o link nesta tela (a explicação vem no passo 1).
+
+**TerapiaEsperaComApagar**. Igual à TerapiaEspera (caixa com o tempo, campo e "Entrar" desligados, texto "Isso é só uma pausa..."). Abaixo, ligados: "Esqueci o PIN" e "Apagar e recomeçar". Ao chegar a 0:00 tudo liga como já definido e o link segue no mesmo lugar. O link não conta tempo nem some.
+
+**TerapiaEsqueciApagar** (a tela "Esqueci o PIN", sem o "Em breve"). Cabeçalho "Voltar" + título "Esqueci o PIN". Texto 18px: "Tudo bem esquecer o PIN. Dá para recomeçar." Texto 16px: "Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito." Botão principal (azul, 48px+): "Voltar" (volta a TerapiaEntrar, ou à espera se estava esperando). Botão secundário: "Apagar e recomeçar" (abre TerapiaApagar1). Nada sobre código de recuperação (isso é da E2-F2-H3). Foco inicial: título. Esc = Voltar. Aqui o apagar é botão (não link) porque é a única ação real da tela; mesmo assim, o azul fica em "Voltar".
+
+**TerapiaQuebradaComApagar**. Sem campo de PIN. Título "Terapia". Caixa de aviso ⚠: "Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado." Abaixo, 16px: "Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito." Botão secundário "Apagar e recomeçar" (48px+, largura total, o único botão da tela). Foco inicial: título.
+
+**TerapiaApagar1** (passo 1, aviso). Cabeçalho "Voltar", título "Apagar a terapia deste aparelho?". Sem barra de abas. Ordem:
+- Texto 18px: "Tudo bem esquecer o PIN. Dá para recomeçar."
+- Caixa de aviso em destaque (⚠, 16px/600): "Isso não pode ser desfeito."; abaixo, 16px: "Sem o PIN, sem o código e sem uma cópia, o que for apagado não volta."
+- Bloco "Vai ser apagado" (título 18px/600, lista curta com marcador, 16px):
+  - "A terapia guardada neste aparelho."
+  - "O PIN e o código de recuperação que valiam para ela."
+  - "A cópia de segurança que o app guarda se algo der errado."
+  - "O controle de tentativas de PIN e qualquer outro rastro da terapia neste aparelho."
+- Bloco "Não será apagado" (mesmo estilo):
+  - "A cópia da terapia que você tenha guardado em arquivo. Ela continua só com você e ainda pede o código."
+  - "Suas tarefas, áreas e o Dia."
+- Frase de cópia (16px, #52606D), enquanto a cópia em arquivo não existe: "A cópia da terapia em arquivo chega em breve; por isso, por enquanto, ainda não guarde nada de verdade aqui." (Quando a E2-F3-H2 sair, esta frase vira a sugestão "Se você tiver uma cópia da terapia, guarde-a antes de apagar", com caminho para a cópia. Ela deve ficar numa constante só, para ser achada por busca.)
+- Botão principal azul: "Não apagar". Botão secundário: "Continuar".
+- Foco inicial: **"Não apagar"** (critério do backlog; é o botão seguro). Para o leitor de tela não perder o aviso, o título é um `h1` ligado ao botão por `aria-describedby` apontando para a caixa "Isso não pode ser desfeito." e a região do passo é anunciada ao entrar. Anel de foco 3px #2F5D8A visível. O rolar leva o título e o aviso à vista ao entrar (foco sem pular a tela para baixo: `preventScroll`).
+- "Não apagar" = Voltar = Esc = gesto do Android: voltam à tela de origem, nada foi mexido. Nada digitado, nada guardado.
+- Celular: o texto rola; "Não apagar" e "Continuar" ficam no fim, empilhados, com `padding-bottom` de `env(safe-area-inset-bottom)`. Em 320px nada é cortado.
+
+**TerapiaApagar2** (passo 2, confirmar). Cabeçalho "Voltar" (volta ao passo 1, descarta o que digitou), título "Para confirmar, digite APAGAR". Texto 16px: "Depois disso a terapia deste aparelho some para sempre." Rótulo do campo "Digite APAGAR" (a palavra vem da constante única). Campo vazio, foco inicial **no campo**. Linha de apoio 16px #52606D: "Pode digitar em minúsculas." Acima de "Apagar agora", quando desligado, a linha: "O botão liga quando você digitar a palavra." (parte do texto, não só cor). Botões: principal azul "Não apagar"; abaixo "Apagar agora" (destrutivo, ver acima). Estados:
+- Vazio ou diferente: "Apagar agora" desligado (#D9D2C7), sem mensagem de erro (digitar errado não é erro, é ainda não ter terminado).
+- Certo (com ou sem maiúsculas, espaços nas pontas ignorados): "Apagar agora" liga, a linha de apoio troca para "Pronto. Se quiser mesmo, toque em Apagar agora." (`aria-live="polite"`, avisa quando liga). Só texto e botão mudam; o campo não ganha verde nem vermelho.
+- Foco: anel 3px #2F5D8A. Enter com a palavra certa = "Apagar agora"; com a errada, nada acontece.
+- Sair da tela (trocar de aba, esconder o app, recarregar) reinicia no passo 1, campo vazio.
+
+**TerapiaApagando** (depois de tocar "Apagar agora"). Mesma tela do passo 2, sem trocar de quadro: campo, "Voltar", "Não apagar" e "Apagar agora" todos desligados (`disabled`), o texto do botão vira "Apagando...". Região `aria-live="polite"` lê "Apagando...". Sem barra, sem animação. Dura pouco. Segundo toque, Enter ou duplo clique não fazem nada.
+
+**TerapiaApagado / volta ao convite** (sucesso). Aba Terapia sem cofre (igual ao quadro 1 da H1), com uma faixa no topo (fundo #F1F4F0, ✓ no ícone, `role="status"`, 16px): "Pronto. A terapia deste aparelho foi apagada." Linha 16px logo abaixo: "A nova terapia terá PIN e código de recuperação novos. Os antigos deixam de valer." Depois, o convite de sempre: "Um lugar só seu..." e o botão principal "Proteger minha terapia". O aviso "Por enquanto, não guarde nada de verdade aqui" continua onde já está. Foco inicial: a faixa (para o leitor ler o recado) e o primeiro Tab vai a "Proteger minha terapia". Sem confete, sem comemoração. Nenhum traço do que foi digitado fica na tela (nós do passo 2 removidos).
+
+**TerapiaApagarFalhou**. Fica no passo 2 (mesma tela, campo vazio, todos os botões religados). Caixa de aviso ⚠ no topo da coluna, `role="status"`, 16px/600: "Não foi possível apagar tudo agora. Tente de novo." Linha 16px: "Nada foi mexido além do que já foi apagado." Botão principal azul: "Tentar de novo" (repete o apagar; o campo já tem a palavra, então liga sem digitar de novo). Secundário: "Não apagar" (volta à tela de origem). Sem detalhe técnico, sem código de erro. Foco inicial: a caixa de aviso (título), depois "Tentar de novo". Se sobrou algum resto, a aba trata como terapia existente ou quebrada e o link "Apagar e recomeçar" continua disponível; a aba não oferece "Proteger minha terapia" até limpar.
+
+### Acessibilidade e toques
+- Toques: de TerapiaEntrar até apagado: link (1), Continuar (2), digitar APAGAR e Apagar agora (3). Mínimo de 3 ações separadas, de propósito. "Não apagar" cancela em 1 toque em qualquer passo.
+- Foco: "Não apagar" no passo 1; título na falha; campo no passo 2; faixa no sucesso. "Não apagar" é o primeiro botão na ordem e o primário em ambos os passos; "Apagar agora" nunca recebe foco sozinho.
+- Esc, Voltar do Android e gesto voltam um passo sem apagar; do passo 1 vão à tela de origem sem sair da aba.
+- `aria-live="polite"` (região sempre no DOM, nunca `assertive`) para: "Pronto. Se quiser mesmo...", "Apagando...", falha e sucesso. O campo liga a região por `aria-describedby`.
+- Cor nunca é a única informação: o destrutivo tem borda #8A5A12 mais ⚠ mais palavra "Apagar"; desligado tem texto cinza e a linha que explica; aviso tem ícone e palavras.
+- Alvos 48px (link incluído), texto mínimo 16px, rótulos reais, 320px sem cortes.
+- Textos só com `textContent`. A palavra digitada nunca vai para storage, URL, título ou console.
+- O que NÃO mostrar: vermelho forte, lixeira ou caveira, contagem regressiva para apagar, "segure para apagar", PIN ou código, promessa de que "ninguém" vai conseguir ler, frase de culpa ("você deveria ter feito cópia"), pedido do PIN.
+- E-ink futuro: tudo já é texto; botão destrutivo vira só borda grossa preta com a palavra "Apagar agora"; sem animação.
+
+### Quadros para o artefato
+1 TerapiaEntrar com link (e o erro igual); 2 TerapiaEsperaComApagar (0:30, link ligado); 3 TerapiaEsqueciApagar; 4 TerapiaQuebradaComApagar; 5 TerapiaApagar1 (celular, rolado até os botões); 6 TerapiaApagar2 (vazio com "Apagar agora" desligado, e certo com o botão ligado, lado a lado); 7 TerapiaApagando; 8 TerapiaApagado (volta ao convite); 9 TerapiaApagarFalhou. Os quadros 1 a 4 mostram só onde o link entra; os 5 a 9 são o fluxo novo.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".

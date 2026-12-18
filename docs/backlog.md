@@ -461,7 +461,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
 | E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer | E2-F2-H2 | completo |
 | E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
-| E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / médio | a fazer | E2-F2-H2 | completo |
+| E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | a fazer (critérios detalhados em 18/12; próxima da fila) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
 | E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio | a fazer | E2-F3-H2 | completo |
 | E2-F4-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
@@ -706,6 +706,87 @@ Para o `design` desenhar (só desta história):
 4. Destrancada (provisória): "Terapia protegida", frase de próximas etapas, aviso de não guardar nada de verdade, "Trancar agora".
 5. "Esqueci o PIN: em breve" com Voltar.
 6. Aviso "Já havia uma terapia protegida neste aparelho..." (aba criada em outra aba).
+
+### Critérios de aceite: E2-F3-H3 "Apagar a terapia deste aparelho e recomeçar" (detalhada pelo `produto`, 18/12)
+
+Como usuária, quero poder apagar a terapia deste aparelho e começar de novo, mesmo se esqueci o PIN e o código ou se o cofre quebrou, para nunca ficar presa sem saída. (Dados de terapia são sensíveis: a ação é destrutiva e **não pode ser desfeita**; nada de terapia, PIN ou código em texto aberto, log ou storage, nem durante nem depois.) **Fluxo completo** (E2, dados e terapia; modelo forte para o código do apagar e a revisão do `seguranca`, médio para a tela). Cita D43, D44, D45, D47, D56, D57, as exigências 5, 7, 8 e 11 e os vetos 3 e 4 do `seguranca`; herda as dívidas da E2-F1-H1 ("envelope quebrado sem saída", "perdi PIN e código") e as pontas soltas da E2-F2-H2.
+
+**Entrega:** 1 PR (cerca de 1h30, cabe). Não precisa dividir. Ordem segura de implementação, nesta sequência (cada passo já testado antes do próximo):
+1. **Função de apagar no cofre** (`app/js/terapia/cofre.js` + freio): única porta para apagar; descarta a chave da memória, remove `minhaRotina:terapia-quebrada`, depois `minhaRotina:terapia` (o envelope) e por último `minhaRotina:terapia-freio`; confere por leitura que as três chaves sumiram; devolve sucesso ou falha fixa. Sem tela ainda.
+2. **Estado e regras do fluxo** (puros, sem DOM): passos do apagar, quando é permitido, o que acontece em falha.
+3. **Telas** (aviso, confirmação, sucesso, falha) e **ligação nos quatro lugares** (PIN, espera, "Esqueci o PIN", cofre quebrado).
+4. **Troca dos textos**: "Esqueci o PIN: em breve" vira a oferta de apagar; o texto "Por enquanto, não guarde nada de verdade aqui" **continua** (só sai com E2-F3-H1, H2 e a E2-F2-H3).
+5. Testes do `qa` e revisões no PR (`arquiteto`, `seguranca`, `qa`, nessa ordem).
+
+Por que essa ordem de apagamento: se algo falhar no meio, o pior caso é sobrar uma cópia ou o freio, nunca um cofre sem freio com dados vivos. Um cofre ainda inteiro mantém o freio. Se só o freio sobrar depois do envelope apagado, a tela tenta de novo e a falha é dita com clareza (ver "Falha").
+
+Onde aparece o caminho "Apagar e recomeçar" (só com a terapia **trancada ou quebrada**, nunca destrancada)
+- [ ] Tela do PIN: link "Apagar e recomeçar" (alvo de 48 px), discreto mas sempre visível, abaixo de "Esqueci o PIN"; não compete com o botão "Entrar".
+- [ ] Tela de espera por erros: o link continua ligado durante toda a contagem (é a saída; ela nunca fica presa até 15 min).
+- [ ] Tela "Esqueci o PIN" (hoje "Em breve"): o "Em breve" sai e entra a frase "Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito." com o botão "Apagar e recomeçar" e "Voltar". O texto sobre o código de recuperação continua na E2-F2-H3 (não promete o que não existe).
+- [ ] Tela de cofre quebrado ("Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado."): passa a oferecer "Apagar e recomeçar" além do texto atual; continua sem campo de PIN.
+- [ ] Com a terapia destrancada, o caminho **não aparece em lugar nenhum** e a função de apagar recusa agir se o cofre estiver aberto (defesa dupla: tela e código). Para apagar, ela tranca primeiro. Tem teste automatizado.
+- [ ] O Voltar do Android (e o gesto) em qualquer passo do apagar volta um passo, sem apagar, e do primeiro passo volta à tela de onde veio, sem sair da aba; tem teste automatizado.
+
+Texto claro e honesto (linguagem simples, sem culpa, sem "inviolável" nem "ninguém acessa", veto 4)
+- [ ] Primeira tela, título "Apagar a terapia deste aparelho?". Diz o que **será apagado**: a terapia guardada neste aparelho, o PIN e o código de recuperação que valiam para ela, a cópia de segurança que o app guarda se o cofre quebrar, o controle de tentativas de PIN e qualquer outro rastro da terapia neste aparelho.
+- [ ] Diz o que **não será apagado**: a cópia da terapia que ela exportou e guardou em arquivo (esse arquivo continua só com ela e ainda pede o código); as tarefas, as áreas e o Dia **não são tocados**.
+- [ ] A frase de cópia **não promete o que ainda não existe**: enquanto a E2-F3-H2 (cópia) não estiver mergeada, o texto diz "A cópia da terapia em arquivo chega em breve; por isso, por enquanto, ainda não guarde nada de verdade aqui." Com a E2-F3-H2 pronta, o texto vira a sugestão "Se você tiver uma cópia da terapia, guarde-a antes de apagar" e leva à restauração/cópia (esse ajuste é da E2-F3-H2, que deve procurar a frase por busca no código).
+- [ ] Aviso forte, visível e em destaque (não só cor, também texto e ícone): **"Isso não pode ser desfeito."** Sem o PIN, sem o código e sem cópia, o que foi apagado não volta.
+- [ ] Linguagem sem tom de culpa ("Tudo bem esquecer o PIN. Dá para recomeçar.") e sem pedir o PIN em nenhum passo (ela pode tê-lo esquecido; pedir o PIN aqui tiraria a saída).
+- [ ] Depois de apagar, o texto lembra: "A nova terapia terá PIN e código de recuperação novos. Os antigos deixam de valer."
+
+Confirmação dupla (decisão do `produto` e do `design`, sem pergunta à usuária)
+- [ ] **Passo 1:** a tela de aviso acima, com dois botões: **"Não apagar"** (primário, destaque, 48 px, é o que recebe o foco inicial) e **"Continuar"** (secundário). Nada é apagado aqui.
+- [ ] **Passo 2:** segunda tela: "Para confirmar, digite APAGAR". O botão "Apagar agora" fica desligado até o campo conter a palavra (aceita minúsculas, ignora espaços nas pontas e acento do teclado; compara por função pura); "Não apagar" continua primário. Texto: "Depois disso a terapia deste aparelho some para sempre."
+- [ ] Por que digitar a palavra e não "segurar o botão": segurar é difícil com toque trêmulo, não funciona bem com leitor de tela e é fácil de acionar sem querer num celular; digitar exige intenção, funciona com teclado e leitor de tela, e não depende de coordenação fina. Duas telas só com "Continuar" seriam passadas no automático. O campo usa `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="characters"`, `spellcheck="false"`, sem `<form>` com envio, e **não** é `type="password"`.
+- [ ] A palavra a digitar fica numa constante num só lugar (fácil de mudar), e o teste lê a mesma constante.
+- [ ] Sair e voltar (trocar de aba, esconder o app, recarregar) reinicia no passo 1: confirmação nunca fica "meio pronta" guardada; nada disso vai para storage.
+- [ ] Botão "Apagar agora" sem toque duplo: ao primeiro toque todos os botões desligam e aparece "Apagando..."; um segundo toque, Enter repetido ou clique duplo não dispara uma segunda execução (trava por estado "ocupado", teste com chamadas simultâneas).
+
+Durante a espera do freio e o freio em si
+- [ ] Apagar continua possível durante a espera por erros (é a saída) e não exige esperar a contagem acabar.
+- [ ] **Avaliação de segurança (registrada pelo `produto`, para o `seguranca` conferir):** apagar não burla o freio de um jeito que ajude um invasor. O freio existe para impedir que alguém adivinhe o PIN pela tela e **leia** a terapia (D56). Apagar **destrói** os dados e não os revela: quem usa o caminho de apagar fica sem nada para ler e ganha um cofre vazio e um PIN novo escolhido por ele. O custo é que quem pegar o celular destrancado pode apagar a terapia dela (perda, não vazamento); isso é aceito porque a terapia na nuvem e a cópia em arquivo (E2-F3-H2, E3) são a proteção contra perda, e porque o mesmo invasor já poderia limpar os dados do navegador. Fica registrado como decisão do `produto` (nova D58) com o parecer do `seguranca`.
+- [ ] A confirmação em duas etapas e a palavra APAGAR são a barreira contra apagar sem querer (e contra criança ou toque no bolso); não são barreira contra o invasor, e a tela não promete isso.
+
+Depois de apagar
+- [ ] Mostra um recado curto e simples ("Pronto. A terapia deste aparelho foi apagada.") e leva ao convite "Proteger minha terapia" (E2-F2-H1), com o aviso de que o novo cofre terá PIN e código novos.
+- [ ] Ficam zerados: o cofre (`minhaRotina:terapia`), a cópia `minhaRotina:terapia-quebrada`, o freio (contador e hora de liberar, `minhaRotina:terapia-freio`), a chave de recado e qualquer estado das telas de entrada. O cofre novo nasce **sem espera herdada** e sem erros contados.
+- [ ] Nada da terapia, do PIN, do código ou do que ela digitou (inclusive a palavra APAGAR) fica no DOM (nós removidos, não escondidos), em variável global, em memória do módulo (chave descartada, `trancar()` antes), em console, URL, hash, title, localStorage ou sessionStorage.
+- [ ] O aviso "ainda não guarde nada de verdade" continua visível, pois as condições da D57 (E2-F2-H3, E2-F3-H1, E2-F3-H2) ainda não foram cumpridas.
+- [ ] Outra aba aberta com a terapia destrancada não recria o cofre apagado: a gravação sem envelope falha com mensagem fixa e tranca (um gravar nunca "ressuscita" o que foi apagado). Tem teste automatizado.
+
+Falha, erro inesperado e apagamento pela metade
+- [ ] Se qualquer passo do apagamento falhar (armazenamento bloqueado, erro inesperado), a tela mostra uma mensagem fixa e simples ("Não foi possível apagar tudo agora. Tente de novo. Nada foi mexido além do que já foi apagado."), sem detalhe do erro, sem console, e **fica no passo do apagar com "Tentar de novo"**. Apagar é seguro de repetir (idempotente): chaves que já sumiram não geram erro.
+- [ ] Depois da função de apagar, ela **confere por leitura** que as três chaves sumiram; só então mostra sucesso. Se alguma sobrar, é falha.
+- [ ] Enquanto sobrar qualquer resto, a aba **não oferece** "Proteger minha terapia" (não cria cofre novo por cima de resto), e o estado "apagando pela metade" é tratado como cofre ainda existente ou quebrado, sempre com "Apagar e recomeçar" disponível. Tem teste automatizado de falha simulada em cada um dos três passos.
+- [ ] Acesso ao armazenamento sempre com `try` (como o cofre já faz); armazenamento bloqueado vira a mensagem fixa, nunca tela quebrada.
+
+Acessibilidade e textos
+- [ ] Alvos de toque de 48 px; nada cortado em tela pequena; o foco vai para o título (passo 1) ou o campo (passo 2) ao entrar; erros, "Apagando..." e sucesso avisados por `aria-live`; rótulos reais; contraste conforme `docs/design.md` e o artefato Design (D23).
+- [ ] Botão destrutivo ("Apagar agora") com visual claramente diferente do primário, mas nunca como a ação de destaque da tela.
+- [ ] Textos montados com `textContent` (nunca `innerHTML` e afins, exigência 11).
+
+Testes e fechamento
+- [ ] Tem teste automatizado do `qa`: apagar remove `terapia`, `terapia-quebrada` e `terapia-freio` (e o recado); varredura de localStorage e sessionStorage depois do apagar **sem nenhuma chave de terapia** (prefixo `minhaRotina:terapia*`) e sem PIN, código nem a palavra digitada; a chave não existe mais em memória (`estaAberto()` falso e `lerDados()` falha); apagar com o cofre aberto é recusado; cofre quebrado é apagado junto com a cópia `terapia-quebrada`; apagar durante a espera funciona e o cofre novo nasce sem espera; falha simulada em cada passo (mensagem fixa, nada pela metade que apareça como cofre novo, repetir funciona); clique duplo executa uma só vez; confirmação em dois passos (sem o passo 2 nada apaga; palavra errada não apaga; reiniciar volta ao passo 1; Voltar do Android); o link aparece nos quatro lugares e em nenhum lugar com a terapia destrancada; gravar sem envelope não recria o cofre; nenhuma saída de console; varredura sem `innerHTML` e afins (exigências 11 e 12); depois de apagar dá para criar um cofre novo com PIN e código novos e o PIN antigo não abre.
+- [ ] Testes antigos da suíte continuam passando (D37); `dev` e `frontend` rodam antes de abrir o PR.
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem; o `seguranca` confere a avaliação "apagar não burla o freio" e a ordem de apagamento.
+
+Pontas soltas (registradas pelo `produto`)
+- Ciclo fechado: esquecer PIN e código, ou cofre quebrado, deixa de ser beco sem saída (apaga e recomeça). A volta "restaurar a cópia depois de apagar" só existe com a E2-F3-H2; por isso o texto não promete cópia antes disso e o aviso de não guardar nada de verdade continua.
+- Quando a E2-F3-H2 ficar pronta, a tela de apagar deve oferecer o caminho para restaurar a cópia no lugar do "chega em breve" (critério já registrado acima, a ser cumprido naquela história).
+- Quem pegar o celular destrancado pode apagar a terapia (perda, não leitura): aceito e a registrar como D58 na hora do aceite; mitigado pela cópia em arquivo (E2-F3-H2) e pela nuvem (E3).
+
+Perguntas de negócio para a usuária: **nenhuma**. A escolha da confirmação (aviso em duas telas, digitando APAGAR) é de design e produto, sem impacto de privacidade que ela sinta no dia a dia.
+
+Para o `design` desenhar (só desta história):
+1. Link "Apagar e recomeçar" na tela do PIN, na tela de espera e no cofre quebrado.
+2. "Esqueci o PIN" com a frase e o botão de apagar.
+3. Passo 1: "Apagar a terapia deste aparelho?" (o que apaga, o que não apaga, "Isso não pode ser desfeito.", "Não apagar" e "Continuar").
+4. Passo 2: campo "digite APAGAR", botão "Apagar agora" desligado e ligado, "Não apagar".
+5. "Apagando..." (tudo desligado).
+6. Sucesso, com o convite "Proteger minha terapia" e o lembrete de PIN e código novos.
+7. Falha com "Tentar de novo".
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
