@@ -138,6 +138,15 @@ export function criarFreio({ armazenamento, agora = () => Date.now() }) {
 }
 
 // O freio de verdade da tela: usa o localStorage do navegador e o relógio real.
+// Em navegador com armazenamento bloqueado, ATÉ ler "localStorage" pode lançar erro: por isso o
+// acesso é feito com try. Sem armazenamento, o freio continua valendo só na memória desta página
+// (criarFreio já trata armazenamento ausente: ler vira "sem erros" e gravar cai na memória).
 export function criarFreioDoAparelho() {
-  return criarFreio({ armazenamento: globalThis.localStorage });
+  let armazenamento = null;
+  try {
+    armazenamento = globalThis.localStorage ?? null;
+  } catch {
+    armazenamento = null;
+  }
+  return criarFreio({ armazenamento });
 }

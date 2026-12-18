@@ -8,7 +8,8 @@
 //                                                     da tela, a chave fica; voltar antes de 1 min
 //                                                     não pede o PIN, D55)
 //           afastada -> trancada                     (passou do tempo, ou o relógio andou para trás)
-//           trancada -> esqueci -> trancada          ("Esqueci o PIN: em breve")
+//           trancada -> esqueci -> trancada          ("Esqueci o PIN": código de recuperação)
+//           esqueci -> aberta                        (PIN novo gravado: aposRedefinir, E2-F2-H3)
 //
 // Regras de segurança (docs/terapia-seguranca.md, exigências 3 a 9):
 //  - o PIN NUNCA é guardado aqui: ele só passa como argumento de entrar() e vai direto ao cofre;
@@ -64,7 +65,8 @@ export function textoEspera(contagem) {
 export function criarEntrada({ cofre, obterPendente = () => null, freio = null, relogio = {}, aoTrancarSozinha = () => {} }) {
   const bloqueio = criarBloqueioTempo({ ...relogio, aoVencer: () => trancarPorTempo() });
   let estado = 'trancada';
-  let recado = null;        // faixa na tela Entrar: 'trancada' | 'trancada-sem-salvar' | 'ja-existe' | null
+  let recado = null;        // faixa na tela Entrar: 'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | null
+                            // ('pin-novo' = faixa da terapia ABERTA depois do PIN novo, E2-F2-H3)
   let ocupado = false;      // uma abertura ou um trancar está em andamento (sem clique duplo)
   let esconderNoMeio = false; // o app foi escondido enquanto o PIN era conferido
   let voltouNoMeio = false;   // voltou ao app enquanto ainda gravava para sair
@@ -223,6 +225,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     async afastar() {
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
       if (!estaAberta()) return;
+      if (recado === 'pin-novo') recado = null; // a faixa do PIN novo vale só enquanto está na tela
       voltouNoMeio = false; // começa limpo: só vale um "voltei" que chegar durante ESTA gravação
       bloqueio.saiu();
       const eraFalha = estado === 'falha-gravacao';
@@ -260,7 +263,10 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     // A página voltou do cache do navegador (pageshow) e a gravação do "esconder" pode ter sido
     // interrompida: não sobra chave aberta. Tranca na hora, sem esperar.
     trancarJa() {
-      if (estado === 'trancada' || estado === 'esqueci') return;
+      if (estado === 'trancada') return;
+      // "Esqueci o PIN" em andamento: o fluxo (fluxo-esqueci.js) descarta o que é dele; aqui só
+      // garantimos que nenhuma chave fique aberta por trás.
+      if (estado === 'esqueci') { cofre.trancar(); return; }
       // Abrindo: o entrar() ainda vai terminar e poria 'aberta'. Deixa ele trancar ao acabar.
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
       trancarDeVez('trancada-sem-salvar');
@@ -285,7 +291,27 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       ocupado = false;
     },
 
-    // "Esqueci o PIN": hoje só oferece apagar e recomeçar (a E2-F2-H3 traz o código de recuperação).
+    // Depois de GRAVAR o PIN novo com o código (E2-F2-H3): o cofre já está aberto (o cofre só abre
+    // depois de gravar). Abre a terapia, começa o bloqueio por tempo e só agora zera o freio.
+    // "escondeu": o app foi escondido enquanto gravava; o PIN novo vale, mas a terapia tranca em
+    // seguida e a tela do PIN mostra "PIN novo criado. Entre com ele.".
+    // Só vale vindo do estado 'esqueci'; fora dele, por segurança, só tranca.
+    aposRedefinir({ escondeu = false } = {}) {
+      if (estado !== 'esqueci') { cofre.trancar(); return { ok: false, motivo: 'passo' }; }
+      if (freio) freio.aoAcertar();
+      reiniciarFlags();
+      ocupado = false;
+      if (escondeu) {
+        trancarDeVez('pin-novo-escondeu');
+        return { ok: true, escondeu: true };
+      }
+      estado = 'aberta';
+      recado = 'pin-novo'; // a tela da terapia aberta mostra a faixa "PIN novo criado..."
+      bloqueio.iniciar(); // começa a contar os 10 minutos parada
+      return { ok: true, escondeu: false };
+    },
+
+    // "Esqueci o PIN": a tela do código e dos passos do PIN novo (fluxo-esqueci.js).
     irParaEsqueci() { if (estado === 'trancada' && !ocupado) estado = 'esqueci'; },
     voltarDoEsqueci() { if (estado === 'esqueci') estado = 'trancada'; },
   };

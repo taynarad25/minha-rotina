@@ -484,3 +484,11 @@ body.tela-cheia-aberta { overflow: hidden; }
 .aviso-feito { background: var(--cartao-feito); }
 .aviso-feito .icone { color: var(--feito); }
 #aviso-apagado:focus { outline: none; }
+
+/* ---- Aba Terapia: "Esqueci o PIN" com o código (E2-F2-H3) ---- */
+/* "Apagar e recomeçar" por último, separado por uma linha fina */
+.bloco-apagar-esqueci { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borda); }
+.bloco-apagar-esqueci .texto-apoio { margin: 0 0 4px; }
+#aviso-esqueci-falha:focus, #aviso-pin-novo:focus { outline: none; }
+/* Campo do código com erro: borda âmbar até a próxima tecla (mesma ideia do campo do PIN) */
+.campo .entrada-codigo.com-erro { border-color: var(--cor-aviso-icone); }

@@ -13,6 +13,7 @@
 //  - a espera por erros seguidos (freio) fica guardada no aparelho (só dois números, freio.js).
 import { criarFluxo, MENSAGENS } from '../terapia/fluxo-criar.js';
 import { criarEntrada } from '../terapia/fluxo-entrar.js';
+import { criarFluxoEsqueci } from '../terapia/fluxo-esqueci.js';
 import { criarFluxoApagar, TEXTOS_APAGAR, TEXTO_OFERTA_APAGAR } from '../terapia/fluxo-apagar.js';
 import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
 import { criarFreioDoAparelho } from '../terapia/freio.js';
@@ -22,6 +23,7 @@ import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 import { criarTelasEntrar } from './terapia-entrar.js';
 import { criarTelasApagar } from './terapia-apagar.js';
+import { criarTelasEsqueci } from './terapia-esqueci.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
   ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
@@ -57,9 +59,16 @@ export function criarTela({ irParaDia } = {}) {
       desenhar(document.visibilityState !== 'hidden', true);
     },
   });
+  // "Esqueci o PIN" (E2-F2-H3): código de recuperação e PIN novo. Usa o MESMO freio do PIN.
+  // Só depois de GRAVAR o PIN novo a entrada abre a terapia (aposRedefinir).
+  const esqueci = criarFluxoEsqueci({ cofre, freio, aoGravar: (o) => entrada.aposRedefinir(o) });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
     secao, entrada, apagar, irParaDia,
+    redesenhar: (focar) => desenhar(focar),
+  });
+  const telasEsqueci = criarTelasEsqueci({
+    secao, entrada, esqueci, apagar, criarEspera: telasEntrar.criarEspera,
     redesenhar: (focar) => desenhar(focar),
   });
   const telasApagar = criarTelasApagar({ secao, apagar, redesenhar: (focar) => desenhar(focar) });
@@ -352,7 +361,7 @@ export function criarTela({ irParaDia } = {}) {
     const e = entrada.obterEstado();
     if (e === 'aberta') return telasEntrar.desenharDestrancada();
     if (e === 'falha-gravacao') return telasEntrar.desenharFalhaGravacao();
-    if (e === 'esqueci') return telasEntrar.desenharEsqueci();
+    if (e === 'esqueci') return telasEsqueci.desenhar();
     // Escondida, em outra aba ou gravando para trancar: NADA da terapia fica na tela.
     if (e === 'afastada' || e === 'trancando') return null;
     return telasEntrar.desenharEntrar(); // trancada ou abrindo
@@ -364,7 +373,9 @@ export function criarTela({ irParaDia } = {}) {
     // Defesa: com a terapia aberta o apagar nunca fica na tela.
     if (apagar.estaAtivo() && cofre.estaAberto()) apagar.sair();
     const emApagar = apagar.estaAtivo(); // fluxo de apagar ativo
-    const cheia = emApagar || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
+    // "Esqueci o PIN" também fica sem barra de abas (como o apagar).
+    const emEsqueci = !emApagar && entrada.obterEstado() === 'esqueci' && !cofre.estaAberto();
+    const cheia = emApagar || emEsqueci || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
     if (cheia) guarda.ligar(); else guarda.desligar();
@@ -394,6 +405,8 @@ export function criarTela({ irParaDia } = {}) {
   function aoVoltarDoAndroid() {
     // Apagar: recua um passo, sem apagar. Do passo 1 volta à tela de origem. Durante "Apagando..." nada.
     if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
+    // "Esqueci o PIN": recua um passo (PIN novo volta ao código e o descarta); durante "Aguarde..." nada.
+    if (entrada.obterEstado() === 'esqueci') { telasEsqueci.voltarUmPasso(); return; }
     // Pergunta já aberta + Voltar de novo = fecha a pergunta e continua no passo.
     if (folhaAberta) { folhaAberta.fechar('cancelou'); return; }
     const passo = fluxo.obterPasso();
@@ -410,7 +423,7 @@ export function criarTela({ irParaDia } = {}) {
     if (e.key !== 'Escape' || ocupada || secao.hidden) return;
     if (document.body.classList.contains('folha-aberta')) return; // a folha cuida do próprio Esc
     if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
-    if (entrada.obterEstado() === 'esqueci') { entrada.voltarDoEsqueci(); desenhar(true); return; }
+    if (entrada.obterEstado() === 'esqueci') { telasEsqueci.voltarUmPasso(); return; }
     if (!fluxo.estaAtivo()) return;
     const passo = fluxo.obterPasso();
     if (passo === 'explicacao') sairDoFluxo();
@@ -419,9 +432,18 @@ export function criarTela({ irParaDia } = {}) {
     else if (passo === 'conferir') perguntarRecomecar(secao.querySelector('.botao-secundario'));
   });
 
+  function descartarEsqueci() {
+    if (entrada.obterEstado() !== 'esqueci') return;
+    if (esqueci.aoEsconder() === 'ocupado') return; // termina o que começou (ver terapia-esqueci.js)
+    if (!apagar.estaAtivo()) { entrada.voltarDoEsqueci(); desenhar(false); }
+  }
+
   // Esconder o app (trocar de app, bloquear a tela, fechar a aba) descarta o que estava
   // em andamento. Usamos 3 avisos do navegador, porque nem todo aparelho dispara o mesmo.
   function descartarSeAtivo() {
+    // "Esqueci o PIN": esconder o app descarta código, PIN novo e confirmação e volta ao PIN.
+    // Se estiver conferindo ou gravando, o fluxo termina e depois descarta ou tranca sozinho.
+    descartarEsqueci();
     // Se o cofre está sendo criado (ocupada), não cancela: igual ao aoSair.
     if (ocupada) return;
     // Apagar: o que foi digitado some e volta ao passo 1 (nada fica guardado).
@@ -511,7 +533,10 @@ export function criarTela({ irParaDia } = {}) {
     if (ocupada) return; // a gravação já começou (o código já foi conferido)
     fluxo.cancelar();
     apagar.reiniciar();
-    if (entrada.obterEstado() === 'esqueci') entrada.voltarDoEsqueci();
+    if (entrada.obterEstado() === 'esqueci') {
+      // Conferindo ou gravando o PIN novo: o fluxo termina sozinho; senão volta à tela do PIN.
+      if (esqueci.aoEsconder() !== 'ocupado') entrada.voltarDoEsqueci();
+    }
     abaSaiu = true;
     conferirPresenca();
     if (!terapiaAberta()) desenhar(false);
