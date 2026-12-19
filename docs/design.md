@@ -558,6 +558,114 @@ Nenhum toque novo: o aviso não é botão. Explicação: mesmos toques de hoje. 
 ### Quadros para o artefato (atualizar os existentes)
 1 **TerapiaExplica** (atualizado: 5 blocos, o 5º "Se você limpar o navegador", e o bloco do código com a frase corrigida); 2 **TerapiaSemCofre** (atualizado: caixa do aviso curto antes do botão, celular 360px e notebook); 3 **TerapiaApagado** (atualizado: convite depois de apagar, mesma caixa); 4 **TerapiaDestrancada** (atualizado: faixa do aviso curto no lugar da frase de proteção, acima de "Trancar agora"); 5 **TerapiaEsqueciSucesso** (atualizado: faixa ✓ "PIN novo criado..." em cima e o aviso curto logo depois, sem empilhar uma terceira faixa). Os demais quadros não mudam. Tela de PIN e de espera não recebem o aviso.
 
+## Cópia da terapia: baixar e restaurar (E2-F3-H2)
+
+Duas partes, dois PRs. Tom: o mesmo da F3-H3 e do "Esqueci o PIN": calmo, direto, sem culpa ("Tudo bem, dá para trazer de volta."). Só tokens do guia (azul #2F5D8A para ação, ⚠ #8A5A12, caixas #F1EEE8 e #E8EEF4, #F1F4F0 com ✓ para pronto, #52606D apoio, #D9D2C7 desligado). Sem vermelho, sem animação, sem som, sem confete, sem contagem de culpa. Nunca "inviolável", "100% seguro" nem "ninguém acessa". Textos só com `textContent`. Palavras: "cópia da terapia" é o arquivo `minha-terapia-...json`; "cópia dos dados" é a da tela Dia (`minha-rotina-...`). Nunca misturar as duas palavras.
+
+### Reaproveita
+Cabeçalho "Voltar" 48px + título 24px; caixa de aviso ⚠; faixa de sucesso (#F1F4F0, ✓, `role="status"`); botão principal azul; botão secundário (fundo branco, borda 2px #2F5D8A); botão destrutivo da F3-H3 (borda 2px #8A5A12, ⚠, texto #1F2933); botão desligado; campo do código com letras escondidas e a ajuda do "Esqueci o PIN"; campo de PIN da H1 (marcas, "N de 6 números"); quadro de espera; "Aguarde..." / "Abrindo...". Nada de componente novo, só uma linha de link-botão "Restaurar uma cópia" (16px, azul #2F5D8A, sublinhado, alvo 48px, à esquerda, com texto sempre).
+
+### Parte 1: Baixar a cópia da terapia
+
+**Onde:** só na terapia aberta (TerapiaDestrancada e a tela "Terapia protegida" logo após criar o PIN). Nunca com a terapia trancada. Ordem: título, texto, faixa(s) de aviso, **"Baixar cópia da terapia"**, "Trancar agora", "Ir para o Dia". O botão fica logo acima de "Trancar agora", 12px de espaço, no celular e no notebook empilhados (coluna de 720px). Não aparece no bloco "Meus dados" do Dia.
+
+**Botão:** secundário (fundo branco, borda 2px #2F5D8A, texto #2F5D8A 16px/600), largura total, 48px+, ícone de seta para baixo, rótulo fixo "Baixar cópia da terapia". "Trancar agora" mantém o estilo de hoje; só ele não muda. 1 toque, sem confirmação. O foco fica no botão depois de baixar.
+
+**Sucesso** (**TerapiaCopiaBaixada**): faixa #F1F4F0 com ✓, `role="status"`, entre o aviso do navegador e o botão. Fica até ela trancar ou sair da aba (não some sozinha: tem recado importante). Se baixar de novo, o texto é refeito (a data/nome podem mudar).
+- Título 16px/700: "Cópia baixada: minha-terapia-AAAA-MM-DD.json" (dia do aparelho, ex.: minha-terapia-2026-12-19.json).
+- 16px: "Confira na pasta Downloads. Ela só abre com o código de recuperação (o do papel); o PIN não abre a cópia."
+- 16px: "Guarde o arquivo fora do celular, se puder: por exemplo, mande para você mesma por e-mail ou leve para o computador. Uma cópia que fica só no celular some junto com ele."
+- 16px: "Cópias antigas continuam abrindo com o código antigo, mesmo que você troque de código depois."
+- Na parte 1 (restaurar ainda não existe), acrescenta-se uma linha 16px #52606D: "Para devolver a cópia ao app, a restauração chega em breve." Sai na parte 2. Sem prometer que o arquivo abre (só a parte 2 prova).
+
+**Erro** (**TerapiaCopiaBaixarErro**): no mesmo lugar da faixa, caixa ⚠ `role="status"`, 16px: "Não consegui preparar a cópia. Sua terapia continua como estava." Fixa, sem detalhe. O botão continua ligado para tentar de novo. Foco no botão.
+
+**Foco e leitor de tela:** foco no botão após baixar ou errar; a faixa fica sempre no DOM (`role="status"`, polite) e é lida quando muda. Anel de foco 3px #2F5D8A. Enter e Espaço ativam.
+
+**Aviso de limpar o navegador na parte 1:** o texto "chega em breve" vira: "Só uma cópia em arquivo ajuda; você já pode baixar uma aqui na terapia aberta. Para devolvê-la ao app, a restauração chega em breve." (nos três lugares: explicação, convite/apagado, terapia aberta). "Não guarde nada de verdade" continua.
+
+### Parte 2: Restaurar uma cópia da terapia
+
+**As três portas** (só com a terapia trancada, sem cofre ou quebrada; nunca aberta). Todas levam a **TerapiaCopiaArquivo** e o "Voltar" do primeiro passo volta à tela de onde veio.
+1. **Convite sem cofre** (TerapiaSemCofre e TerapiaApagado): botão secundário "Tenho uma cópia da terapia" (48px+, largura total) logo **abaixo** de "Proteger minha terapia", acima de "Como funciona". O botão azul continua o único principal.
+2. **Tela do PIN** (TerapiaEntrar, e também na espera, ligado): link-botão "Restaurar uma cópia" depois de "Esqueci o PIN" e **antes** de "Apagar e recomeçar" (que segue último e discreto). Ordem de Tab: campo, Entrar, Esqueci o PIN, Restaurar uma cópia, Apagar e recomeçar. Durante "Aguarde..."/"Abrindo..." fica desligado em cinza, sem sumir.
+3. **Cofre quebrado** (TerapiaQuebrada): é a saída principal. Depois da caixa ⚠ e da frase, nova frase 16px: "Se você tem uma cópia da terapia, dá para trazê-la de volta." e botão secundário azul "Restaurar uma cópia"; abaixo, o "Apagar e recomeçar" que já existe.
+4. **Tela de apagar** (TerapiaApagar1, no lugar do "chega em breve"): ver "Textos que mudam".
+
+Telas do fluxo ficam **sem barra de abas** (como o Esqueci), só "Voltar" e o conteúdo. Coluna 720px, título 24px, botões empilhados com 12px, 320px sem cortes.
+
+#### Quadros
+
+**TerapiaCopiaArquivo** (passo 1, escolher). Título "Restaurar uma cópia da terapia". Texto 18px: "Tudo bem, dá para trazer sua terapia de volta." Texto 16px: "Escolha o arquivo da cópia, chamado minha-terapia-...json. Depois você vai digitar o código de recuperação do papel." Linha 16px #52606D: "Uma cópia antiga continua abrindo com o código com que foi feita." Botão principal "Escolher o arquivo" (abre o seletor, só .json; input escondido, fora do Tab). Botão secundário "Voltar". Se o seletor for fechado sem escolher, nada acontece e o foco fica no botão. Foco inicial: título. Nada de segredo na tela, nem pede o PIN.
+- Se já existe terapia neste aparelho, uma linha 16px #52606D: "Você poderá conferir antes de a terapia deste aparelho ser trocada."
+- Enquanto o app confere o arquivo: botão desligado "Aguarde..." (curto).
+
+**TerapiaCopiaErroArquivo** (mesma tela, arquivo recusado, nada mudou). Caixa ⚠ no topo, `role="status"`, 16px/600, texto fixo, sem eco do arquivo, sem nome de campo; botão passa a "Escolher outro arquivo"; foco na caixa e depois no botão. Quatro textos:
+- Não é cópia da terapia (inclui a cópia dos dados `minha-rotina-...`, vazio e não JSON): "Este arquivo não é uma cópia da terapia. Escolha um arquivo chamado minha-terapia-...json."
+- Corrompido, de outra versão ou mexido: "Não consegui ler esta cópia. Sua terapia continua como estava. Tente outra cópia."
+- Grande demais (mais de 2 MB): "Este arquivo é grande demais para ser uma cópia da terapia. Sua terapia continua como estava. Escolha outra cópia."
+- (Outra versão não tem texto próprio: usa o de "Não consegui ler esta cópia".)
+
+**TerapiaCopiaCodigo** (passo 2). Título "Digite o código de recuperação". Ordem (e do Tab): caixa de apoio #F1F4F0 com ✓ "Arquivo conferido." ; texto 18px "Agora digite o código de recuperação que você anotou no papel."; rótulo "Código de recuperação" e campo **com letras escondidas** (igual ao do Esqueci: `type="password"`, 56px, monospace 22px, `maxlength="40"`, `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"`, sem `name`, sem `<form>`, sem mostrar, sem copiar/colar especial); ajuda 16px #52606D (`aria-describedby`): "O código tem 24 caracteres (letras e números). Pode digitar com ou sem espaços e hífens, em maiúsculas ou minúsculas. As letras ficam escondidas enquanto você digita."; caixa ⚠: "Quem tem o código e o arquivo abre a terapia. Guarde os dois em lugares diferentes."; "Continuar" (principal); "Voltar" (secundário; volta ao passo 1 e **descarta o arquivo e o código da memória**). Foco inicial: campo. Enter = Continuar. Sem "Apagar e recomeçar" aqui.
+- Erro (**TerapiaCopiaCodigoErro**): caixa ⚠ `role="status"` no topo: "Esse código não confere. Confira o papel e tente de novo." Única e fixa (código errado, vazio, curto, longo ou com letra fora do alfabeto; os fora do formato não contam no freio, e a tela não diz isso). Campo limpo, borda 2px #8A5A12 até a próxima tecla, foco nele. Do 3º ao 4º erro seguido (freio único com PIN e Esqueci): segunda linha na caixa "Mais 2 tentativas antes de esperar." / "Mais 1 tentativa antes de esperar." Sem número de erros feitos. Outro erro do cofre (não conta): "Não foi possível conferir agora. Tente de novo."
+- Espera (**TerapiaCopiaEspera**): o mesmo quadro do Esqueci: caixa #E8EEF4 "Muitas tentativas. Tente de novo em 0:30." (m:ss, 24px/700), "Isso é só uma pausa. Sua terapia está protegida e nada foi apagado." Campo e "Continuar" desligados; "Voltar" ligado. Ao chegar a 0:00: "Pode tentar de novo." e foco no campo. Leitor: "Muitas tentativas. Tente de novo em 30 segundos." (nunca segundo a segundo). Recarregar continua do ponto certo. O código digitado durante a pausa não vale.
+- **TerapiaCopiaAbrindo**: "Continuar" desligado com "Aguarde..." e, depois de ~1 s, "Abrindo..."; campo e "Voltar" desligados; `aria-live="polite"`. Android Voltar não faz nada.
+
+**TerapiaCopiaSubstituir** (passo 3, **só se já existe terapia neste aparelho**, aberta pelo PIN, trancada ou quebrada; sem terapia aqui este passo não existe e o fluxo vai direto ao PIN novo). Título "Trocar a terapia deste aparelho?". Sem barra de abas. Ordem:
+- Caixa ⚠ 16px/600: "Isto troca a terapia que está neste aparelho pela da cópia de DD/MM/AAAA. O que foi escrito depois dessa data e não está na cópia some. Não dá para desfazer." (a data é a do arquivo, como no exemplo "cópia de 19/12/2026").
+- Linha 16px #52606D: "Seu PIN de agora deixa de abrir. Você vai criar um PIN novo no próximo passo." (se for cofre quebrado, no lugar: "A terapia guardada aqui não abre. A cópia de segurança que o app guarda dela só é apagada depois que tudo der certo.")
+- Botão principal azul **"Cancelar"** (recebe o foco inicial; é o seguro). Botão destrutivo "⚠ Trocar pela cópia" (borda 2px #8A5A12, nunca azul preenchido, nunca vermelho). O texto repete a consequência; nunca "Sim" ou "OK".
+- "Cancelar" = Esc = Android Voltar = descarta arquivo e código e volta à tela de origem, sem mudar nada. O "Voltar" do cabeçalho volta a pedir o código (descarta o código).
+- O app não mostra nada da terapia atual nem compara (só a data da cópia).
+
+**TerapiaCopiaPinNovo** (passo 4). Título "Escolha um PIN novo". Caixa #F1F4F0 com ✓: "Código conferido. Agora escolha um PIN novo." Texto 16px: "Este PIN vai abrir a terapia da cópia neste aparelho. Use 6 números que você lembre, mas que outra pessoa não adivinhe." Rótulo "PIN novo de 6 números" e campo de PIN da H1. Botão "Continuar". Mesmas mensagens da H1/Esqueci (`role="status"`, ⚠, campo limpo, foco nele): "O PIN precisa ter 6 números." / "Use só números, sem letras nem espaços." / PIN fácil: "Esse PIN é fácil de adivinhar (como 123456 ou 000000). Escolha outro, com números menos em sequência ou repetidos." "Voltar" do cabeçalho volta ao código **descartando-o** (e o arquivo segue em memória só se não houver passo de substituição; na dúvida, volta ao passo do arquivo). Foco inicial: campo.
+
+**TerapiaCopiaPinConfirmar** (passo 5). Título "Digite o PIN novo de novo". Texto "Só para ter certeza." Rótulo "Repita o PIN novo", campo de PIN. Botão principal "Restaurar a terapia". Erro: "Os dois PINs são diferentes. Tente de novo." Ao tocar: "Aguarde..." e depois "Abrindo..." (campo e "Voltar" desligados). Se o código deixar de conferir nesse instante (outra aba mudou o freio), volta a TerapiaCopiaCodigoErro e conta no freio. Foco inicial: campo.
+
+**TerapiaCopiaSucesso** (a terapia abre sozinha). TerapiaDestrancada com **faixa no topo** (#F1F4F0, ✓, `role="status"`):
+- Título 16px/700: "Terapia restaurada da cópia de DD/MM/AAAA."
+- 16px: "Seu PIN novo já vale. Vale o código de recuperação desta cópia."
+- 16px: "Se você trocou de código depois dessa cópia, guarde o papel certo."
+Depois, o aviso do navegador (faixa, só uma por vez, sem fundir) e os botões "Baixar cópia da terapia", "Trancar agora", "Ir para o Dia". Foco inicial: a faixa; depois Tab em "Baixar cópia da terapia". A faixa fica até ela trancar. Sem confete. O PIN antigo (se havia cofre) não abre mais. Variação **TerapiaCopiaSucessoEscondeu** (escondeu o app durante a gravação): o PIN novo vale, a terapia tranca e a tela do PIN mostra faixa ✓ `role="status"`: "Terapia restaurada. Entre com o PIN novo." Foco no campo.
+
+**TerapiaCopiaFalha** (falha ao gravar). Mesma tela do passo 5, campo limpo. Caixa ⚠ `role="status"`, 16px/600: "Não consegui guardar a terapia. O que estava no aparelho continua como estava. Libere espaço e tente de novo." Botão principal "Tentar de novo" (repete com o PIN novo ainda em memória; se já descartado, volta a pedir o PIN); secundário "Voltar" (volta à tela de origem, descartando tudo). Sem detalhe técnico. Foco inicial: a caixa, depois "Tentar de novo". Quando não havia terapia aqui, a frase "O que estava no aparelho continua como estava." continua verdadeira e fica igual.
+
+#### Voltar, Esc, esconder o app, tempo
+- Esc, Voltar do Android e gesto recuam um passo: PIN (confirmar → novo → código → arquivo → tela de origem). Sem folha de pergunta. Durante "Aguarde..." não fazem nada. Depois do código certo, voltar descarta o código.
+- Nada secreto fica na memória no passo do arquivo; por isso **abrir o seletor de arquivos do celular não descarta nada** (ele pode esconder o app). A partir do código: esconder o app, trocar de aba ou **2 minutos parada** descarta arquivo, código, PIN novo e confirmação e volta à tela de origem, sem faixa de recado (nada foi alterado). O app antigo continua como estava.
+- Se outra aba puser a espera no meio do caminho, descarta tudo e vira TerapiaCopiaEspera.
+
+#### Textos que mudam (busca por texto no código, o `qa` confere)
+- **Aviso de limpar o navegador (curto, no convite e na terapia aberta):** "Sua terapia fica só neste aparelho. Limpar os dados do navegador, trocar de celular ou desinstalar o app apaga tudo, e o PIN e o código não recuperam isso. Só uma cópia em arquivo ajuda: baixe uma na terapia aberta e, para devolvê-la, use Restaurar uma cópia com o código de recuperação."
+- **Longo (explicação):** a mesma frase final trocada: "...Só uma cópia em arquivo ajuda: baixe uma na terapia aberta e, para devolvê-la, use Restaurar uma cópia com o código de recuperação." (substitui "e ela chega na próxima etapa").
+- **Bloco "O código de recuperação":** "Depois do PIN, você vai anotar um código no papel. Ele serve para esquecer o PIN e para abrir uma cópia da terapia em outro aparelho." (sai "Para trocar de celular, vale a cópia em arquivo").
+- **FRASE_COPIA (TerapiaApagar1):** "Se você tiver uma cópia da terapia, guarde-a antes de apagar." Logo abaixo, 16px #52606D: "Uma cópia antiga continua abrindo com o código antigo, mesmo depois de apagar aqui." e o link-botão **"Restaurar uma cópia"** (para quem quer trazer a cópia em vez de apagar); o "Voltar" da restauração leva de volta ao passo 1. Os botões "Não apagar" (azul, foco inicial) e "Continuar" não mudam. O bloco "Não será apagado" continua com a cópia em arquivo.
+- **TerapiaApagado (sucesso do apagar):** linha 16px passa a "A nova terapia terá PIN e código de recuperação novos. Os antigos deixam de valer para ela; uma cópia em arquivo antiga continua abrindo com o código antigo." O convite abaixo ganha "Tenho uma cópia da terapia".
+- **Textos de apagar soltos:** reunidos em `TEXTOS_APAGAR` (frase de cópia, frase de cópia antiga, rótulo do botão de restaurar).
+- **"Terapia protegida" (logo após criar o PIN):** "Sua terapia agora está protegida por PIN e criptografia no aparelho." Sai "Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui." (o resto da tela não muda; ganha o botão "Baixar cópia da terapia").
+- **Sai nos 3 lugares (terapia-entrar, terapia, fluxo-apagar) e também a frase longa do convite depois de apagar:** "Por enquanto, não guarde nada de verdade aqui." e variações ("ainda não guarde", "de teste"). Só na parte 2, e só com as quatro histórias anteriores mergeadas (D57). Onde era caixa própria, a caixa some e o aviso do navegador fica sozinho.
+- **Terapia trancada** ("Terapia protegida" na tela do PIN): nada muda além do link novo.
+
+### Tamanhos, foco e leitor de tela
+- Texto mínimo 16px (títulos 24px; frases de acolhimento 18px; contagem 24px/700). Alvos 48px (links incluídos), largura total. Coluna 720px, margem 16px. **360px e 320px: sem rolagem lateral**, botões empilhados, o texto quebra; "Escolher o arquivo", "Continuar", "Cancelar" e "Trocar pela cópia" ficam no fim com `padding-bottom: env(safe-area-inset-bottom)`. Sem animação.
+- Foco inicial: título no passo do arquivo; campo nos passos do código e do PIN; "Cancelar" na substituição; caixa na falha e no erro do arquivo; faixa no sucesso; botão "Baixar cópia da terapia" depois de baixar. Anel 3px #2F5D8A. Enter e Espaço ativam.
+- Região `aria-live="polite"` sempre no DOM (nunca `assertive`) para: faixa de baixar, erro de baixar, erros do arquivo, do código e do PIN, espera, "Aguarde..."/"Abrindo...", falha e sucesso. Campo do código liga ajuda e aviso por `aria-describedby`. O título da substituição liga a caixa ⚠ por `aria-describedby`, para o leitor não perder o aviso.
+- Cor nunca é a única informação: avisos com ⚠ e palavras; sucesso com ✓ e palavras; campo desligado com borda, texto cinza e frase; destrutivo com borda, ⚠ e palavra.
+
+### Toques
+- Baixar: 1 toque. Restaurar sem terapia aqui: porta (1), Escolher o arquivo e o arquivo (2), código e Continuar (3), PIN novo e Continuar (4), repetir e "Restaurar a terapia" (5). Com terapia aqui: um a mais ("Trocar pela cópia"), 6. Cancelar ou voltar: 1 toque em qualquer passo.
+
+### O que NÃO mostrar
+O código ou o PIN em texto aberto (só pontos; o artefato mostra só pontos); botão de mostrar/copiar; o conteúdo do arquivo, seu nome de campo, tamanho exato ou qualquer trecho dele; o nome do arquivo escolhido nas telas de erro; nada da terapia atual (nem tamanho nem data) além da frase da substituição; quantos erros já fez, qual caractere errou; "tentativa de invasão"; promessa de "código novo" (é a E2-F7-H1); "100% seguro", "inviolável"; frase de culpa ("você deveria ter feito cópia"); vermelho forte, confete, contagem regressiva; "Sim/OK" no botão de trocar.
+
+### E-ink futuro
+Tudo já é texto; botão destrutivo vira só borda grossa preta com "Trocar pela cópia"; avisos com a palavra "Aviso" antes do texto; a contagem troca sem animação.
+
+### Quadros para o artefato
+**Novos (parte 1):** 1 **TerapiaCopiaBaixada** (terapia aberta com o aviso, a faixa ✓ do arquivo e os botões, celular 360px e notebook); 2 **TerapiaCopiaBaixarErro** ("Não consegui preparar a cópia...").
+**Novos (parte 2):** 3 **TerapiaCopiaArquivo** (sem terapia aqui e com a linha de conferir); 4 **TerapiaCopiaErroArquivo** (os três textos, lado a lado); 5 **TerapiaCopiaCodigo** (vazio e digitando em pontos); 6 **TerapiaCopiaCodigoErro** (1º erro e 3º com "Mais 2 tentativas antes de esperar."); 7 **TerapiaCopiaEspera** (0:30); 8 **TerapiaCopiaAbrindo** ("Aguarde..." e "Abrindo..."); 9 **TerapiaCopiaSubstituir** (terapia existente e a variação de cofre quebrado); 10 **TerapiaCopiaPinNovo** (com PIN fácil recusado); 11 **TerapiaCopiaPinConfirmar** (com "Os dois PINs são diferentes."); 12 **TerapiaCopiaSucesso** e a variação **TerapiaCopiaSucessoEscondeu**; 13 **TerapiaCopiaFalha**.
+**Atualizados:** **TerapiaDestrancada** e **Terapia protegida** (botão "Baixar cópia da terapia", sem "Por enquanto..." na parte 2); **TerapiaSemCofre** e **TerapiaApagado** (botão "Tenho uma cópia da terapia", aviso novo, sem "Por enquanto..."); **TerapiaEntrar** e **TerapiaEspera** (link "Restaurar uma cópia"); **TerapiaQuebrada** (botão "Restaurar uma cópia"); **TerapiaApagar1** (FRASE_COPIA nova, aviso de cópia antiga e link) e **TerapiaApagado**; **TerapiaExplica** (aviso longo e bloco do código); **TerapiaEsqueciSucesso** (sem "Por enquanto..." e com o botão de baixar). O código e o PIN aparecem só como pontos. Na parte 1 só entram os quadros 1 e 2, a atualização de TerapiaDestrancada/Terapia protegida e a do aviso com "a restauração chega em breve".
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
