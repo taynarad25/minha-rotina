@@ -142,7 +142,7 @@ test('validador rígido: recusa campo a mais, a menos, versão, tipo, dia e fech
   assert.equal(copia.copiaValida({ versao: 1, exportadoEm: '2026-12-16T10:00:00', areas: [], tarefas: [], rotinas: [] }), false);
 });
 
-test('telas: botão na terapia aberta e na "protegida", acima de Trancar; textos exatos; "não guarde" fica', () => {
+test('telas: botão na terapia aberta (e NÃO na "protegida" trancada), acima de Trancar; textos exatos; "não guarde" fica', () => {
   const entrar = ler('telas/terapia-entrar.js');
   const tela = ler('telas/terapia.js');
   const T = ui.TEXTOS_COPIA;
@@ -155,7 +155,10 @@ test('telas: botão na terapia aberta e na "protegida", acima de Trancar; textos
   assert.match(T.sucesso3, /Cópias antigas continuam abrindo com o código antigo/);
   // ordem: aviso, faixa da cópia, botão da cópia, Trancar agora, Ir para o Dia
   assert.ok(entrar.includes('caixa.append(h1, texto, avisoNavegador, aviso, copia.faixa, copia.botao, trancar, ir)'));
-  assert.ok(tela.includes('copia.faixa, copia.botao, ir)'));
+  // Terapia protegida (logo após criar) está TRANCADA: sem botão (D63).
+  const pronta = tela.slice(tela.indexOf('function desenharPronta'), tela.indexOf('// ---------- Folhas'));
+  assert.ok(!/criarBaixarCopia|baixarCopiaDaTerapia|copia\.botao/.test(pronta), 'desenharPronta não pode ter o botão');
+  assert.ok(!/criarBaixarCopia|baixarCopiaDaTerapia/.test(tela), 'terapia.js não usa mais o botão da cópia');
   // nunca na tela trancada, na quebrada, nem no bloco "Meus dados"
   assert.ok(!entrar.slice(entrar.indexOf('function desenharEntrar'), entrar.indexOf('function desenharDestrancada')).includes('criarBaixarCopia'));
   assert.ok(!tela.slice(tela.indexOf('function desenharQuebrada'), tela.indexOf('// 2. Como funciona')).includes('criarBaixarCopia'));
@@ -202,4 +205,19 @@ test('chaves herdadas e __proto__ não enganam o validador', async () => {
   // "__proto__" a mais, mantendo todos os campos
   const extra = JSON.parse(JSON.stringify(boa).replace('{', '{"__proto__":{"pin":1},'));
   assert.equal(copia.copiaValida(extra), false);
+});
+
+test('integração: criar pelo fluxo-criar tranca e recusa a cópia; depois de abrirComPin a cópia vale (D63)', async () => {
+  falso.memoria.clear(); cofre.trancar();
+  const { criarFluxo } = await import('../app/js/terapia/fluxo-criar.js');
+  const codigo = gerarCodigo();
+  const f = criarFluxo({ criarCofre: cofre.criarCofre, trancar: cofre.trancar, gerarCodigo: () => codigo });
+  f.iniciar(); f.continuar(); f.enviarPin(PIN); f.enviarConfirmacao(PIN); f.anotei();
+  assert.equal((await f.conferirCodigo(codigo)).ok, true);
+  assert.equal(f.obterPasso(), 'pronto');
+  assert.equal(cofre.estaAberto(), false, 'o fluxo tranca depois de criar');
+  assert.throws(() => copia.montarCopiaDaTerapia('2026-12-19'), (e) => e.codigo === 'cofre-trancado');
+  await cofre.abrirComPin(PIN);
+  assert.ok(copia.copiaValida(copia.montarCopiaDaTerapia('2026-12-19')));
+  cofre.trancar();
 });

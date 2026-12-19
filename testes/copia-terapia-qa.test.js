@@ -77,9 +77,8 @@ test('um arquivo baixado e relido do disco (texto JSON) continua válido, e só 
   assert.ok(!copia.copiaValida(k), 'campo pin extra é recusado');
 });
 
-test('limite conhecido: o fluxo de criar tranca o cofre, então o botão da "Terapia protegida" não tem cofre aberto', async () => {
-  // Documenta o comportamento atual (ver relatório de QA): depois de criarCofre + trancar(),
-  // montar a cópia é recusado. Se alguém abrir o cofre na tela "protegida", este teste muda.
+test('o fluxo de criar tranca o cofre: por isso a tela "Terapia protegida" não tem o botão (D63)', async () => {
+  // Depois de criarCofre + trancar(), montar a cópia é recusado; a tela protegida não oferece o botão.
   falso.memoria.clear(); cofre.trancar();
   await cofre.criarCofre({ pin: '482916', codigo: gerarCodigo(), dados: {} });
   cofre.trancar();

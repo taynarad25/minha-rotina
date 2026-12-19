@@ -45,8 +45,8 @@ test('o texto está escrito uma vez só (na constante) e é usado nos 3 lugares'
   // Tela "Terapia protegida" logo depois de criar o PIN: aviso entre o texto e "Ir para o Dia",
   // e a frase "não guarde nada de verdade" continua no texto dela (D57).
   const pronta = TELA.slice(TELA.indexOf('function desenharPronta'), TELA.indexOf('// ---------- Folhas'));
-  assert.ok(pronta.includes("caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), copia.faixa, copia.botao, ir)"),
-    'desenharPronta deve ter o aviso entre o texto e o botão "Ir para o Dia" (com o botão da cópia no meio)');
+  assert.ok(pronta.includes("caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), ir)"),
+    'desenharPronta deve ter o aviso entre o texto e o botão "Ir para o Dia"');
   assert.ok(pronta.includes('não guarde nada de verdade aqui'), 'desenharPronta perdeu o "não guarde"');
   // Terapia aberta: depois da faixa de PIN novo, acima de "Trancar agora".
   assert.match(ENTRAR, /criarAvisoNavegador\('aviso-navegador'\)/);
