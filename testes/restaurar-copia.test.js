@@ -564,3 +564,20 @@ test('terapia restaurada com a entrada em estado "esqueci": recusa e só tranca'
   assert.equal(entrada.obterEstado(), 'esqueci');
   await cofre.abrirComPin(PIN_NOVO);
 });
+
+test('outra aba criou terapia DURANTE a gravação (conflito): nada é trocado e volta a pedir a confirmação', async () => {
+  const texto = await fazerCopia({ nota: 'da cópia' });
+  apagarAparelho();
+  const { fluxo } = montar();
+  fluxo.iniciar(); await fluxo.escolherArquivo(arquivoDe(texto)); await fluxo.conferirCodigo(CODIGO);
+  fluxo.enviarPin(PIN_NOVO);
+  const promessa = fluxo.enviarConfirmacao(PIN_NOVO); // parou na espera da conta
+  // "outra aba" grava um envelope por cima do que o cofre achava que era nada
+  await fazerCopia({ nota: 'outra aba' }, OUTRO_CODIGO); // deixa um cofre bom no armazenamento
+  const r = await promessa;
+  assert.deepEqual(r, { ok: false, motivo: 'substituir' });
+  assert.equal(fluxo.obterPasso(), 'substituir');
+  assert.equal(fluxo.obterSubstituindo(), 'ok');
+  assert.equal(cofre.estaAberto(), false);
+  assert.deepEqual(fluxo.confirmarSubstituicao(), { ok: true }); // precisa confirmar de novo
+});

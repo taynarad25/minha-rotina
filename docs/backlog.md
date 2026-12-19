@@ -511,7 +511,7 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F7-H1 novo código | 2h30 |
 | **Total (20 histórias; eram 17, mais E2-F2-H5, E2-F2-H6 e E2-F3-H4, D67)** | **cerca de 41h (faixa 37 a 45h)** |
 
-Andamento da E2 (19/12, D67): **7 de 20 histórias feitas** (E2-F1-H1, E2-F2-H1, H2, H3, E2-F3-H1, H2, H3; algumas aguardando merge), cerca de 18h entregues. **Restam 13 histórias, cerca de 23h.** Ordem seguinte: (1) E2-F2-H6 guardar só se o cofre é o mesmo (2h), (2) E2-F2-H4 trocar o PIN (2h), (3) E2-F4-H1 humor, primeiro registro real, e o resto da E2-F4, F5 e F6; E2-F2-H5, E2-F3-H4 e E2-F7-H1 entram quando houver folga (nenhuma bloqueia os registros).
+Andamento da E2 (19/12, D67): **7 de 20 histórias feitas** (E2-F1-H1, E2-F2-H1, H2, H3, E2-F3-H1, H2, H3; algumas aguardando merge), cerca de 18h entregues. **Restam 13 histórias, cerca de 23h.** Ordem seguinte: (1) E2-F2-H6 guardar só se o cofre é o mesmo (3h), (2) E2-F2-H4 trocar o PIN (2h), (3) E2-F4-H1 humor, primeiro registro real, e o resto da E2-F4, F5 e F6; E2-F2-H5, E2-F3-H4 e E2-F7-H1 entram quando houver folga (nenhuma bloqueia os registros).
 
 ### Portão E2-F0-H1: proposta do arquiteto
 
@@ -1012,8 +1012,10 @@ Aceite recomendado (D67). O ciclo da cópia fecha: baixar (parte 1), apagar ou t
 
 **Ajuste de escopo da E2-F2-H6 (19/12, sessão principal, D72 e D73)** e histórias novas:
 - A E2-F2-H6 (estimativa 3h) fica com: identidade do cofre aberto, conferência em toda gravação e na abertura, `cofre-mudou` x `conflito-gravacao`, `cofre-resto`, `aposRestaurar` com `ok:false`, restaurar sem deixar cópia do envelope antigo, e os testes com duas abas. As voltas do PBKDF2 (critério 6) e o evento `storage` saem para as duas histórias abaixo.
-- **E2-F2-H7 "Trancar a outra aba na hora quando o cofre mudar"** (fluxo completo, ~1h, dev / médio): `cofre.js` exporta `aoMudarPorFora(callback)`, que escuta o evento `storage` (só dispara em OUTRAS abas), reage quando `e.key === null` ou `e.key === CHAVE_TERAPIA`, confere a situação do cofre aberto e, se virou outro, tranca e avisa a tela para redesenhar. Mexe em `fluxo-entrar.js` e na tela; precisa de teste. Recomendada antes das telas de registro com texto da E2-F4.
+- **E2-F2-H7 "Trancar a outra aba na hora quando o cofre mudar"** (fluxo completo, ~1h, dev / médio): `cofre.js` exporta `aoMudarPorFora(callback)`, que escuta o evento `storage` (só dispara em OUTRAS abas), reage quando `e.key === null` ou `e.key === CHAVE_TERAPIA`, confere a situação do cofre aberto e, se virou outro, tranca e avisa a tela para redesenhar. Mexe em `fluxo-entrar.js` e na tela; precisa de teste. **Pré-requisito explícito: entra antes de qualquer tela de registro de terapia** (E2-F4 em diante).
 - **E2-F2-H8 "Medir e decidir as voltas do PBKDF2"** (fluxo completo, ~1h, arquiteto / forte; dev / médio): medir no celular dela o tempo de abrir com o PIN, criar e restaurar com 600.000, 1.200.000 e 2.000.000 voltas (página descartável no preview, removida antes do aceite). Se abrir com o PIN passar de poucos segundos, a decisão é da usuária (menos voltas = entra mais rápido, proteção menor contra quem copia os arquivos; ou manter e esperar). Incluir a pergunta do `arquiteto` ao `seguranca`: a fechadura do código de recuperação (120 bits) poderia usar menos voltas e cortar criar e restaurar quase pela metade?
+  Critérios (exigência do `seguranca` no PR 72): **fazer antes de guardar terapia de verdade**; se baixar as voltas da fechadura do código, o código só pode vir de `gerarCodigo` (nunca digitado) e o piso do PIN fica separado em 300.000 (hoje `fechaduraValida` usa `LIMITES.minimo` para as duas fechaduras, `cofre.js` ~174-188), com testes de recusa de PIN abaixo do piso.
+- **Condição de entrada da E2-F4-H1 (D69, `seguranca` no PR 72):** definir qual dado vale quando houver `conflito-gravacao` por 'dados' (fusão, ou "o último vence com aviso"), e a tela deve conferir `estaAberto()` depois de `trocarPin` e `trocarCodigo` (a aba defasada tranca).
 
 #### Cópias antigas (E2-F7-H1)
 
