@@ -15,7 +15,7 @@ import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarRegiaoAviso, criarCampoPin, criarLinkApagar,
-  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO,
+  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO, criarAvisoNavegador,
 } from './terapia-ui.js';
 
 
@@ -196,6 +196,8 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     const caixa = el('div', 'caixa-pronta');
     const h1 = criarTituloComIcone(ICONE_CADEADO_ABERTO, 'Terapia protegida');
     const texto = el('p', 'texto-apoio', 'Você entrou. Registrar o dia chega nas próximas etapas.');
+    // Aviso de limpar o navegador (E2-F3-H1): sempre visível, depois da faixa "PIN novo criado".
+    const avisoNavegador = criarAvisoNavegador('aviso-navegador');
     const aviso = criarRegiaoAviso('aviso-destrancada');
     aviso.mostrar('Por enquanto, não guarde nada de verdade aqui.');
     const trancar = botao('Trancar agora', 'botao-salvar botao-largo');
@@ -219,7 +221,7 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
       caixa.append(faixa);
       foco = faixa;
     }
-    caixa.append(h1, texto, aviso, trancar, ir);
+    caixa.append(h1, texto, avisoNavegador, aviso, trancar, ir);
     secao.append(caixa);
     return foco;
   }
