@@ -460,7 +460,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
 | E2-F2-H5 | Abrir o app mesmo se o navegador bloquear o armazenamento (o convite de instalar lê o armazenamento sem proteção; dívida antiga achada pelo `qa` no PR 66) | 1 PR | dev / leve | a fazer | nenhuma | enxuto (não mexe em terapia, PIN nem segredos; só trocar a leitura por uma protegida e testar) |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
-| E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer (critérios em 19/12) | E2-F2-H2 | completo |
+| E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | feita (PR 68, 19/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
 | E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | feita (PR 64, 18/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
@@ -679,7 +679,7 @@ Testes e fechamento
 
 #### Pontas soltas da E2-F2-H2 inteira (aceite do `produto`, 17/12)
 
-Estado da E2 (18/12, atualizado no aceite do PR 66): 5 de 17 histórias feitas (cofre, criar PIN e código, entrar com PIN e trancar, apagar e recomeçar, esqueci o PIN); mais a E2-F2-H5 (pequena, nova), que eleva o total para 18. Falta cerca de 23h. Ainda NÃO guardar dado real de terapia: o aviso só sai quando E2-F2-H3, E2-F3-H1 e E2-F3-H2 estiverem mergeadas (D57). Ordem seguinte: E2-F2-H3, E2-F3-H1, E2-F3-H2, E2-F2-H4; só então E2-F4, com as exigências 1 e 2 do `seguranca` como condição de entrada.
+Estado da E2 (19/12, atualizado no aceite do PR 68): 6 de 17 histórias feitas (cofre, criar PIN e código, entrar com PIN e trancar, apagar e recomeçar, esqueci o PIN, aviso de limpar o navegador); mais a E2-F2-H5 (pequena, nova), que eleva o total para 18. Falta cerca de 21h30. Ainda NÃO guardar dado real de terapia: o aviso só sai quando a E2-F3-H2 (cópia) estiver mergeada (D57; E2-F2-H3 e E2-F3-H1 já cumpridas). Ordem seguinte: E2-F3-H2, E2-F2-H4 (e a E2-F2-H5, pequena, quando der); só então E2-F4, com as exigências 1 e 2 do `seguranca` como condição de entrada.
 
 - [ ] **E2-F3-H3**: o caminho "Apagar e recomeçar" fica visível na tela do PIN, na tela de espera e na tela "Esqueci o PIN", para ela nunca ficar presa até 15 minutos sem saída. Tem teste automatizado.
 - [ ] **E2-F3-H3**: apagar zera também o freio (contador e hora de liberar) e a chave de recado, para o cofre novo nascer sem espera herdada. Tem teste automatizado.
@@ -916,6 +916,9 @@ Para o `design` desenhar (só desta história):
 - Ciclo fechado: a usuária fica sabendo do risco, mas ainda **não tem a saída** (a cópia é a E2-F3-H2). Por isso a D57 mantém "não guarde nada de verdade" até a cópia estar mergeada; esta história sozinha não libera registros reais.
 - Quando a E2-F3-H2 sair, o `qa` busca pelo texto base e o troca de "chega em breve" para o caminho real da cópia (já anotado nos critérios dela).
 - O pedido de armazenamento persistente (`navigator.storage.persist()`) e o aviso "última cópia há X dias" de `docs/terapia-seguranca.md` (seção 5) ficam para a E2-F3-H2; não entram aqui.
+- Aceite do `produto` (19/12, PR 68): critérios atendidos; `arquiteto` (ajustes feitos), `seguranca` (liberou) e `qa` (506 testes, conferido em 360 e 320 px). O `qa` achou e o `dev` corrigiu a tela "Terapia protegida" logo após criar o PIN, que estava sem o aviso (agora tem).
+- **Entra na E2-F3-H2 (dívida de redação do `seguranca`, baixa)**: (a) a frase "vale a cópia em arquivo" fala da cópia como se já existisse: reescrever quando a cópia existir; (b) trocar "Só uma cópia, que chega em breve." por "Só uma cópia em arquivo ajuda, e ela chega em breve." enquanto a cópia não estiver pronta, e depois pelo caminho real da cópia; (c) o `qa` procura o texto base por busca no código e troca nos três lugares (explicação, convite e terapia aberta, incluindo a tela "Terapia protegida" logo após criar o PIN); (d) a H2 também pede `navigator.storage.persist()` e o lembrete "última cópia há X dias".
+- Roteiro de conferência no celular (D61) deve incluir, no passo 2 (criar o PIN), a tela "Terapia protegida" logo depois de criar o PIN, com o aviso visível.
 - Para o `design` desenhar (só desta história): (1) 5º bloco "Se você limpar o navegador" na explicação; (2) aviso curto no convite, com e sem a faixa de "terapia apagada"; (3) faixa de aviso na terapia aberta, com e sem a faixa de PIN novo.
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
