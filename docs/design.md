@@ -567,7 +567,7 @@ Cabeçalho "Voltar" 48px + título 24px; caixa de aviso ⚠; faixa de sucesso (#
 
 ### Parte 1: Baixar a cópia da terapia
 
-**Onde:** só na terapia aberta (TerapiaDestrancada e a tela "Terapia protegida" logo após criar o PIN). Nunca com a terapia trancada. Ordem: título, texto, faixa(s) de aviso, **"Baixar cópia da terapia"**, "Trancar agora", "Ir para o Dia". O botão fica logo acima de "Trancar agora", 12px de espaço, no celular e no notebook empilhados (coluna de 720px). Não aparece no bloco "Meus dados" do Dia.
+**Onde:** só na terapia aberta pelo PIN (TerapiaDestrancada). A tela "Terapia protegida" logo após criar o PIN está trancada (o fluxo tranca depois de criar, D63): ela mantém o aviso do navegador, SEM o botão. Nunca com a terapia trancada. Ordem: título, texto, faixa(s) de aviso, **"Baixar cópia da terapia"**, "Trancar agora", "Ir para o Dia". O botão fica logo acima de "Trancar agora", 12px de espaço, no celular e no notebook empilhados (coluna de 720px). Não aparece no bloco "Meus dados" do Dia.
 
 **Botão:** secundário (fundo branco, borda 2px #2F5D8A, texto #2F5D8A 16px/600), largura total, 48px+, ícone de seta para baixo, rótulo fixo "Baixar cópia da terapia". "Trancar agora" mantém o estilo de hoje; só ele não muda. 1 toque, sem confirmação. O foco fica no botão depois de baixar.
 
@@ -642,7 +642,7 @@ Depois, o aviso do navegador (faixa, só uma por vez, sem fundir) e os botões "
 - **FRASE_COPIA (TerapiaApagar1):** "Se você tiver uma cópia da terapia, guarde-a antes de apagar." Logo abaixo, 16px #52606D: "Uma cópia antiga continua abrindo com o código antigo, mesmo depois de apagar aqui." e o link-botão **"Restaurar uma cópia"** (para quem quer trazer a cópia em vez de apagar); o "Voltar" da restauração leva de volta ao passo 1. Os botões "Não apagar" (azul, foco inicial) e "Continuar" não mudam. O bloco "Não será apagado" continua com a cópia em arquivo.
 - **TerapiaApagado (sucesso do apagar):** linha 16px passa a "A nova terapia terá PIN e código de recuperação novos. Os antigos deixam de valer para ela; uma cópia em arquivo antiga continua abrindo com o código antigo." O convite abaixo ganha "Tenho uma cópia da terapia".
 - **Textos de apagar soltos:** reunidos em `TEXTOS_APAGAR` (frase de cópia, frase de cópia antiga, rótulo do botão de restaurar).
-- **"Terapia protegida" (logo após criar o PIN):** "Sua terapia agora está protegida por PIN e criptografia no aparelho." Sai "Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui." (o resto da tela não muda; ganha o botão "Baixar cópia da terapia").
+- **"Terapia protegida" (logo após criar o PIN):** "Sua terapia agora está protegida por PIN e criptografia no aparelho." Sai "Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui." (o resto da tela não muda; não ganha o botão "Baixar cópia da terapia", porque está trancada, D63).
 - **Sai nos 3 lugares (terapia-entrar, terapia, fluxo-apagar) e também a frase longa do convite depois de apagar:** "Por enquanto, não guarde nada de verdade aqui." e variações ("ainda não guarde", "de teste"). Só na parte 2, e só com as quatro histórias anteriores mergeadas (D57). Onde era caixa própria, a caixa some e o aviso do navegador fica sozinho.
 - **Terapia trancada** ("Terapia protegida" na tela do PIN): nada muda além do link novo.
 

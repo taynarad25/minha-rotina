@@ -19,15 +19,31 @@ export const ICONE_RELOGIO = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 
 export const ICONE_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 
 // Aviso de limpar o navegador (E2-F3-H1). Os textos moram AQUI, uma vez só, e as telas usam
-// estas constantes (nada de texto copiado). Não prometem cópia pronta: dizem "em breve"
-// até a E2-F3-H2 existir (ela ajusta estes textos). Não guardam nada: o aviso é sempre fixo.
+// estas constantes (nada de texto copiado). A cópia já pode ser baixada (parte 1 da E2-F3-H2),
+// mas restaurar ainda "chega em breve" (parte 2 troca esta frase). O aviso é sempre fixo.
+const FRASE_COPIA_ARQUIVO =
+  'Só uma cópia em arquivo ajuda; você já pode baixar uma aqui na terapia aberta. Para devolvê-la ao app, a restauração chega em breve.';
 export const TITULO_AVISO_NAVEGADOR = 'Se você limpar o navegador';
 // Versão longa: 5º bloco da explicação.
 export const TEXTO_AVISO_NAVEGADOR_LONGO =
-  'Sua terapia fica só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, ela some. O PIN e o código de recuperação não trazem de volta. Só uma cópia em arquivo ajuda, e ela chega na próxima etapa.';
+  'Sua terapia fica só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, ela some. O PIN e o código de recuperação não trazem de volta. ' + FRASE_COPIA_ARQUIVO;
 // Versão curta: convite (também depois de apagar) e terapia aberta.
 export const TEXTO_AVISO_NAVEGADOR =
-  'Sua terapia fica só neste aparelho. Limpar os dados do navegador, trocar de celular ou desinstalar o app apaga tudo, e o PIN e o código não recuperam isso. Só uma cópia, que chega em breve.';
+  'Sua terapia fica só neste aparelho. Limpar os dados do navegador, trocar de celular ou desinstalar o app apaga tudo, e o PIN e o código não recuperam isso. ' + FRASE_COPIA_ARQUIVO;
+
+// Textos da cópia da terapia (E2-F3-H2, parte 1). Uma vez só, aqui.
+export const TEXTOS_COPIA = {
+  botao: 'Baixar cópia da terapia',
+  sucessoTitulo: (nome) => `Cópia baixada: ${nome}`,
+  sucesso1: 'Confira na pasta Downloads. Ela só abre com o código de recuperação (o do papel); o PIN não abre a cópia.',
+  sucesso2: 'Guarde o arquivo fora do celular, se puder: por exemplo, mande para você mesma por e-mail ou leve para o computador. Uma cópia que fica só no celular some junto com ele.',
+  sucesso3: 'Cópias antigas continuam abrindo com o código antigo, mesmo que você troque de código depois.',
+  // Sai na parte 2 (quando restaurar existir).
+  sucessoEmBreve: 'Para devolver a cópia ao app, a restauração chega em breve.',
+  erro: 'Não consegui preparar a cópia. Sua terapia continua como estava.',
+};
+// Seta para baixo (desenho fixo do botão).
+export const ICONE_BAIXAR = '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>';
 
 // Se abrir/criar demorar mais que isto, o botão troca "Aguarde..." por "Abrindo..." (D52).
 export const MS_ABRINDO = 1000;
@@ -176,4 +192,33 @@ export function criarCampoPin(rotulo, id, regiao) {
   bloco.append(label, marcas, campo, contagem);
   bloco.campo = campo;
   return bloco;
+}
+
+// Botão "Baixar cópia da terapia" + a faixa de sucesso/erro (E2-F3-H2, parte 1).
+// Só entra nas telas com a terapia ABERTA. "baixar" devolve { ok, nome } (baixar-copia.js).
+// Devolve { faixa, botao }: a tela põe a faixa e depois o botão, acima de "Trancar agora".
+// A faixa fica SEMPRE no DOM (role=status) e só o conteúdo muda; não some sozinha.
+export function criarBaixarCopia(baixar, id = 'aviso-copia') {
+  const faixa = criarRegiaoAviso(id);
+  const b = botao('', 'botao-secundario botao-largo botao-baixar-copia');
+  b.append(criarIcone(ICONE_BAIXAR, 'icone-botao'), el('span', '', TEXTOS_COPIA.botao));
+  b.addEventListener('click', () => {
+    const r = baixar();
+    if (r.ok) {
+      const caixa = el('div', 'aviso-pin aviso-feito');
+      const textos = el('div', 'textos-aviso');
+      const titulo = el('span', '', TEXTOS_COPIA.sucessoTitulo(r.nome));
+      titulo.className = 'titulo-aviso';
+      textos.append(titulo);
+      for (const t of [TEXTOS_COPIA.sucesso1, TEXTOS_COPIA.sucesso2, TEXTOS_COPIA.sucesso3, TEXTOS_COPIA.sucessoEmBreve]) {
+        textos.append(el('p', 'apoio-aviso', t));
+      }
+      caixa.append(criarIcone(ICONE_CHECK, 'icone'), textos);
+      faixa.replaceChildren(caixa);
+    } else {
+      faixa.mostrar(TEXTOS_COPIA.erro); // caixa com ⚠
+    }
+    b.focus(); // o foco fica no botão, nos dois casos
+  });
+  return { faixa, botao: b };
 }

@@ -461,7 +461,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2-H5 | Abrir o app mesmo se o navegador bloquear o armazenamento (o convite de instalar lê o armazenamento sem proteção; dívida antiga achada pelo `qa` no PR 66) | 1 PR | dev / leve | a fazer | nenhuma | enxuto (não mexe em terapia, PIN nem segredos; só trocar a leitura por uma protegida e testar) |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
 | E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | feita (PR 68, 19/12; aguardando merge) | E2-F2-H2 | completo |
-| E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 2 PRs (parte 1 de 2: exportar; parte 2 de 2: restaurar e tirar o aviso "não guarde nada de verdade") | dev e frontend / forte; design / médio (telas); qa / médio (testes) | a fazer (critérios em 19/12) | E2-F2-H1 | completo |
+| E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 2 PRs (parte 1 de 2: exportar; parte 2 de 2: restaurar e tirar o aviso "não guarde nada de verdade") | dev e frontend / forte; design / médio (telas); qa / médio (testes) parcial: parte 1 de 2 feita (PR 70, 19/12; aguardando merge); falta a parte 2 (restaurar) | E2-F2-H1 | completo |
 | E2-F3-H4 | Lembrar da cópia: "última cópia há X dias" e pedir armazenamento persistente (`navigator.storage.persist()`); ideia da seção 5 de `docs/terapia-seguranca.md`; não bloqueia o fim do aviso (D57) | 1 PR | dev e frontend / médio | a fazer (criado em 19/12, sai da E2-F3-H2) | E2-F3-H2 | completo (grava uma data no aparelho) |
 | E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | feita (PR 64, 18/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
@@ -919,6 +919,7 @@ Para o `design` desenhar (só desta história):
 - O pedido de armazenamento persistente (`navigator.storage.persist()`) e o aviso "última cópia há X dias" de `docs/terapia-seguranca.md` (seção 5) ficam para a E2-F3-H2; não entram aqui.
 - Aceite do `produto` (19/12, PR 68): critérios atendidos; `arquiteto` (ajustes feitos), `seguranca` (liberou) e `qa` (506 testes, conferido em 360 e 320 px). O `qa` achou e o `dev` corrigiu a tela "Terapia protegida" logo após criar o PIN, que estava sem o aviso (agora tem).
 - **Entra na E2-F3-H2 (dívida de redação do `seguranca`, baixa)**: (a) a frase "vale a cópia em arquivo" fala da cópia como se já existisse: reescrever quando a cópia existir; (b) trocar "Só uma cópia, que chega em breve." por "Só uma cópia em arquivo ajuda, e ela chega em breve." enquanto a cópia não estiver pronta, e depois pelo caminho real da cópia; (c) o `qa` procura o texto base por busca no código e troca nos três lugares (explicação, convite e terapia aberta, incluindo a tela "Terapia protegida" logo após criar o PIN); (d) a H2 também pede `navigator.storage.persist()` e o lembrete "última cópia há X dias".
+- Nota do aceite da E2-F3-H2 parte 1 (19/12): o `qa` achou que o botão na tela "Terapia protegida" sempre falhava (cofre trancado após criar); o `produto` decidiu removê-lo de lá (D63). O botão fica só na terapia aberta pelo PIN.
 - Roteiro de conferência no celular (D61) deve incluir, no passo 2 (criar o PIN), a tela "Terapia protegida" logo depois de criar o PIN, com o aviso visível.
 - Para o `design` desenhar (só desta história): (1) 5º bloco "Se você limpar o navegador" na explicação; (2) aviso curto no convite, com e sem a faixa de "terapia apagada"; (3) faixa de aviso na terapia aberta, com e sem a faixa de PIN novo.
 
@@ -945,10 +946,24 @@ Para o `design` desenhar (só desta história):
 
 - [ ] Função única no cofre (`cofre.js` ou módulo da terapia) que monta o texto da cópia a partir do envelope guardado, **sem precisar do PIN nem abrir os dados**, e que só funciona com o cofre aberto (recusa trancado, como `apagarTerapia`). O arquivo tem **exatamente** estes campos: versão, tipo, dia, `recuperacao` (fechadura) e `dados` (IV e texto cifrado). Sem `pin`, sem campos extras, sem nada em texto aberto.
 - [ ] Tamanho máximo igual ao do envelope (2 MB). Falha fixa e simples ("Não consegui preparar a cópia. Sua terapia continua como estava.") se o cofre estiver quebrado ou o arquivo ficar grande; sem detalhe do erro, sem `console.*` com objeto de erro.
-- [ ] Botão "Baixar cópia da terapia" na terapia aberta, 48 px, foco visível, rótulo lido pelo leitor de tela. Baixa `minha-terapia-AAAA-MM-DD.json` (dia do aparelho). O download não deixa **nada** no `localStorage`, `sessionStorage`, cookie, `indexedDB` ou cache; o endereço temporário do arquivo é liberado depois.
+- [ ] Botão "Baixar cópia da terapia" só na terapia aberta pelo PIN (a tela "Terapia protegida" logo após criar o PIN está trancada e NÃO tem o botão, D63), 48 px, foco visível, rótulo lido pelo leitor de tela. Baixa `minha-terapia-AAAA-MM-DD.json` (dia do aparelho). O download não deixa **nada** no `localStorage`, `sessionStorage`, cookie, `indexedDB` ou cache; o endereço temporário do arquivo é liberado depois.
 - [ ] Mensagem de sucesso (faixa lida pelo leitor de tela): "Cópia baixada: minha-terapia-AAAA-MM-DD.json. Confira na pasta Downloads. Ela só abre com o código de recuperação (o do papel); o PIN não abre a cópia. Guarde o arquivo fora do celular, se puder. Cópias antigas continuam abrindo com o código antigo, mesmo que você troque de código depois." Sem "100% seguro", sem "inviolável"; sem prometer que o arquivo abre (só a parte 2 prova isso).
 - [ ] Aviso de limpar o navegador (E2-F3-H1): enquanto só a parte 1 estiver mergeada, o texto "chega em breve" muda para "Só uma cópia em arquivo ajuda; você já pode baixar uma aqui na terapia aberta. Para devolvê-la ao app, a restauração chega em breve." (a parte 1 não promete o que ainda não existe). A frase "não guarde nada de verdade" **continua**.
 - [ ] **Tem teste automatizado do `qa`, com cofre real** (WebCrypto de verdade): cria cofre, exporta, e confere que (a) o JSON tem só os campos permitidos e **não tem `pin`**; (b) o texto da terapia escrita no cofre **não aparece** no arquivo; (c) o nome do arquivo segue o padrão; (d) com o cofre trancado, a exportação é recusada; (e) a fechadura do código do arquivo abre os dados com o código certo e recusa o errado; (f) nada novo em storage e nenhum `innerHTML` ou console novo.
+
+**Status da parte 1: feita (PR 70, 19/12; aguardando merge).** Aceite do `produto`: critérios atendidos (523 testes, conferido em 360 e 320 px). A história E2-F3-H2 continua parcial e só conta no contador da E2 quando a parte 2 estiver pronta.
+
+#### Critérios de entrada da parte 2 (vindos das revisões da parte 1, 19/12)
+
+Exigências do `seguranca` (obrigatórias):
+- [ ] Conferir o tamanho do arquivo **antes** do `JSON.parse`.
+- [ ] Confirmar com a usuária antes de substituir a terapia existente.
+- [ ] Código errado conta no freio (decisão 8); espera bloqueia antes de chegar ao cofre.
+- [ ] Mensagens fixas, sem ecoar o conteúdo do arquivo.
+- [ ] Não guardar o arquivo escolhido em lugar nenhum (nem storage, nem cache).
+- [ ] Dica "se o código de recuperação vazou, apague as cópias antigas" no texto de sucesso/cópia (a troca de código em si é a E2-F7-H1).
+Dívidas do `arquiteto` (4 a 6) e do `qa` da parte 1: o `dev` as lê no comentário do PR 70 e as resolve ou registra de novo ao abrir a parte 2.
+Do `produto` (D64): o aviso da tela "Terapia protegida" logo após criar o PIN diz "Entre com o PIN para baixar uma cópia". Compatibilidade: a versão do arquivo é independente da do cofre (D62); o validador aceita a versão 1.
 
 #### Parte 2 de 2: Restaurar a cópia da terapia
 
@@ -977,7 +992,7 @@ Para o `design` desenhar (só desta história):
 
 #### Roteiro de conferência no celular (D61)
 
-A usuária faz no celular, só em aparelho real e com terapia de teste: (1) criar o PIN e o código e ver o aviso na tela "Terapia protegida"; (2) escrever algo de teste (quando existir registro; até lá, só o cofre vazio) e **baixar a cópia**; achar o arquivo em Downloads com o nome certo; (3) trancar, trocar o PIN pelo "Esqueci o PIN" e restaurar a cópia com o código: ver o PIN novo funcionando; (4) errar o código 5 vezes e ver a espera de 30 s; (5) **apagar a terapia** pela tela de apagar e restaurar a cópia; (6) escolher por engano a cópia comum (`minha-rotina-...`) e ver a mensagem fixa; (7) abrir o app em um navegador novo (ou aba anônima) e restaurar do arquivo; (8) conferir que "não guarde nada de verdade" não aparece em nenhuma tela (só depois da parte 2).
+A usuária faz no celular, só em aparelho real e com terapia de teste: (1) criar o PIN e o código e ver o aviso na tela "Terapia protegida" (sem botão de baixar: está trancada; entre com o PIN para baixar); (2) escrever algo de teste (quando existir registro; até lá, só o cofre vazio) e **baixar a cópia**; achar o arquivo em Downloads com o nome certo; (3) trancar, trocar o PIN pelo "Esqueci o PIN" e restaurar a cópia com o código: ver o PIN novo funcionando; (4) errar o código 5 vezes e ver a espera de 30 s; (5) **apagar a terapia** pela tela de apagar e restaurar a cópia; (6) escolher por engano a cópia comum (`minha-rotina-...`) e ver a mensagem fixa; (7) abrir o app em um navegador novo (ou aba anônima) e restaurar do arquivo; (8) conferir que "não guarde nada de verdade" não aparece em nenhuma tela (só depois da parte 2).
 
 #### Para o `arquiteto`
 

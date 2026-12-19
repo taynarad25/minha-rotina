@@ -118,7 +118,7 @@ function base64Com(texto, tamanho) {
   return bytes !== null && bytes.length === tamanho;
 }
 
-function fechaduraValida(f, comTipo) {
+export function fechaduraValida(f, comTipo) {
   if (!objetoSimples(f)) return false;
   const campos = ['iteracoes', 'sal', 'iv', 'chaveEmbrulhada'];
   if (comTipo) campos.push('tipo');
@@ -134,6 +134,14 @@ function fechaduraValida(f, comTipo) {
   );
 }
 
+// Os dados cifrados ({ iv, texto }) têm a forma certa? (usado também pela cópia da terapia)
+export function dadosCifradosValidos(d) {
+  if (!objetoSimples(d) || !camposExatos(d, ['iv', 'texto'])) return false;
+  const texto = deBase64(d.texto);
+  // O texto cifrado tem no mínimo os 16 bytes da etiqueta do GCM.
+  return base64Com(d.iv, TAM_IV) && texto !== null && texto.length >= 16;
+}
+
 // Devolve true se o envelope tem a forma esperada. Tudo ou nada: um campo ruim recusa tudo.
 export function envelopeValido(env) {
   if (!objetoSimples(env)) return false;
@@ -141,11 +149,7 @@ export function envelopeValido(env) {
   if (env.versao !== VERSAO) return false;
   if (!fechaduraValida(env.pin, true)) return false;
   if (!fechaduraValida(env.recuperacao, false)) return false;
-  const d = env.dados;
-  if (!objetoSimples(d) || !camposExatos(d, ['iv', 'texto'])) return false;
-  const texto = deBase64(d.texto);
-  // O texto cifrado tem no mínimo os 16 bytes da etiqueta do GCM.
-  return base64Com(d.iv, TAM_IV) && texto !== null && texto.length >= 16;
+  return dadosCifradosValidos(env.dados);
 }
 
 // ---------- Ler e gravar o envelope no localStorage ----------
@@ -347,6 +351,16 @@ export async function abrirComCodigo(codigo) {
   const chave = await abrirFechadura(env, 'recuperacao', normalizarCodigo(codigo), false);
   await conferirDados(env, chave);
   chaveAberta = chave;
+}
+
+// Cópia da terapia (E2-F3-H2): entrega o envelope guardado, SÓ com a terapia aberta.
+// Quem monta o arquivo é copia.js; aqui só garantimos a regra e o estado:
+//   trancado -> 'cofre-trancado'; sem cofre -> 'cofre-inexistente'; ilegível -> 'cofre-quebrado'
+// (o envelope quebrado NÃO é copiado para o arquivo; só a cópia interna de sempre é preservada).
+// Não decifra nada e não devolve chave: o envelope já é só texto embaralhado.
+export function lerEnvelopeParaCopia() {
+  if (!estaAberto()) throw new ErroCofre('cofre-trancado');
+  return exigirEnvelope();
 }
 
 // Qual o tipo da fechadura do PIN ('pin6' ou 'senha')? A tela usa isto para saber

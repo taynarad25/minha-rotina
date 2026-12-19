@@ -12,10 +12,11 @@ import { MENSAGENS_ENTRAR, textoTentativas, textoEspera } from '../terapia/fluxo
 import { formatarEspera, falarEspera } from '../terapia/freio.js';
 import { TEXTOS_ESQUECI } from '../terapia/fluxo-esqueci.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
+import { baixarCopiaDaTerapia } from '../terapia/baixar-copia.js';
 import { criarIcone } from './icone.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarRegiaoAviso, criarCampoPin, criarLinkApagar,
-  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO, criarAvisoNavegador,
+  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO, criarAvisoNavegador, criarBaixarCopia,
 } from './terapia-ui.js';
 
 
@@ -221,7 +222,9 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
       caixa.append(faixa);
       foco = faixa;
     }
-    caixa.append(h1, texto, avisoNavegador, aviso, trancar, ir);
+    // Baixar a cópia da terapia (E2-F3-H2): só com a terapia aberta, logo acima de "Trancar agora".
+    const copia = criarBaixarCopia(baixarCopiaDaTerapia);
+    caixa.append(h1, texto, avisoNavegador, aviso, copia.faixa, copia.botao, trancar, ir);
     secao.append(caixa);
     return foco;
   }
