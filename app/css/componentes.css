@@ -455,6 +455,8 @@ body.tela-cheia-aberta { overflow: hidden; }
 /* Aviso com duas linhas (texto e apoio) */
 .textos-aviso { flex: 1; min-width: 0; }
 .apoio-aviso { margin: 4px 0 0; font-weight: 400; }
+.titulo-aviso { font-weight: 700; } /* título da faixa de cópia baixada */
+.botao-largo.botao-baixar-copia { display: flex; align-items: center; justify-content: center; gap: 8px; } /* seta + texto */
 
 /* Espera por erros seguidos (E2-F2-H2, parte 2): caixa azulada, contagem grande em linha própria */
 .aviso-espera { background: #E8EEF4; }

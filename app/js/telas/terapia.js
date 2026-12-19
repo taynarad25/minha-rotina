@@ -21,13 +21,14 @@ import * as cofre from '../terapia/cofre.js';
 import { MENSAGENS_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
+import { baixarCopiaDaTerapia } from '../terapia/baixar-copia.js';
 import { criarTelasEntrar } from './terapia-entrar.js';
 import { criarTelasApagar } from './terapia-apagar.js';
 import { criarTelasEsqueci } from './terapia-esqueci.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
   ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
-  TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO, criarAvisoNavegador,
+  TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO, criarAvisoNavegador, criarBaixarCopia,
 } from './terapia-ui.js';
 
 // Desenhos fixos só da explicação (traço simples, como os outros ícones do app).
@@ -303,7 +304,9 @@ export function criarTela({ irParaDia } = {}) {
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');
     ir.addEventListener('click', () => { if (irParaDia) irParaDia(); });
     // Aviso de limpar o navegador (E2-F3-H1): também aqui, o 1º momento com a terapia aberta.
-    caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), ir);
+    // Baixar a cópia da terapia (E2-F3-H2): a terapia está aberta aqui; botão acima de "Ir para o Dia".
+    const copia = criarBaixarCopia(baixarCopiaDaTerapia);
+    caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), copia.faixa, copia.botao, ir);
     secao.append(caixa);
     return h1;
   }

@@ -22,7 +22,10 @@ test('os textos têm as três situações e dizem que PIN e código não recuper
     assert.doesNotMatch(t, /!|cuidado|perigo|você deve|inviolável|100%/i);
   }
   assert.equal(TITULO_AVISO_NAVEGADOR, 'Se você limpar o navegador');
-  assert.match(TEXTO_AVISO_NAVEGADOR, /chega em breve/);
+  // Parte 1 da E2-F3-H2: já dá para baixar; restaurar ainda "chega em breve".
+  const frase = 'Só uma cópia em arquivo ajuda; você já pode baixar uma aqui na terapia aberta. Para devolvê-la ao app, a restauração chega em breve.';
+  assert.ok(TEXTO_AVISO_NAVEGADOR.endsWith(frase));
+  assert.ok(TEXTO_AVISO_NAVEGADOR_LONGO.endsWith(frase));
 });
 
 test('o texto está escrito uma vez só (na constante) e é usado nos 3 lugares', () => {
@@ -42,12 +45,12 @@ test('o texto está escrito uma vez só (na constante) e é usado nos 3 lugares'
   // Tela "Terapia protegida" logo depois de criar o PIN: aviso entre o texto e "Ir para o Dia",
   // e a frase "não guarde nada de verdade" continua no texto dela (D57).
   const pronta = TELA.slice(TELA.indexOf('function desenharPronta'), TELA.indexOf('// ---------- Folhas'));
-  assert.ok(pronta.includes("caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), ir)"),
-    'desenharPronta deve ter o aviso entre o texto e o botão "Ir para o Dia"');
+  assert.ok(pronta.includes("caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), copia.faixa, copia.botao, ir)"),
+    'desenharPronta deve ter o aviso entre o texto e o botão "Ir para o Dia" (com o botão da cópia no meio)');
   assert.ok(pronta.includes('não guarde nada de verdade aqui'), 'desenharPronta perdeu o "não guarde"');
   // Terapia aberta: depois da faixa de PIN novo, acima de "Trancar agora".
   assert.match(ENTRAR, /criarAvisoNavegador\('aviso-navegador'\)/);
-  assert.match(ENTRAR, /caixa\.append\(h1, texto, avisoNavegador, aviso, trancar, ir\)/);
+  assert.match(ENTRAR, /caixa\.append\(h1, texto, avisoNavegador, aviso, copia\.faixa, copia\.botao, trancar, ir\)/);
   const posFaixa = ENTRAR.indexOf('caixa.append(faixa)');
   const posAviso = ENTRAR.indexOf('caixa.append(h1, texto, avisoNavegador');
   assert.notEqual(posFaixa, -1, 'faixa de PIN novo não encontrada em terapia-entrar.js');
