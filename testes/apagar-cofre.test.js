@@ -125,7 +125,7 @@ for (const [nome, chave, { sobra }] of PASSOS) {
       }
       // Com o recado (resto de verdade) sobrando, a aba NÃO trata como "sem cofre" e o cofre novo é recusado.
       assert.notEqual(cofre.estadoDoCofre(), 'nenhum');
-      await assert.rejects(() => cofre.criarCofre({ pin: PIN, codigo: CODIGO }), (e) => e.codigo === 'cofre-ja-existe');
+      await assert.rejects(() => cofre.criarCofre({ pin: PIN, codigo: CODIGO }), (e) => e.codigo === (falso.getItem(TERAPIA) !== null ? 'cofre-ja-existe' : 'cofre-resto'));
       desfazer();
       // Repetir é seguro e termina o serviço.
       assert.deepEqual(cofre.apagarTerapia(), { ok: true });
@@ -199,7 +199,7 @@ test('outra aba com a terapia aberta não ressuscita o cofre apagado ao gravar',
   falso.memoria.delete(TERAPIA); // a outra aba apagou (cofre dela estava trancado)
   falso.memoria.delete(CHAVE_FREIO);
   falso.memoria.delete('minhaRotina:terapia-recado');
-  await assert.rejects(() => cofre.gravarDados({ nota: 'nova' }), (e) => e.name === 'ErroCofre' && e.codigo === 'cofre-inexistente');
+  await assert.rejects(() => cofre.gravarDados({ nota: 'nova' }), (e) => e.name === 'ErroCofre' && e.codigo === 'cofre-mudou');
   assert.deepEqual(chavesDaTerapia(), []); // nada foi recriado
   cofre.trancar();
 });

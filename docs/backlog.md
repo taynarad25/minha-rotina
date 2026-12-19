@@ -458,7 +458,9 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | feita (PR 61, parte 1, e PR 62, parte 2; 17/12; aguardando merge do PR 62) | E2-F2-H1 | completo |
 | E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR (cabe em ~3h; se passar disso, dividir: parte 1 de 2 = lógica sem tela e testes com o cofre real; parte 2 de 2 = telas, Voltar e textos) | dev e frontend / forte; design / médio (telas); qa / médio (testes) | feita (PR 66, 18/12; aguardando merge) | E2-F2-H2 | completo (dados sensíveis, PIN, segredos) |
 | E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | a fazer (próxima da fila, depois da E2-F2-H6, D67) | E2-F2-H2, E2-F2-H6 | completo |
-| E2-F2-H6 | Guardar a terapia só se o cofre ainda é o mesmo (condição de entrada da E2-F4-H1, do `seguranca` no PR 71: sem tela nova; ver "Condição técnica E2-F2-H6" abaixo) | 1 PR | dev / forte; qa / médio (testes) | a fazer (criada em 19/12, D67; vem ANTES da E2-F4-H1) | E2-F3-H2 | completo (dados, cofre, segredos) |
+| E2-F2-H6 | Guardar a terapia só se o cofre ainda é o mesmo (condição de entrada da E2-F4-H1, do `seguranca` no PR 71: sem tela nova; ver "Condição técnica E2-F2-H6" abaixo) | 1 PR | dev / forte; qa / médio (testes) | em andamento (código no branch `claude/f2h6-cofre-mesmo-1797860000`; escopo ajustado em 19/12: sem PBKDF2 e sem evento `storage`, D72 e D73; vem ANTES da E2-F4-H1) | E2-F3-H2 | completo (dados, cofre, segredos) |
+| E2-F2-H7 | Trancar a outra aba na hora quando o cofre mudar (evento `storage`; D72) | 1 PR | dev / médio | a fazer (recomendada antes das telas de registro com texto da E2-F4) | E2-F2-H6 | completo |
+| E2-F2-H8 | Medir no celular dela o tempo de PIN, criar e restaurar e decidir o número de voltas do PBKDF2 (D73) | 1 PR | arquiteto / forte; dev / médio | a fazer (a usuária decide se passar de poucos segundos) | E2-F2-H6 | completo (segredos) |
 | E2-F2-H5 | Abrir o app mesmo se o navegador bloquear o armazenamento (o convite de instalar lê o armazenamento sem proteção; dívida antiga achada pelo `qa` no PR 66) | 1 PR | dev / leve | a fazer | nenhuma | enxuto (não mexe em terapia, PIN nem segredos; só trocar a leitura por uma protegida e testar) |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
 | E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | feita (PR 68, 19/12; aguardando merge) | E2-F2-H2 | completo |
@@ -490,7 +492,9 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F2-H2 entrar com PIN e trancar | 3h |
 | E2-F2-H3 esqueci o PIN | 3h (revisada em 18/12: dois passos de PIN novo, freio compartilhado e testes com o cofre real) |
 | E2-F2-H4 trocar o PIN | 2h |
-| E2-F2-H6 guardar só se o cofre é o mesmo (criada em 19/12) | 2h |
+| E2-F2-H6 guardar só se o cofre é o mesmo (criada em 19/12; revisada: 3h, sem PBKDF2 nem `storage`) | 3h |
+| E2-F2-H7 trancar a outra aba pelo evento `storage` (criada em 19/12) | 1h |
+| E2-F2-H8 medir e decidir as voltas do PBKDF2 (criada em 19/12) | 1h |
 | E2-F2-H5 abrir o app com armazenamento bloqueado (criada em 19/12) | 1h |
 | E2-F3-H4 lembrar da cópia (criada em 19/12) | 1h30 |
 | E2-F3-H3 apagar e recomeçar | 1h30 |
@@ -1005,6 +1009,11 @@ Aceite recomendado (D67). O ciclo da cópia fecha: baixar (parte 1), apagar ou t
 - [ ] As voltas do PBKDF2 sobem para o valor que o `seguranca` pediu (cerca de 4 vezes mais lento): o `arquiteto` mede no celular da usuária e leva a ela, em linguagem de negócio, quanto a entrada com o PIN vai demorar (decisão de negócio dela se passar de poucos segundos); cofres antigos continuam abrindo.
 - [ ] Tem teste automatizado (D37): aba B com chave antiga não grava e o cofre novo continua legível; envelope trocado durante a espera; resto de apagamento sem `cofre-ja-existe`; cofre antigo abre com o número velho de voltas.
 - Dívidas baixas do PR 71 que ficam como notas: o título da tela de falha da restauração é reaproveitado de outra tela (vai para a E2-F2-H4, que mexe nesses textos); `aposRestaurar`/`cofre-ja-existe` na E2-F2-H6; ciclo `cofre.js` ↔ `copia.js` e mover `restaurarCopia` para módulo próprio (D66, arquiteto decide quando limpar); `ehSegredoErrado` unificada (E2-F2-H4).
+
+**Ajuste de escopo da E2-F2-H6 (19/12, sessão principal, D72 e D73)** e histórias novas:
+- A E2-F2-H6 (estimativa 3h) fica com: identidade do cofre aberto, conferência em toda gravação e na abertura, `cofre-mudou` x `conflito-gravacao`, `cofre-resto`, `aposRestaurar` com `ok:false`, restaurar sem deixar cópia do envelope antigo, e os testes com duas abas. As voltas do PBKDF2 (critério 6) e o evento `storage` saem para as duas histórias abaixo.
+- **E2-F2-H7 "Trancar a outra aba na hora quando o cofre mudar"** (fluxo completo, ~1h, dev / médio): `cofre.js` exporta `aoMudarPorFora(callback)`, que escuta o evento `storage` (só dispara em OUTRAS abas), reage quando `e.key === null` ou `e.key === CHAVE_TERAPIA`, confere a situação do cofre aberto e, se virou outro, tranca e avisa a tela para redesenhar. Mexe em `fluxo-entrar.js` e na tela; precisa de teste. Recomendada antes das telas de registro com texto da E2-F4.
+- **E2-F2-H8 "Medir e decidir as voltas do PBKDF2"** (fluxo completo, ~1h, arquiteto / forte; dev / médio): medir no celular dela o tempo de abrir com o PIN, criar e restaurar com 600.000, 1.200.000 e 2.000.000 voltas (página descartável no preview, removida antes do aceite). Se abrir com o PIN passar de poucos segundos, a decisão é da usuária (menos voltas = entra mais rápido, proteção menor contra quem copia os arquivos; ou manter e esperar). Incluir a pergunta do `arquiteto` ao `seguranca`: a fechadura do código de recuperação (120 bits) poderia usar menos voltas e cortar criar e restaurar quase pela metade?
 
 #### Cópias antigas (E2-F7-H1)
 

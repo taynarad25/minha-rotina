@@ -189,7 +189,13 @@ export function criarFluxoCopia({
     // O cofre já gravou. Se avisar a entrada lançar erro, não dizemos "falha" (mentiria):
     // trancamos e pedimos para entrar com o PIN novo.
     try {
-      aoGravar({ escondeu, dia });
+      const retorno = aoGravar({ escondeu, dia });
+      // A entrada pode dizer { ok: false } (não conseguiu abrir): a restauração gravou de verdade,
+      // então é o mesmo caso: tranca e pede o PIN novo. Só ok === false conta (undefined é normal).
+      if (retorno && retorno.ok === false) {
+        try { cofre.trancar(); } catch { /* nada a fazer */ }
+        return { ok: true, escondeu: true, dia };
+      }
     } catch {
       try { cofre.trancar(); } catch { /* nada a fazer */ }
       return { ok: true, escondeu: true, dia };

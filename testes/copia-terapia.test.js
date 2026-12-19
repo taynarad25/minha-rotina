@@ -69,11 +69,11 @@ test('só funciona com a terapia aberta; trancado, sem cofre e quebrado dão err
   // aberto na memória mas sem envelope guardado
   await novoCofre();
   falso.memoria.delete('minhaRotina:terapia');
-  assert.throws(() => copia.montarCopiaDaTerapia(), (e) => e.codigo === 'cofre-inexistente');
+  assert.throws(() => copia.montarCopiaDaTerapia(), (e) => e.codigo === 'cofre-mudou'); // aberto + envelope sumiu: tranca e recusa (E2-F2-H6)
   // envelope ilegível
   await novoCofre();
   falso.setItem('minhaRotina:terapia', '{"lixo":1}');
-  assert.throws(() => copia.montarCopiaDaTerapia(), (e) => e.codigo === 'cofre-quebrado');
+  assert.throws(() => copia.montarCopiaDaTerapia(), (e) => e.codigo === 'cofre-mudou'); // ilegível com a aba aberta: também "mudou"
   cofre.trancar();
 });
 
