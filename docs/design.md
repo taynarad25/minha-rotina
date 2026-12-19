@@ -667,6 +667,59 @@ Tudo já é texto; botão destrutivo vira só borda grossa preta com "Trocar pel
 **Novos (parte 2):** 3 **TerapiaCopiaArquivo** (sem terapia aqui e com a linha de conferir); 4 **TerapiaCopiaErroArquivo** (os três textos, lado a lado); 5 **TerapiaCopiaCodigo** (vazio e digitando em pontos); 6 **TerapiaCopiaCodigoErro** (1º erro e 3º com "Mais 2 tentativas antes de esperar."); 7 **TerapiaCopiaEspera** (0:30); 8 **TerapiaCopiaAbrindo** ("Aguarde..." e "Abrindo..."); 9 **TerapiaCopiaSubstituir** (terapia existente e a variação de cofre quebrado); 10 **TerapiaCopiaPinNovo** (com PIN fácil recusado); 11 **TerapiaCopiaPinConfirmar** (com "Os dois PINs são diferentes."); 12 **TerapiaCopiaSucesso** e a variação **TerapiaCopiaSucessoEscondeu**; 13 **TerapiaCopiaFalha**.
 **Atualizados:** **TerapiaDestrancada** e **Terapia protegida** (botão "Baixar cópia da terapia", sem "Por enquanto..." na parte 2); **TerapiaSemCofre** e **TerapiaApagado** (botão "Tenho uma cópia da terapia", aviso novo, sem "Por enquanto..."); **TerapiaEntrar** e **TerapiaEspera** (link "Restaurar uma cópia"); **TerapiaQuebrada** (botão "Restaurar uma cópia"); **TerapiaApagar1** (FRASE_COPIA nova, aviso de cópia antiga e link) e **TerapiaApagado**; **TerapiaExplica** (aviso longo e bloco do código); **TerapiaEsqueciSucesso** (sem "Por enquanto..." e com o botão de baixar). O código e o PIN aparecem só como pontos. Na parte 1 só entram os quadros 1 e 2, a atualização de TerapiaDestrancada/Terapia protegida e a do aviso com "a restauração chega em breve".
 
+## Trocar o PIN (E2-F2-H4, D45, D60)
+
+Tom: o mesmo do "Esqueci o PIN": calmo, sem culpa e sem susto. Trocar o PIN é um cuidado normal, não um alarme. Só tokens do guia (azul #2F5D8A para ação, ⚠ #8A5A12, #F1F4F0 com ✓ para pronto, #E8EEF4 espera, #52606D apoio, #D9D2C7 desligado). Sem vermelho, sem animação, sem confete. Nunca "inviolável", "ninguém acessa" nem "criptografia forte". Em nenhum quadro aparece PIN em texto aberto, só pontos. Só celular (360 px, sem cortes até 320 px) e notebook (coluna de 720 px), padrão D23, sem versão tablet à parte.
+
+### Reaproveita (nada de componente novo)
+Cabeçalho "Voltar" 48 px + título 24 px; campo de PIN (`criarCampoPin`: marcas, "N de 6 números", pontos); caixa ⚠ `role="status"`; faixa de sucesso #F1F4F0 com ✓; quadro de espera da H2; botões principal, secundário e desligado; "Aguarde..." / "Abrindo...". Telas do fluxo **sem barra de abas**, só "Voltar" e o conteúdo. Mensagens de PIN fácil e "Os dois PINs são diferentes" são as de `MENSAGENS_PIN` (H1), sem texto duplicado.
+
+### Onde fica o botão
+Na terapia aberta (TerapiaDestrancada), **"Trocar o PIN"** é botão secundário (fundo branco, borda 2px #2F5D8A, texto #2F5D8A 16px/600, largura total, 48 px+, sem ícone, rótulo fixo). Ordem: título, texto, faixa(s), "Baixar cópia da terapia", **"Trocar o PIN"**, "Trancar agora", "Ir para o Dia"; 12 px entre botões, empilhados no celular e no notebook. Só uma faixa de recado por vez (a mais nova substitui a anterior). Não aparece na terapia trancada, na tela do PIN, na espera nem no cofre quebrado. 1 toque abre o passo 1. Ao voltar à terapia, o foco fica no botão "Trocar o PIN".
+
+### Quadros (9)
+Título de todos os passos: "Trocar o PIN". Foco inicial sempre no campo (menos em Falha e Sucesso).
+
+**1. TrocarPinAtual** (PIN atual). Texto 18px: "Para trocar, digite o PIN que você usa hoje." Rótulo "PIN atual" e campo de PIN. Linha 16px #52606D: "Seu código de recuperação não muda e continua abrindo a terapia." Botão principal "Continuar" (ligado, a menos que haja espera ou "Aguarde..."); secundário "Voltar" (volta à terapia aberta, sem trocar nada). Campo vazio, curto ou com letra: mensagem fixa "O PIN precisa ter 6 números." (e "Use só números, sem letras nem espaços."), campo limpo, foco nele, **não conta no freio**. Enter = Continuar.
+- **PIN atual errado** (TrocarPinAtualErro): caixa ⚠ no topo da coluna, `role="status"`: "Esse PIN não confere. Tente de novo." Única e fixa. Campo limpo, borda 2px #8A5A12 até a próxima tecla, foco nele. Só do 3º ao 4º erro seguido (freio único com PIN e código), 2ª linha na caixa: "Mais 2 tentativas antes de esperar." / "Mais 1 tentativa antes de esperar." Sem número de erros feitos. Aqui o PIN atual só é conferido na gravação (passo 3); ver "Quando o PIN atual é conferido".
+
+**2. TrocarPinNovo**. Rótulo "PIN novo de 6 números", campo de PIN, texto 16px: "Use 6 números que você lembre, mas que outra pessoa não adivinhe." "Continuar" principal; "Voltar" do cabeçalho volta ao passo 1 **descartando o PIN novo** (o PIN atual também sai da memória: ela digita de novo). Erros (`role="status"`, ⚠, campo limpo, foco nele): "O PIN precisa ter 6 números." / "Use só números, sem letras nem espaços." / PIN fácil: "Esse PIN é fácil de adivinhar (como 123456 ou 000000). Escolha outro, com números menos em sequência ou repetidos." / **igual ao atual** (TrocarPinIgual): "Escolha um PIN diferente do atual." Nenhum conta no freio, nada é gravado.
+
+**3. TrocarPinConfirmar**. Texto "Só para ter certeza." Rótulo "Repita o PIN novo", campo de PIN. Botão principal **"Trocar o PIN"** (o mesmo nome do botão de entrada, para ela saber o que acontece). Erro: "Os dois PINs são diferentes. Tente de novo." (campo limpo, foco nele). "Voltar" leva ao PIN novo com os dois campos vazios.
+
+### Quando o PIN atual é conferido
+O cofre só confere o PIN atual ao gravar. Por isso o erro "Esse PIN não confere" aparece no **passo 3**, ao tocar "Trocar o PIN": a tela volta ao **passo 1** (TrocarPinAtualErro) com tudo limpo e o PIN novo descartado, e conta no freio. O texto do passo 1 não promete conferir antes. Isso evita duas gravações e não muda nada para o `frontend` além de o erro vir do `trocarPin`.
+
+**4. TrocarPinEspera** (reaproveita TerapiaEspera da H2). Caixa #E8EEF4 com ⚠ ou relógio: "Muitas tentativas. Tente de novo em 0:30." (m:ss 24px/700, algarismos tabulares; esperas de 0:30, 1:00, 5:00, 15:00). Texto 16px: "Isso é só uma pausa. Sua terapia está protegida e nada foi apagado." Campo e "Continuar" **desligados** (fundo #D9D2C7, texto #52606D, borda 2px #52606D, sem foco). "Voltar" ligado. Ao chegar a 0:00: "Pode tentar de novo." e foco no campo. Leitor de tela: "Muitas tentativas. Tente de novo em 30 segundos." (nunca segundo a segundo). Se outra aba puser a espera no meio do caminho, tudo é descartado e a tela vira esta (também logo antes de gravar). Recarregar continua a contagem. Sem "Apagar e recomeçar" nesta tela (a terapia está aberta e nada se perde).
+
+**5. TrocarPinAguarde**. No passo 3, "Trocar o PIN" vira desligado "Aguarde..." e, passando de ~1 s, "Abrindo..." (D52). Campo, "Voltar" e "Continuar" desligados (texto cinza, sem sumir); `aria-live="polite"`. Sem barra, sem animação. Toque duplo e Enter repetido não fazem nada (uma só chamada). Android Voltar e Esc não fazem nada.
+
+**6. TrocarPinFalha**. Mesma tela do passo 3, campo limpo. Caixa ⚠ `role="status"`, 16px/600: "Não foi possível trocar o PIN. Seu PIN atual continua valendo e nada foi apagado." Botão principal "Tentar de novo" (repete com o PIN novo ainda em memória; se já foi descartado, volta ao passo 1); secundário "Voltar" (volta à terapia aberta, descartando tudo). Foco inicial: a caixa, depois "Tentar de novo". Sem detalhe, sem código de erro. Não conta no freio. Tipo de fechadura que não seja `pin6` usa a mensagem fixa "Não foi possível trocar o PIN agora." com só "Voltar".
+
+**7. TrocarPinSucesso** (a terapia continua aberta). TerapiaDestrancada com **faixa no topo** (#F1F4F0, ✓, `role="status"`, lida pelo leitor de tela): título 16px/700 "PIN trocado. Sua terapia continua aberta." e 16px: "Seu código de recuperação continua o mesmo." Sem confete, sem prometer código novo (é a E2-F7-H1). Foco inicial: a faixa; depois Tab em "Baixar cópia da terapia". A faixa fica até ela trancar ou sair da aba. O bloqueio por tempo continua.
+
+**8. TrocarPinSucessoTrancou** (aba defasada, cofre trancou no meio ou ela escondeu o app durante "Aguarde..."). O PIN novo valeu. A tela vai à do PIN (TerapiaEntrar) com faixa ✓ `role="status"`: "PIN trocado. Entre com o PIN novo." Foco no campo do PIN. Nunca mostra terapia aberta por trás.
+
+**9. Guarda-voltar** (sem quadro próprio, descrito abaixo).
+
+### Voltar, Esc, esconder o app
+- Esc, Voltar do Android e gesto recuam um passo: confirmar para PIN novo (descarta o PIN novo); PIN novo para PIN atual; PIN atual para a terapia aberta. Nunca saem da aba. Durante "Aguarde..." não fazem nada. Sem folha de pergunta (só se perde o que ela digitou). Usa `guarda-voltar.js`.
+- Esconder o app ou trocar de aba descarta PIN atual, novo e confirmação. Ao voltar vale o que o cofre disser: aberta, volta à terapia aberta, sem faixa (nada foi alterado); trancada pelo tempo, tela do PIN sem faixa.
+
+### Toques e acessibilidade
+- Toques: "Trocar o PIN" (1), PIN atual e "Continuar" (2), PIN novo e "Continuar" (3), repetir e "Trocar o PIN" (4). Cancelar em qualquer passo: "Voltar" (1).
+- Alvos 48 px, largura total, texto mínimo 16px, botões empilhados com 12 px, no celular o botão do passo fica no fim com `padding-bottom: env(safe-area-inset-bottom)`. Anel de foco 3px #2F5D8A. Enter e Espaço ativam.
+- Campos: `type="password"`, `inputmode="numeric"`, `autocomplete="off"`, rótulo real (não só placeholder), sem `name`, sem `<form>`. Região `aria-live="polite"` sempre no DOM (nunca `assertive`) para erros, espera, "Aguarde...", falha e sucesso; o campo liga a região por `aria-describedby`.
+- Foco: campo em cada passo e depois de cada erro; caixa em Falha; faixa em Sucesso; botão "Trocar o PIN" ao voltar à terapia; campo ao fim da espera.
+- Cor nunca é a única informação: ⚠ e palavras nos avisos, ✓ e palavras no sucesso, campo desligado com borda, texto cinza e frase.
+- Textos só com `textContent`. PIN atual, novo e confirmação nunca em storage, URL, título nem console; campos limpos a cada passo.
+- Texto novo: título da falha da restauração (dívida do PR 71) passa a "Não foi possível restaurar a cópia", com o mesmo corpo.
+- O que NÃO mostrar: PIN em texto aberto, botão de mostrar, quantos erros já fez, "tentativa de invasão", culpa ("você devia ter trocado antes"), vermelho forte, contagem regressiva.
+- E-ink futuro: tudo já é texto; avisos com a palavra "Aviso" antes do texto; contagem troca sem animação.
+
+### Quadros para o artefato
+1 **TerapiaDestrancada atualizada** (botão "Trocar o PIN" entre "Baixar cópia da terapia" e "Trancar agora"; celular 360 px e notebook); 2 **TrocarPinAtual** (vazio, digitando e erro "Esse PIN não confere." com e sem "Mais 2 tentativas antes de esperar."); 3 **TrocarPinNovo** (com PIN fácil recusado e "Escolha um PIN diferente do atual."); 4 **TrocarPinConfirmar** (com "Os dois PINs são diferentes."); 5 **TrocarPinEspera** (0:30); 6 **TrocarPinAguarde** ("Aguarde..." e "Abrindo..."); 7 **TrocarPinFalha**; 8 **TrocarPinSucesso**; 9 **TrocarPinSucessoTrancou** (faixa na tela do PIN). Sempre só pontos no lugar do PIN.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".

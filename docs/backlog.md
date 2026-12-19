@@ -457,7 +457,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, mergeado) | E2-F1-H1 | completo |
 | E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | feita (PR 61, parte 1, e PR 62, parte 2; 17/12; aguardando merge do PR 62) | E2-F2-H1 | completo |
 | E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR (cabe em ~3h; se passar disso, dividir: parte 1 de 2 = lógica sem tela e testes com o cofre real; parte 2 de 2 = telas, Voltar e textos) | dev e frontend / forte; design / médio (telas); qa / médio (testes) | feita (PR 66, 18/12; aguardando merge) | E2-F2-H2 | completo (dados sensíveis, PIN, segredos) |
-| E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | a fazer (próxima da fila, depois da E2-F2-H6, D67) | E2-F2-H2, E2-F2-H6 | completo |
+| E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | em andamento (critérios detalhados em 19/12, ver "Critérios de aceite: E2-F2-H4"; E2-F2-H6 mergeada, PR 72; D67) | E2-F2-H2, E2-F2-H6 | completo |
 | E2-F2-H6 | Guardar a terapia só se o cofre ainda é o mesmo (condição de entrada da E2-F4-H1, do `seguranca` no PR 71: sem tela nova; ver "Condição técnica E2-F2-H6" abaixo) | 1 PR | dev / forte; qa / médio (testes) | em revisão (PR 72: aceite recomendado, falta o merge dela; revisões do arquiteto, seguranca e qa feitas; código no branch `claude/f2h6-cofre-mesmo-1797860000`; escopo ajustado em 19/12: sem PBKDF2 e sem evento `storage`, D72 e D73; vem ANTES da E2-F4-H1) | E2-F3-H2 | completo (dados, cofre, segredos) |
 | E2-F2-H7 | Trancar a outra aba na hora quando o cofre mudar (evento `storage`; D72) | 1 PR | dev / médio | a fazer (recomendada antes das telas de registro com texto da E2-F4) | E2-F2-H6 | completo |
 | E2-F2-H8 | Medir no celular dela o tempo de PIN, criar e restaurar e decidir o número de voltas do PBKDF2 (D73) | 1 PR | arquiteto / forte; dev / médio | a fazer (a usuária decide se passar de poucos segundos) | E2-F2-H6 | completo (segredos) |
@@ -885,6 +885,62 @@ Para o `design` desenhar (só desta história):
 - Dívida herdada (E2-F2-H4): se a fechadura passar a ser `senha`, a tela do código e do PIN novo devem usar `cofre.tipoDoPin()`; hoje só existe `pin6`.
 - **Aceite (`produto`, 18/12, PR 66): recomendado.** Dívidas decididas: (a) frase "Mais N tentativas" só a partir do 3º erro, igual ao PIN: mantida (D60); (b) convite de instalar sem `try` virou a história E2-F2-H5; (c) `ehSegredoErrado` duplicada entra nos critérios da E2-F2-H4: uma função só, com teste; (d) telas testadas só por leitura do código: D61 (roteiro manual no celular antes da E2-F4). Também fica como dívida técnica pequena (arquiteto 1.2, 1.3, 4.1, 5.2, 6.1): reunir quando houver outra mexida em `terapia-esqueci.js` e `terapia.js`.
 - Para o `design` desenhar (só desta história): (1) "Esqueci o PIN" com o campo do código, ajuda, aviso do papel, "Continuar", "Voltar" e "Apagar e recomeçar" por último; (2) erro do código (mensagem fixa e "Mais N tentativas"); (3) espera (campo desligado, apagar ligado); (4) "Aguarde..." e "Abrindo..."; (5) PIN novo e "Repita o PIN novo"; (6) falha ao criar o PIN novo com "Tentar de novo"; (7) faixa de sucesso na terapia aberta com a frase de que o código continua o mesmo; (8) recado "PIN novo criado. Entre com ele." na tela do PIN.
+
+### Critérios de aceite: E2-F2-H4 "Trocar o PIN" (`produto`, 19/12)
+
+**História:** Como usuária, quero trocar o PIN da minha terapia quando eu quiser (por exemplo, se alguém viu eu digitar), para continuar protegida sem perder nada.
+
+**Classificação:** fluxo completo (PIN, segredos e terapia; D20). Cabe em **1 PR** (cerca de 2h), sem partes. Agentes: `design` / médio (tela), `dev` e `frontend` / forte, `qa` / médio (testes). **Não precisa do `arquiteto` para desenhar a solução**: a API `trocarPin` já existe e foi revisada, e a tela segue o molde do "Esqueci o PIN". Ele só revisa o PR (inclusive a função única `ehSegredoErrado`). `seguranca` revisa. Lembrete à equipe: **terapia é dado sensível**; nada de PIN em `localStorage`, `sessionStorage`, URL, título ou console.
+
+**Decisões do `produto` (pequenas, sem pergunta à usuária):**
+1. **Pede o PIN atual.** A terapia já está aberta, mas o PIN atual é exigido porque (a) o cofre exige (`trocarPin(pinAtual, pinNovo)`) e não há como trocar sem ele; (b) protege contra quem pega o celular com a terapia aberta e troca o PIN para trancá-la para fora. O custo para ela é um campo a mais, uma vez por troca. O PIN atual errado **conta no mesmo freio** do PIN e do código (senão a troca viraria um jeito de adivinhar o PIN sem freio).
+2. **Freio:** erro do PIN atual soma no freio persistente (`minhaRotina:terapia-freio`, mesmas esperas); durante a espera, campos e "Continuar" ficam desligados; troca com sucesso **zera o freio** (igual ao "Esqueci o PIN").
+3. **Código de recuperação não muda** e continua abrindo a terapia; a tela diz isso. Trocar o código é a E2-F7-H1.
+4. **Só PIN de 6 números.** Senha longa fica fora (D45 já decidiu: 6 números agora, `tipo` da fechadura deixa a porta aberta). Não há pergunta de negócio nova.
+
+#### Onde fica e como começa
+
+- [ ] Botão **"Trocar o PIN"** na terapia **aberta** (junto de "Baixar cópia da terapia"). Não aparece na terapia trancada, na tela do PIN, na de espera nem na do cofre quebrado.
+- [ ] A tela de troca tem **só versão celular + notebook** (padrão do artefato Design, D23; sem versão tablet à parte), com alvos de toque de 48 px, nada cortado em tela pequena, foco no primeiro campo ao entrar e região `aria-live` para avisos.
+- [ ] Passos: (1) "PIN atual"; (2) "PIN novo"; (3) "Repita o PIN novo". Reaproveita `criarCampoPin` e `pin-regras.js`; **a regra de PIN óbvio é a mesma** da criação (000000, 123456, sequências e repetições recusados, com as mesmas mensagens de `MENSAGENS_PIN`) e "os dois PINs são diferentes" igual. PIN novo igual ao atual é recusado com mensagem fixa ("Escolha um PIN diferente do atual."), sem gravar nada.
+- [ ] Tipo da fechadura: a tela usa `cofre.tipoDoPin()` para saber quantos dígitos pedir; hoje só existe `pin6` e a fechadura nova é sempre `pin6`. Se vier outro tipo, a tela mostra a mensagem fixa "Não foi possível trocar o PIN agora." e não grava nada (tem teste).
+
+#### Erros, freio e falha sem perder nada
+
+- [ ] PIN atual errado (`segredo-errado`) mostra **uma mensagem única e fixa** ("Esse PIN não confere. Tente de novo."), conta no freio e mostra "Mais N tentativas antes de esperar." só a partir do 3º erro (D60). Na 5ª tentativa errada (somando PIN, código e troca) vem a espera de 30 s com a tela de espera já aprovada.
+- [ ] Qualquer outro erro (cofre quebrado, armazenamento cheio ou bloqueado, `TypeError`) vira **mensagem fixa diferente** ("Não foi possível trocar o PIN. Seu PIN atual continua valendo e nada foi apagado."), sem detalhe, sem console, **não conta** no freio, com "Tentar de novo" e "Voltar". **Nada fica pela metade:** depois de falha o PIN antigo abre, a terapia e os registros continuam legíveis, e o código continua abrindo (teste com o cofre real e falha simulada na gravação).
+- [ ] Clique duplo, Enter repetido e toques seguidos fazem **uma só chamada** a `trocarPin`; durante "Aguarde..." tudo fica desligado.
+- [ ] Freio conferido de novo logo antes de gravar; se outra aba pôs espera no meio, descarta tudo e volta à tela de espera.
+- [ ] **Unificar `ehSegredoErrado`:** uma função só, num módulo comum, usada por `fluxo-entrar.js`, `fluxo-esqueci.js` e pela troca; as cópias antigas somem. Tem teste que prova que o freio só conta `segredo-errado` (e **não** `cofre-quebrado`, nem erro inesperado), e que a mensagem do inesperado continua fixa (dívida registrada na parte 2).
+
+#### Sucesso e estado do cofre
+
+- [ ] Sucesso: o PIN novo vale a partir daí, **o antigo não abre mais**, o código de recuperação continua abrindo, os dados não são recifrados e continuam legíveis (mesma chave). A terapia fica aberta, o bloqueio por tempo continua, e a faixa (lida pelo leitor de tela) diz "PIN trocado. Sua terapia continua aberta." com "Seu código de recuperação continua o mesmo."
+- [ ] **A tela confere `estaAberto()` depois de `trocarPin`** (condição do `seguranca`): se a aba estava defasada ou o cofre trancou no meio, o PIN novo **valeu**, mas a tela vai ao PIN com "PIN trocado. Entre com o PIN novo." e nunca mostra terapia aberta por trás. O mesmo vale se ela esconder o app durante o "Aguarde...".
+- [ ] **Cópia antiga:** o arquivo de cópia baixado antes da troca continua abrindo com o código; ao restaurá-lo ela cria PIN novo (já é assim). A tela de sucesso não precisa dizer isso; o texto da cópia (E2-F3-H2) continua correto. Tem teste: cópia gerada antes da troca ainda restaura com o código.
+- [ ] Limpeza: PIN atual, novo e confirmação saem da memória e dos campos ao terminar (certo, errado, falha ou cancelar) e a cada passo.
+
+#### Voltar, Esc e esconder o app
+
+- [ ] Botão **Voltar do Android** (e o gesto) na tela de troca volta à terapia aberta sem trocar nada; nos passos seguintes recua um passo (PIN novo volta ao atual, **descartando o PIN novo**); durante "Aguarde..." não faz nada. Usa `guarda-voltar.js` sem ligar e desligar em seguida; tem teste. **Esc** faz o mesmo.
+- [ ] Esconder o app ou trocar de aba descarta tudo; como o bloqueio por tempo pode trancar a terapia, ao voltar vale o que o cofre disser (aberta: volta ao início da troca; trancada: tela do PIN).
+
+#### Texto
+
+- [ ] Título próprio para a tela de falha da restauração (hoje reaproveitado de outra tela, dívida do PR 71): "Não foi possível restaurar a cópia", com o mesmo corpo de hoje. Tem teste de texto.
+- [ ] Linguagem sem culpa e sem exagero: nada de "inviolável", "ninguém acessa" ou "criptografia forte" (veto 4).
+
+#### Testes e fechamento
+
+- [ ] **Tem teste automatizado do `qa`**, com o **cofre real**: troca certa; PIN antigo recusado depois; PIN novo abre; código continua abrindo; dados legíveis; PIN atual errado conta no freio (5ª = espera 30 s); PIN óbvio e confirmação diferente recusados; PIN novo igual ao atual recusado; falha simulada na gravação mantém o PIN antigo e os dados; aba defasada tranca e a tela vai ao PIN; clique duplo faz uma só chamada; Voltar e Esc em cada passo; nada de PIN em `localStorage`/`sessionStorage` (só os dois números do freio); sem console; varredura sem `innerHTML` e afins; sem `<form>`; atributos do campo como no PIN (`type="password"`, `autocomplete="off"`, rótulo real); `localStorage` bloqueado não derruba a tela; `ehSegredoErrado` única.
+- [ ] Testes antigos continuam passando (D37); `dev` e `frontend` rodam antes de abrir ou atualizar o PR.
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem, e só depois o aceite do `produto`.
+
+#### Pontas soltas (registradas pelo `produto`)
+
+- Ciclo fechado: troca o PIN com a terapia aberta e entra de novo com ele. Se esquecer o PIN atual, o caminho já existe ("Esqueci o PIN", com o código). Se quiser trocar o código, é a E2-F7-H1.
+- Senha longa em vez de 6 números: fica para depois (D45); só vira história se ela pedir.
+- Para o `design` desenhar (só desta história): (1) botão "Trocar o PIN" na terapia aberta; (2) PIN atual; (3) PIN novo e repetir; (4) erros (PIN atual errado, PIN óbvio, diferentes, igual ao atual); (5) espera; (6) "Aguarde..."; (7) falha com "Tentar de novo"; (8) faixa de sucesso; (9) recado "PIN trocado. Entre com o PIN novo." na tela do PIN. Versão celular e notebook.
 
 ### Critérios de aceite: E2-F3-H1 "Avisar que limpar o navegador apaga a terapia" (`produto`, 19/12)
 
