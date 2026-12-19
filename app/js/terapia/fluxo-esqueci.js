@@ -159,7 +159,13 @@ export function criarFluxoEsqueci({
     // O PIN novo JÁ foi gravado. Se avisar a entrada lançar erro, não dizemos "falha" (mentiria):
     // trancamos e pedimos para entrar com o PIN novo, como se ela tivesse escondido o app.
     try {
-      aoGravar({ escondeu });
+      const retorno = aoGravar({ escondeu });
+      // Se a entrada disser { ok: false } (não conseguiu abrir), o PIN novo gravou do mesmo jeito:
+      // tranca e pede o PIN novo. Só ok === false conta (undefined é normal).
+      if (retorno && retorno.ok === false) {
+        try { cofre.trancar(); } catch { /* nada a fazer */ }
+        return { ok: true, escondeu: true };
+      }
     } catch {
       try { cofre.trancar(); } catch { /* nada a fazer */ }
       return { ok: true, escondeu: true };

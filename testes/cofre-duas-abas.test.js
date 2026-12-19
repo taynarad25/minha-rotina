@@ -127,7 +127,10 @@ test('6. baixar (lerEnvelopeParaCopia): outro tranca e recusa; só dados entrega
   await A.gravarDados({ nota: 'de A' });
   const env = B.lerEnvelopeParaCopia();
   assert.equal(JSON.stringify(env), falso.getItem(TERAPIA), 'a cópia sai com o texto mais novo');
-  await B.gravarDados({ nota: 'de B' }); // B já conhece o texto novo: grava sem conflito
+  // baixar NÃO faz B conhecer o texto novo: gravar ainda dá conflito, e só passa depois de ler
+  await assert.rejects(() => B.gravarDados({ nota: 'de B' }), codigoDoErro('conflito-gravacao'));
+  assert.deepEqual(await B.lerDados(), { nota: 'de A' });
+  await B.gravarDados({ nota: 'de B' });
   falso.setItem(TERAPIA, outro);
   assert.throws(() => B.lerEnvelopeParaCopia(), codigoDoErro('cofre-mudou'));
   assert.equal(B.estaAberto(), false);
@@ -320,5 +323,61 @@ test('13. mensagens do cofre nunca carregam texto da terapia; cofre.js não usa 
     .split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.ok(!/console\s*\./.test(fonte));
   assert.ok(!/(setItem|sessionStorage)[^\n]*(aberto|chave\b)/.test(fonte.replace(/localStorage\.setItem\(CHAVE_TERAPIA[^\n]*/g, '')));
+  zerar();
+});
+
+test('14. trocar PIN ou código com a aba defasada (outra só gravou dados): tranca, sem sobrescrever', async () => {
+  await duasAbertas();
+  await B.gravarDados({ nota: 'dado de B' });
+  await A.trocarPin(PIN, PIN2); // A não conhecia o texto de B
+  assert.equal(A.estaAberto(), false, 'A tranca em vez de adotar o texto novo');
+  assert.deepEqual(JSON.parse(falso.getItem(TERAPIA)).pin.iteracoes, 1000);
+  await A.abrirComPin(PIN2);
+  assert.deepEqual(await A.lerDados(), { nota: 'dado de B' }, 'o dado de B continua no disco');
+  // o mesmo com trocar o código
+  await B.abrirComPin(PIN2);
+  await B.gravarDados({ nota: 'de B de novo' });
+  await A.trocarCodigo(PIN2, CODIGO2);
+  assert.equal(A.estaAberto(), false);
+  await A.abrirComPin(PIN2);
+  assert.deepEqual(await A.lerDados(), { nota: 'de B de novo' });
+  zerar();
+});
+
+test('15. dois gravarDados ao mesmo tempo na mesma aba: o segundo dá conflito, sem sobrescrever', async () => {
+  zerar();
+  await A.criarCofre({ pin: PIN, codigo: CODIGO, dados: SEGREDO });
+  const p1 = A.gravarDados({ nota: 'primeira' });
+  const p2 = A.gravarDados({ nota: 'segunda' });
+  const r = await Promise.allSettled([p1, p2]);
+  assert.equal(r[0].status, 'fulfilled');
+  assert.equal(r[1].status, 'rejected');
+  assert.equal(r[1].reason.codigo, 'conflito-gravacao');
+  assert.deepEqual(await A.lerDados(), { nota: 'primeira' });
+  zerar();
+});
+
+test('16. fluxo-esqueci: aoGravar devolvendo { ok:false } vira "PIN novo gravado, entre com ele"', async () => {
+  const { criarFluxoEsqueci } = await import('../app/js/terapia/fluxo-esqueci.js');
+  async function rodar(aoGravar) {
+    zerar();
+    await A.criarCofre({ pin: PIN, codigo: CODIGO, dados: SEGREDO });
+    A.trancar();
+    const freio = criarFreio({ armazenamento: falso });
+    const fluxo = criarFluxoEsqueci({ cofre: A, freio, aoGravar });
+    assert.equal((await fluxo.conferirCodigo(CODIGO)).ok, true);
+    assert.deepEqual(fluxo.enviarPin(PIN2), { ok: true });
+    return fluxo.enviarConfirmacao(PIN2);
+  }
+  const ruim = await rodar(() => { A.trancar(); return { ok: false, motivo: 'passo' }; });
+  assert.deepEqual(ruim, { ok: true, escondeu: true });
+  assert.equal(A.estaAberto(), false);
+  await A.abrirComPin(PIN2); // o PIN novo vale
+  A.trancar();
+  for (const retorno of [undefined, { ok: true }]) {
+    const r = await rodar(() => retorno);
+    assert.deepEqual(r, { ok: true, escondeu: false });
+    assert.equal(A.estaAberto(), true);
+  }
   zerar();
 });
