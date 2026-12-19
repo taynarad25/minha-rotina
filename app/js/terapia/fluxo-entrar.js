@@ -66,10 +66,10 @@ export function textoEspera(contagem) {
 export function criarEntrada({ cofre, obterPendente = () => null, freio = null, relogio = {}, aoTrancarSozinha = () => {} }) {
   const bloqueio = criarBloqueioTempo({ ...relogio, aoVencer: () => trancarPorTempo() });
   let estado = 'trancada';
-  let recado = null;        // faixa na tela Entrar: 'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | null
-                            // ('pin-novo' = faixa da terapia ABERTA depois do PIN novo, E2-F2-H3;
-                            //  'copia-restaurada' = faixa da terapia aberta depois de restaurar a cópia e
-                            //  'copia-escondeu' = faixa na tela do PIN se escondeu o app no meio, E2-F3-H2)
+  // Faixa de recado. Na tela do PIN:
+  //   'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | 'copia-escondeu'.
+  // Na terapia aberta: 'pin-novo' (E2-F2-H3) e 'copia-restaurada' (E2-F3-H2).
+  let recado = null;
   let ocupado = false;      // uma abertura ou um trancar está em andamento (sem clique duplo)
   let diaRestaurado = null; // AAAA-MM-DD da cópia restaurada (só para a faixa de sucesso; não é segredo)
   let esconderNoMeio = false; // o app foi escondido enquanto o PIN era conferido

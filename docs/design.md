@@ -626,6 +626,7 @@ Telas do fluxo ficam **sem barra de abas** (como o Esqueci), só "Voltar" e o co
 - Título 16px/700: "Terapia restaurada da cópia de DD/MM/AAAA."
 - 16px: "Seu PIN novo já vale. Vale o código de recuperação desta cópia."
 - 16px: "Se você trocou de código depois dessa cópia, guarde o papel certo."
+- 16px: "Se o código de recuperação vazou, apague as cópias antigas que você guardou." (4ª linha, pedida pelo `seguranca` e pela D64.)
 Depois, o aviso do navegador (faixa, só uma por vez, sem fundir) e os botões "Baixar cópia da terapia", "Trancar agora", "Ir para o Dia". Foco inicial: a faixa; depois Tab em "Baixar cópia da terapia". A faixa fica até ela trancar. Sem confete. O PIN antigo (se havia cofre) não abre mais. Variação **TerapiaCopiaSucessoEscondeu** (escondeu o app durante a gravação): o PIN novo vale, a terapia tranca e a tela do PIN mostra faixa ✓ `role="status"`: "Terapia restaurada. Entre com o PIN novo." Foco no campo.
 
 **TerapiaCopiaFalha** (falha ao gravar). Mesma tela do passo 5, campo limpo. Caixa ⚠ `role="status"`, 16px/600: "Não consegui guardar a terapia. O que estava no aparelho continua como estava. Libere espaço e tente de novo." Botão principal "Tentar de novo" (repete com o PIN novo ainda em memória; se já descartado, volta a pedir o PIN); secundário "Voltar" (volta à tela de origem, descartando tudo). Sem detalhe técnico. Foco inicial: a caixa, depois "Tentar de novo". Quando não havia terapia aqui, a frase "O que estava no aparelho continua como estava." continua verdadeira e fica igual.

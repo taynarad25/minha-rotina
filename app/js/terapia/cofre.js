@@ -197,9 +197,10 @@ function exigirEnvelope() {
   return env;
 }
 
-// Existe um cofre guardado? ('nenhum' | 'ok' | 'quebrado')
-// Sobrou "resto" (cópia, recado...) sem envelope? (só o freio não conta, ver restoSemFreio) Então NÃO é 'nenhum': conta como 'quebrado',
-// para a aba nunca oferecer um cofre novo por cima de resto (E2-F3-H3).
+// Existe um cofre guardado? Responde 'nenhum', 'ok' ou 'quebrado'.
+// Sem envelope mas com resto (cópia quebrada, recado...), a resposta é 'quebrado'.
+// Assim a aba nunca oferece um cofre novo por cima de resto (E2-F3-H3).
+// Só o freio não conta como resto (ver restoSemFreio).
 export function estadoDoCofre() {
   try {
     if (lerEnvelope() !== null) return 'ok';
@@ -352,6 +353,8 @@ export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
     await conferirDados(e, chave);
     return chave;
   }, null); // null: ainda não havia nada guardado
+  // O freio de uma terapia anterior não passa para a nova (A1): sai junto com a criação.
+  try { localStorage.removeItem(CHAVE_FREIO); } catch { /* seguimos */ }
 }
 
 // Abre o cofre com o PIN. Se errar, lança ErroCofre('segredo-errado') e nada muda.

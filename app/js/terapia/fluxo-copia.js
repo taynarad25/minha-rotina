@@ -115,6 +115,9 @@ export function criarFluxoCopia({
   let substituindo = null;    // 'ok' | 'quebrado' | null: havia terapia no aparelho ao conferir o código
   let confirmou = false;      // ela confirmou a troca
   let escondeuNoMeio = false; // o app foi escondido enquanto conferia ou gravava
+  // "Geração": muda toda vez que o fluxo zera. Uma leitura de arquivo que termina depois disso é velha
+  // e é jogada fora, mesmo que o fluxo já tenha voltado ao passo 'lendo' com outro arquivo.
+  let geracao = 0;
 
   const ocupado = () => passo === 'lendo' || passo === 'verificando' || passo === 'salvando';
   // Do código em diante há segredo na memória: só aí vale a parada de 2 minutos.
@@ -137,6 +140,7 @@ export function criarFluxoCopia({
   function zerar() {
     copia = null; codigo = ''; pinNovo = ''; erroArquivo = null; substituindo = null;
     confirmou = false; escondeuNoMeio = false;
+    geracao += 1;
     irPara('nenhum');
   }
 
@@ -225,8 +229,9 @@ export function criarFluxoCopia({
       if (passo !== 'arquivo') return { ok: false, motivo: 'passo' };
       erroArquivo = null;
       irPara('lendo');
+      const minha = geracao;
       const r = await lerArquivo(arquivo); // devolve só { ok, copia } ou { ok:false, motivo } fixo
-      if (passo !== 'lendo') return { ok: false, motivo: 'cancelado' };
+      if (passo !== 'lendo' || minha !== geracao) return { ok: false, motivo: 'cancelado' };
       if (!r || r.ok !== true) {
         erroArquivo = r && ['nao-copia', 'ilegivel', 'grande'].includes(r.motivo) ? r.motivo : 'ilegivel';
         irPara('arquivo');

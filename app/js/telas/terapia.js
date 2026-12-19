@@ -45,7 +45,11 @@ export function criarTela({ irParaDia } = {}) {
   secao.className = 'tela-terapia';
 
   // Os passos moram aqui; a tela só liga o cofre de verdade.
-  const fluxo = criarFluxo({ criarCofre: cofre.criarCofre, trancar: cofre.trancar });
+  // Depois de criar o cofre, o freio também esquece o que tinha na memória (A1: nada de terapia anterior).
+  const fluxo = criarFluxo({
+    criarCofre: async (...a) => { await cofre.criarCofre(...a); freio.zerar(); },
+    trancar: cofre.trancar,
+  });
   // Apagar e recomeçar (E2-F3-H3): as regras moram em fluxo-apagar.js. Depois de apagar, a entrada
   // volta ao repouso (sem "esqueci", sem recado, sem cronômetro) e o freio esquece a espera.
   const freio = criarFreioDoAparelho();

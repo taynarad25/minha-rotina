@@ -514,3 +514,53 @@ test('cópia antiga abre com o código antigo depois de trocarCodigo', async () 
   const r = await ate(fluxo, texto, { codigo: CODIGO });
   assert.equal(r.ok, true, 'o código com que a cópia foi feita ainda vale para ela');
 });
+
+// ---------- Ajustes da revisão técnica do PR 71 ----------
+
+test('criarCofre com freio velho: o freio some (disco) e não passa para a terapia nova', async () => {
+  falso.memoria.clear(); cofre.trancar();
+  const freio = criarFreio({ armazenamento: falso });
+  for (let i = 0; i < 5; i++) freio.aoErrar();
+  assert.equal(freio.podeTentar().ok, false);
+  assert.equal(cofre.estadoDoCofre(), 'nenhum');
+  await cofre.criarCofre({ pin: PIN, codigo: CODIGO, dados: {} });
+  assert.equal(falso.memoria.has(CHAVE_FREIO), false);
+  cofre.trancar();
+});
+
+test('leitura velha: sair do fluxo e começar outro enquanto o 1º arquivo ainda lê não aceita o resultado velho', async () => {
+  const texto = await fazerCopia();
+  apagarAparelho();
+  const rel = criarRelogioFalso();
+  const freio = criarFreio({ armazenamento: falso, agora: rel.agora });
+  const soltar = [];
+  const fluxo = criarFluxoCopia({
+    cofre: { estaAberto: () => false, estadoDoCofre: () => 'nenhum', trancar() {} }, freio,
+    lerArquivo: () => new Promise((r) => soltar.push(r)),
+    relogio: { agendar: rel.agendar, cancelar: rel.cancelar },
+  });
+  fluxo.iniciar();
+  const velha = fluxo.escolherArquivo({});
+  fluxo.sair(); // zera: nova geração
+  fluxo.iniciar();
+  const nova = fluxo.escolherArquivo({}); // de novo em 'lendo'
+  const copiaVelha = JSON.parse(texto);
+  soltar[0]({ ok: true, copia: copiaVelha });
+  assert.deepEqual(await velha, { ok: false, motivo: 'cancelado' });
+  assert.equal(fluxo.obterPasso(), 'lendo', 'a leitura velha não mexeu no passo');
+  assert.equal(fluxo.obterDia(), null);
+  soltar[1]({ ok: true, copia: copiaVelha });
+  assert.deepEqual(await nova, { ok: true });
+});
+
+test('terapia restaurada com a entrada em estado "esqueci": recusa e só tranca', async () => {
+  const texto = await fazerCopia();
+  apagarAparelho();
+  const { fluxo, entrada } = montar();
+  entrada.irParaEsqueci();
+  const r = await ate(fluxo, texto);
+  assert.equal(r.ok, true, 'o cofre gravou');
+  assert.equal(cofre.estaAberto(), false, 'mas a entrada não abriu a terapia: trancou');
+  assert.equal(entrada.obterEstado(), 'esqueci');
+  await cofre.abrirComPin(PIN_NOVO);
+});

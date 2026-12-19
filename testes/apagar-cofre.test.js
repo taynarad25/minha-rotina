@@ -117,7 +117,13 @@ for (const [nome, chave, { sobra }] of PASSOS) {
       if (chave === QUEBRADA) assert.ok(falso.getItem(CHAVE_FREIO) !== null);
       // Nunca "cofre sem freio com dados vivos".
       if (falso.getItem(TERAPIA) !== null) assert.ok(falso.getItem(CHAVE_FREIO) !== null);
-      // Sobrou resto: a aba NÃO trata como "sem cofre" e o cofre novo é recusado.
+      if (chave === CHAVE_FREIO) {
+        // Só o freio sobrou (o recado é varrido só no fim): sem o recado, o aparelho conta como vazio.
+        falso.memoria.delete('minhaRotina:terapia-recado');
+        assert.equal(cofre.estadoDoCofre(), 'nenhum');
+        falso.setItem('minhaRotina:terapia-recado', 'x');
+      }
+      // Com o recado (resto de verdade) sobrando, a aba NÃO trata como "sem cofre" e o cofre novo é recusado.
       assert.notEqual(cofre.estadoDoCofre(), 'nenhum');
       await assert.rejects(() => cofre.criarCofre({ pin: PIN, codigo: CODIGO }), (e) => e.codigo === 'cofre-ja-existe');
       desfazer();
