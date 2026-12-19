@@ -302,7 +302,8 @@ export function criarTela({ irParaDia } = {}) {
       'Sua terapia agora está protegida por PIN e criptografia no aparelho. Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui.');
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');
     ir.addEventListener('click', () => { if (irParaDia) irParaDia(); });
-    caixa.append(h1, texto, ir);
+    // Aviso de limpar o navegador (E2-F3-H1): também aqui, o 1º momento com a terapia aberta.
+    caixa.append(h1, texto, criarAvisoNavegador('aviso-navegador-pronta'), ir);
     secao.append(caixa);
     return h1;
   }
