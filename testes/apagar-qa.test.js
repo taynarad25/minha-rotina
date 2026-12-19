@@ -130,7 +130,20 @@ test('falha em cada passo com cofre real e fluxo: fica na falha, "Tentar de novo
     const r = await f.apagar(PALAVRA_APAGAR);
     assert.deepEqual(r, { ok: false, motivo: 'falha' });
     assert.equal(f.obterPasso(), 'falha');
-    assert.notEqual(cofre.estadoDoCofre(), 'nenhum'); // resto conta como cofre existente
+    if (chave !== CHAVE_FREIO) {
+      assert.notEqual(cofre.estadoDoCofre(), 'nenhum'); // resto conta como cofre existente
+    } else {
+      // Falha no passo 3 deixa só o freio: o aparelho conta como vazio, e o freio velho não se herda.
+      assert.deepEqual(terapiaChaves(), [CHAVE_FREIO]);
+      assert.equal(cofre.estadoDoCofre(), 'nenhum');
+      falso.removeItem = original;
+      await cofre.criarCofre({ pin: PIN, codigo: CODIGO, dados: {} });
+      assert.equal(falso.getItem(CHAVE_FREIO), null, 'o freio velho não passa para a terapia nova');
+      cofre.trancar();
+      falso.removeItem(TERAPIA);
+      falso.setItem(CHAVE_FREIO, '{"erros":5}');
+      falso.removeItem = (k) => { if (k === chave) throw new Error('bloqueado'); return original(k); };
+    }
     f.reiniciar();
     assert.equal(f.obterPasso(), 'aviso'); // esconder/trocar de aba volta ao passo 1
     falso.removeItem = original;

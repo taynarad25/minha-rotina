@@ -10,6 +10,7 @@
 //           afastada -> trancada                     (passou do tempo, ou o relógio andou para trás)
 //           trancada -> esqueci -> trancada          ("Esqueci o PIN": código de recuperação)
 //           esqueci -> aberta                        (PIN novo gravado: aposRedefinir, E2-F2-H3)
+//           trancada -> aberta                       (cópia da terapia restaurada: aposRestaurar, E2-F3-H2)
 //
 // Regras de segurança (docs/terapia-seguranca.md, exigências 3 a 9):
 //  - o PIN NUNCA é guardado aqui: ele só passa como argumento de entrar() e vai direto ao cofre;
@@ -65,9 +66,12 @@ export function textoEspera(contagem) {
 export function criarEntrada({ cofre, obterPendente = () => null, freio = null, relogio = {}, aoTrancarSozinha = () => {} }) {
   const bloqueio = criarBloqueioTempo({ ...relogio, aoVencer: () => trancarPorTempo() });
   let estado = 'trancada';
-  let recado = null;        // faixa na tela Entrar: 'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | null
-                            // ('pin-novo' = faixa da terapia ABERTA depois do PIN novo, E2-F2-H3)
+  // Faixa de recado. Na tela do PIN:
+  //   'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | 'copia-escondeu'.
+  // Na terapia aberta: 'pin-novo' (E2-F2-H3) e 'copia-restaurada' (E2-F3-H2).
+  let recado = null;
   let ocupado = false;      // uma abertura ou um trancar está em andamento (sem clique duplo)
+  let diaRestaurado = null; // AAAA-MM-DD da cópia restaurada (só para a faixa de sucesso; não é segredo)
   let esconderNoMeio = false; // o app foi escondido enquanto o PIN era conferido
   let voltouNoMeio = false;   // voltou ao app enquanto ainda gravava para sair
   const estaAberta = () => estado === 'aberta' || estado === 'falha-gravacao';
@@ -122,6 +126,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
   return {
     obterEstado: () => estado,
     obterRecado: () => recado,
+    obterDiaRestaurado: () => diaRestaurado,
     // A faixa some quando ela começa a digitar ou entra.
     limparRecado() { recado = null; },
     estaAberta,
@@ -226,6 +231,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
       if (!estaAberta()) return;
       if (recado === 'pin-novo') recado = null; // a faixa do PIN novo vale só enquanto está na tela
+      if (recado === 'copia-restaurada') recado = null; // idem a da cópia restaurada
       voltouNoMeio = false; // começa limpo: só vale um "voltei" que chegar durante ESTA gravação
       bloqueio.saiu();
       const eraFalha = estado === 'falha-gravacao';
@@ -307,6 +313,25 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       }
       estado = 'aberta';
       recado = 'pin-novo'; // a tela da terapia aberta mostra a faixa "PIN novo criado..."
+      bloqueio.iniciar(); // começa a contar os 10 minutos parada
+      return { ok: true, escondeu: false };
+    },
+
+    // Depois de GRAVAR a cópia da terapia (E2-F3-H2, parte 2): o cofre já está aberto, com o PIN novo.
+    // Só vale com a terapia trancada (estado 'trancada'); fora disso, por segurança, só tranca.
+    // "escondeu": o app foi escondido enquanto gravava; o PIN novo vale, a terapia tranca e a tela do
+    // PIN mostra "Terapia restaurada. Entre com o PIN novo.".
+    aposRestaurar({ escondeu = false, dia = null } = {}) {
+      if (estado !== 'trancada' || ocupado) { cofre.trancar(); return { ok: false, motivo: 'passo' }; }
+      if (freio) freio.aoAcertar();
+      reiniciarFlags();
+      if (escondeu) {
+        trancarDeVez('copia-escondeu');
+        return { ok: true, escondeu: true };
+      }
+      estado = 'aberta';
+      recado = 'copia-restaurada';
+      diaRestaurado = dia;
       bloqueio.iniciar(); // começa a contar os 10 minutos parada
       return { ok: true, escondeu: false };
     },

@@ -149,12 +149,12 @@ test('telas: botão na terapia aberta (e NÃO na "protegida" trancada), acima de
   assert.equal(T.botao, 'Baixar cópia da terapia');
   assert.equal(T.sucessoTitulo('minha-terapia-2026-12-19.json'), 'Cópia baixada: minha-terapia-2026-12-19.json');
   assert.equal(T.erro, 'Não consegui preparar a cópia. Sua terapia continua como estava.');
-  assert.equal(T.sucessoEmBreve, 'Para devolver a cópia ao app, a restauração chega em breve.');
+  assert.equal(T.sucessoEmBreve, undefined, 'a linha "chega em breve" saiu na parte 2');
   assert.match(T.sucesso1, /só abre com o código de recuperação \(o do papel\); o PIN não abre a cópia\.$/);
   assert.match(T.sucesso2, /fora do celular/);
   assert.match(T.sucesso3, /Cópias antigas continuam abrindo com o código antigo/);
   // ordem: aviso, faixa da cópia, botão da cópia, Trancar agora, Ir para o Dia
-  assert.ok(entrar.includes('caixa.append(h1, texto, avisoNavegador, aviso, copia.faixa, copia.botao, trancar, ir)'));
+  assert.ok(entrar.includes('caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trancar, ir)'));
   // Terapia protegida (logo após criar) está TRANCADA: sem botão (D63).
   const pronta = tela.slice(tela.indexOf('function desenharPronta'), tela.indexOf('// ---------- Folhas'));
   assert.ok(!/criarBaixarCopia|baixarCopiaDaTerapia|copia\.botao/.test(pronta), 'desenharPronta não pode ter o botão');
@@ -163,9 +163,9 @@ test('telas: botão na terapia aberta (e NÃO na "protegida" trancada), acima de
   assert.ok(!entrar.slice(entrar.indexOf('function desenharEntrar'), entrar.indexOf('function desenharDestrancada')).includes('criarBaixarCopia'));
   assert.ok(!tela.slice(tela.indexOf('function desenharQuebrada'), tela.indexOf('// 2. Como funciona')).includes('criarBaixarCopia'));
   assert.ok(!ler('telas/bloco-dados.js').includes('Baixar cópia da terapia'));
-  // "não guarde" continua (sai só na parte 2, D57)
-  assert.ok(entrar.includes('Por enquanto, não guarde nada de verdade aqui.'));
-  assert.ok(tela.includes('não guarde nada de verdade aqui'));
+  // "não guarde" saiu na parte 2 (D57 cumprida)
+  assert.ok(!entrar.includes('guarde nada de verdade'));
+  assert.ok(!tela.includes('guarde nada de verdade'));
   // textos escritos só em terapia-ui.js
   assert.ok(!entrar.includes('Baixar cópia da terapia') && !tela.includes('Baixar cópia da terapia'));
 });

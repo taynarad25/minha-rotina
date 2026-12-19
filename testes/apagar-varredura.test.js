@@ -23,8 +23,8 @@ test('o caminho aparece nos quatro lugares: PIN, espera, "Esqueci o PIN" e cofre
   const e = corpo(entrar, 'desenharEntrar');
   // PIN e espera são a mesma tela: o link entra nas duas montagens e fica ligado na espera.
   assert.equal((e.match(/apagarLink/g) || []).length >= 5, true);
-  assert.ok(/secao\.append\([^)]*painel\.caixa[^)]*esqueci, apagarLink\)/.test(e), 'link na espera, depois de Esqueci');
-  assert.ok(/secao\.append\(h1, regiao, linha, apoio, bloco, entrar, esqueci, apagarLink\)/.test(e), 'link no PIN, depois de Esqueci');
+  assert.ok(/secao\.append\([^)]*painel\.caixa[^)]*esqueci, restaurar, apagarLink\)/.test(e), 'link na espera, depois de Esqueci e Restaurar');
+  assert.ok(/secao\.append\(h1, regiao, linha, apoio, bloco, entrar, esqueci, restaurar, apagarLink\)/.test(e), 'link no PIN, depois de Esqueci e Restaurar (E2-F3-H2)');
   assert.ok(/apagarLink\.disabled = false/.test(e), 'ligado durante a contagem');
   assert.ok(/apagar\.iniciar\(\)/.test(e));
   // "Esqueci o PIN": o link continua ligado (inclusive na espera) e é o ÚLTIMO item da tela.
@@ -69,10 +69,10 @@ test('telas de apagar: sem barra de abas, Voltar/Esc/Android sem apagar, foco e 
   assert.ok(a.includes('return campo;'), 'passo 2: foco no campo');
   const linhaAgora = a.split('\n').find((l) => l.includes('botao-apagar-agora'));
   assert.ok(linhaAgora && !linhaAgora.includes('botao-salvar'), '"Apagar agora" nunca é o botão de destaque');
-  assert.ok(a.includes('FRASE_COPIA') && !a.includes('chega em breve'), 'a frase vem da constante');
+  assert.ok(a.includes('TEXTOS_APAGAR.fraseCopia') && !a.includes('chega em breve'), 'a frase vem de TEXTOS_APAGAR');
   // Tela cheia (sem barra de abas), Voltar do Android e Esc.
-  assert.ok(/const cheia = emApagar \|\|/.test(tela) && tela.includes('emApagar = apagar.estaAtivo()'));
-  assert.ok(/function aoVoltarDoAndroid\(\) \{\s*\n[^\n]*apagar\.estaAtivo\(\)[^\n]*apagar\.voltar\(\)/.test(tela));
+  assert.ok(/const cheia = emCopia \|\| emApagar \|\|/.test(tela) && tela.includes('emApagar = !emCopia && apagar.estaAtivo()'));
+  assert.ok(/function aoVoltarDoAndroid\(\) \{[\s\S]*?apagar\.estaAtivo\(\)\) \{ if \(apagar\.voltar\(\) !== null\) desenhar\(true\); return; \}/.test(tela));
   assert.ok(/apagar\.estaAtivo\(\)\) \{ if \(apagar\.voltar\(\) !== null\) desenhar\(true\); return; \}\s*\n\s*if \(entrada\.obterEstado\(\) === 'esqueci'/.test(tela));
   // O gesto passa por guarda-voltar.js; as telas de apagar não mexem no histórico.
   assert.ok(!/history|pushState/.test(a + semComentarios(ler('js/terapia/fluxo-apagar.js'))));
@@ -81,10 +81,10 @@ test('telas de apagar: sem barra de abas, Voltar/Esc/Android sem apagar, foco e 
   assert.ok(/apagar\.reiniciar\(\);\s*\n\s*if \(entrada\.obterEstado\(\) === 'esqueci'\)/.test(tela));
 });
 
-test('o texto "Por enquanto, não guarde nada de verdade aqui" continua', () => {
-  assert.ok(ler('js/telas/terapia.js').includes('Por enquanto, não guarde nada de verdade aqui'));
-  assert.ok(ler('js/telas/terapia-entrar.js').includes('Por enquanto, não guarde nada de verdade aqui'));
-  assert.ok(ler('js/terapia/fluxo-apagar.js').includes('ainda não guarde nada de verdade aqui'));
+test('o texto "Por enquanto, não guarde nada de verdade aqui" SAIU (D57 cumprida, E2-F3-H2 parte 2)', () => {
+  assert.ok(!ler('js/telas/terapia.js').includes('não guarde nada de verdade'));
+  assert.ok(!ler('js/telas/terapia-entrar.js').includes('não guarde nada de verdade'));
+  assert.ok(!ler('js/terapia/fluxo-apagar.js').includes('guarde nada de verdade'));
 });
 
 test('arquivos novos: sem innerHTML, console, estilo inline, storage direto, URL, title nem global', () => {

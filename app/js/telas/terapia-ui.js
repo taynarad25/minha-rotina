@@ -19,10 +19,10 @@ export const ICONE_RELOGIO = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 
 export const ICONE_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 
 // Aviso de limpar o navegador (E2-F3-H1). Os textos moram AQUI, uma vez só, e as telas usam
-// estas constantes (nada de texto copiado). A cópia já pode ser baixada (parte 1 da E2-F3-H2),
-// mas restaurar ainda "chega em breve" (parte 2 troca esta frase). O aviso é sempre fixo.
+// estas constantes (nada de texto copiado). Com a cópia da terapia pronta (E2-F3-H2, partes 1 e 2),
+// o aviso diz o caminho real: baixar na terapia aberta e restaurar com o código. O aviso é sempre fixo.
 const FRASE_COPIA_ARQUIVO =
-  'Só uma cópia em arquivo ajuda; você já pode baixar uma aqui na terapia aberta. Para devolvê-la ao app, a restauração chega em breve.';
+  'Só uma cópia em arquivo ajuda: baixe uma na terapia aberta e, para devolvê-la, use Restaurar uma cópia com o código de recuperação.';
 export const TITULO_AVISO_NAVEGADOR = 'Se você limpar o navegador';
 // Versão longa: 5º bloco da explicação.
 export const TEXTO_AVISO_NAVEGADOR_LONGO =
@@ -38,8 +38,6 @@ export const TEXTOS_COPIA = {
   sucesso1: 'Confira na pasta Downloads. Ela só abre com o código de recuperação (o do papel); o PIN não abre a cópia.',
   sucesso2: 'Guarde o arquivo fora do celular, se puder: por exemplo, mande para você mesma por e-mail ou leve para o computador. Uma cópia que fica só no celular some junto com ele.',
   sucesso3: 'Cópias antigas continuam abrindo com o código antigo, mesmo que você troque de código depois.',
-  // Sai na parte 2 (quando restaurar existir).
-  sucessoEmBreve: 'Para devolver a cópia ao app, a restauração chega em breve.',
   erro: 'Não consegui preparar a cópia. Sua terapia continua como estava.',
 };
 // Seta para baixo (desenho fixo do botão).
@@ -81,6 +79,14 @@ export function criarTituloComIcone(icone, texto) {
 // "Esqueci o PIN" e nunca ao lado de "Entrar". Só existe com a terapia trancada ou quebrada.
 export function criarLinkApagar(aoTocar) {
   const b = botao('Apagar e recomeçar', 'botao-link botao-link-apagar');
+  b.addEventListener('click', aoTocar);
+  return b;
+}
+
+// Link-botão "Restaurar uma cópia" (E2-F3-H2, parte 2): 16 px, azul, sublinhado, alvo de 48 px,
+// à esquerda, sempre com texto. Só existe com a terapia trancada, sem cofre ou quebrada.
+export function criarLinkRestaurar(aoTocar, texto = 'Restaurar uma cópia') {
+  const b = botao(texto, 'botao-link botao-link-restaurar');
   b.addEventListener('click', aoTocar);
   return b;
 }
@@ -194,6 +200,17 @@ export function criarCampoPin(rotulo, id, regiao) {
   return bloco;
 }
 
+// Faixa de "pronto" (✓, fundo verde-claro) com um título em negrito e linhas de apoio, dentro de uma
+// região role=status. Só textContent. Usada na cópia restaurada (E2-F3-H2, parte 2).
+export function mostrarFaixaPronta(regiao, titulo, linhas) {
+  const caixa = el('div', 'aviso-pin aviso-feito');
+  const textos = el('div', 'textos-aviso');
+  textos.append(el('span', 'titulo-aviso', titulo));
+  for (const t of linhas) textos.append(el('p', 'apoio-aviso', t));
+  caixa.append(criarIcone(ICONE_CHECK, 'icone'), textos);
+  regiao.replaceChildren(caixa);
+}
+
 // Botão "Baixar cópia da terapia" + a faixa de sucesso/erro (E2-F3-H2, parte 1).
 // Só entra nas telas com a terapia ABERTA. "baixar" devolve { ok, nome } (baixar-copia.js).
 // Devolve { faixa, botao }: a tela põe a faixa e depois o botão, acima de "Trancar agora".
@@ -210,7 +227,7 @@ export function criarBaixarCopia(baixar, id = 'aviso-copia') {
       const titulo = el('span', '', TEXTOS_COPIA.sucessoTitulo(r.nome));
       titulo.className = 'titulo-aviso';
       textos.append(titulo);
-      for (const t of [TEXTOS_COPIA.sucesso1, TEXTOS_COPIA.sucesso2, TEXTOS_COPIA.sucesso3, TEXTOS_COPIA.sucessoEmBreve]) {
+      for (const t of [TEXTOS_COPIA.sucesso1, TEXTOS_COPIA.sucesso2, TEXTOS_COPIA.sucesso3]) {
         textos.append(el('p', 'apoio-aviso', t));
       }
       caixa.append(criarIcone(ICONE_CHECK, 'icone'), textos);

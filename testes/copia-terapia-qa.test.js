@@ -40,7 +40,7 @@ test('clique: sucesso mostra a faixa com o nome; 2º clique refaz sem acumular; 
     botao.ouvintes.click();
     assert.equal(faixa.filhos.length, 1);
     assert.match(faixa.textContent, /Cópia baixada: minha-terapia-2026-12-19\.json/);
-    assert.match(faixa.textContent, /restauração chega em breve/);
+    assert.doesNotMatch(faixa.textContent, /em breve/);
     assert.equal(botao.focado, 1);
     botao.ouvintes.click();
     assert.equal(faixa.filhos.length, 1, 'a faixa não acumula');

@@ -18,17 +18,15 @@
 // A palavra a digitar fica AQUI, num lugar só (a tela e os testes leem esta constante).
 export const PALAVRA_APAGAR = 'APAGAR';
 
-// A frase sobre cópia em arquivo. Fica numa constante só para a E2-F3-H2 (cópia) trocar.
-// Quando a cópia existir, vira a sugestão "Se você tiver uma cópia da terapia, guarde-a antes de apagar".
-export const FRASE_COPIA =
-  'A cópia da terapia em arquivo chega em breve; por isso, por enquanto, ainda não guarde nada de verdade aqui.';
-
-// Frase que oferece o caminho nas telas "Esqueci o PIN" e "cofre quebrado".
-export const TEXTO_OFERTA_APAGAR =
-  'Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito.';
-
 // Textos fixos do fluxo (design.md). Nenhum carrega dado da terapia.
 export const TEXTOS_APAGAR = {
+  // Cópia em arquivo (E2-F3-H2, parte 2): a sugestão, o aviso de cópia antiga e o caminho de restaurar.
+  fraseCopia: 'Se você tiver uma cópia da terapia, guarde-a antes de apagar.',
+  copiaAntiga: 'Uma cópia antiga continua abrindo com o código antigo, mesmo depois de apagar aqui.',
+  restaurarCopia: 'Restaurar uma cópia',
+  // Frase que oferece o caminho nas telas "Esqueci o PIN" e "cofre quebrado".
+  ofertaApagar:
+    'Se quiser, dá para apagar a terapia deste aparelho e começar de novo. Isso não pode ser desfeito.',
   tituloAviso: 'Apagar a terapia deste aparelho?',
   tituloConfirmar: `Para confirmar, digite ${PALAVRA_APAGAR}`,
   acolhimento: 'Tudo bem esquecer o PIN. Dá para recomeçar.',
@@ -53,8 +51,13 @@ export const TEXTOS_APAGAR = {
   falha: 'Não foi possível apagar tudo agora. Tente de novo.',
   falhaApoio: 'Nada foi mexido além do que já foi apagado.',
   sucesso: 'Pronto. A terapia deste aparelho foi apagada.',
-  sucessoApoio: 'A nova terapia terá PIN e código de recuperação novos. Os antigos deixam de valer.',
+  sucessoApoio:
+    'A nova terapia terá PIN e código de recuperação novos. Os antigos deixam de valer para ela; uma cópia em arquivo antiga continua abrindo com o código antigo.',
 };
+
+// Nomes antigos (usados por outras telas e testes): leem do TEXTOS_APAGAR, uma fonte só.
+export const FRASE_COPIA = TEXTOS_APAGAR.fraseCopia;
+export const TEXTO_OFERTA_APAGAR = TEXTOS_APAGAR.ofertaApagar;
 
 // A palavra confere? Aceita minúsculas e ignora espaços nas pontas. Função pura.
 export function palavraConfere(texto) {

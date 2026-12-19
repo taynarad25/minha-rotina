@@ -89,16 +89,16 @@ test('Voltar do Android, Esc e esconder o app: um passo por vez, sem sair da aba
   assert.ok(/function voltarUmPasso\(\) \{\s*\n\s*const r = esqueci\.voltar\(\);\s*\n\s*if \(r === null\) return;/.test(esq));
   // A guarda do histórico liga nas telas do "esqueci" (tela cheia, sem abas) sem mexer no histórico direto.
   assert.ok(tela.includes("const emEsqueci = !emApagar && entrada.obterEstado() === 'esqueci'"));
-  assert.ok(/const cheia = emApagar \|\| emEsqueci \|\|/.test(tela));
+  assert.ok(/const cheia = emCopia \|\| emApagar \|\| emEsqueci \|\|/.test(tela));
   // Esconder o app, pagehide, pageshow e sair da aba descartam.
-  assert.ok(/function descartarSeAtivo\(\) \{\s*\n\s*descartarEsqueci\(\);/.test(tela));
+  assert.ok(/function descartarSeAtivo\(\) \{[\s\S]*?\n\s*descartarEsqueci\(\);/.test(tela));
   assert.ok(/function descartarEsqueci\(\)[\s\S]*esqueci\.aoEsconder\(\) === 'ocupado'\) return;[\s\S]*entrada\.voltarDoEsqueci\(\)/.test(tela));
   assert.ok(/secao\.aoSair[\s\S]*esqueci\.aoEsconder\(\) !== 'ocupado'\) entrada\.voltarDoEsqueci\(\)/.test(tela));
   // O fluxo usa o MESMO freio e abre a terapia só pela entrada, depois de gravar.
   assert.ok(/criarFluxoEsqueci\(\{\s*cofre, freio, aoGravar: \(o\) => entrada\.aposRedefinir\(o\),/.test(tela));
   // Parada de 2 min: o fluxo avisa a tela, que volta ao PIN; toque e tecla reiniciam a contagem.
   assert.ok(/aoExpirar: \(\) => \{[\s\S]*entrada\.voltarDoEsqueci\(\);/.test(tela));
-  assert.ok(tela.includes('entrada.tocou(); esqueci.tocou();'));
+  assert.ok(tela.includes('entrada.tocou(); esqueci.tocou(); copia.tocou();'));
   assert.ok(fluxo.includes('TEMPO_PARADA_ESQUECI_MS = 2 * 60 * 1000'));
 });
 
@@ -115,7 +115,7 @@ test('faixa de sucesso: só na terapia aberta, com a frase "o código continua o
   const d = corpo(entrar, 'desenharDestrancada');
   assert.ok(d.includes("entrada.obterRecado() === 'pin-novo'"));
   assert.ok(d.includes('TEXTOS_ESQUECI.sucesso') && d.includes('TEXTOS_ESQUECI.sucessoApoio'));
-  assert.ok(d.includes('Por enquanto, não guarde nada de verdade aqui'));
+  assert.ok(!d.includes('guarde nada de verdade'), 'saiu na parte 2 da E2-F3-H2 (D57 cumprida)');
   const f = ler('js/terapia/fluxo-esqueci.js');
   assert.ok(f.includes('Seu código de recuperação continua o mesmo. Guarde o papel em lugar seguro: quem tem o código abre sua terapia.'));
   assert.ok(f.includes('PIN novo criado. Sua terapia está aberta.') && f.includes('PIN novo criado. Entre com ele.'));

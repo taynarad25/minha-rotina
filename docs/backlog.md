@@ -457,15 +457,16 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2-H1 | Criar o PIN da terapia e anotar o código de recuperação (D16, D46: mostra o código uma vez, só segue depois de digitá-lo de volta) | 1 PR (se ficar grande, 2 partes: PIN, depois código) | design / médio (telas), frontend e dev / forte | feita (PR 59, mergeado) | E2-F1-H1 | completo |
 | E2-F2-H2 | Entrar na aba Terapia com o PIN (espera após erros, trancar sozinho: 1 min fora ou 10 min parada, D43; salvar antes de trancar) | 2 PRs recomendados (parte 1 de 2: entrar e trancar; parte 2 de 2: freio e bloqueio por tempo); cabe em 1 se o `dev` achar | dev e frontend / forte | feita (PR 61, parte 1, e PR 62, parte 2; 17/12; aguardando merge do PR 62) | E2-F2-H1 | completo |
 | E2-F2-H3 | Esqueci o PIN: entrar com o código de recuperação e criar PIN novo | 1 PR (cabe em ~3h; se passar disso, dividir: parte 1 de 2 = lógica sem tela e testes com o cofre real; parte 2 de 2 = telas, Voltar e textos) | dev e frontend / forte; design / médio (telas); qa / médio (testes) | feita (PR 66, 18/12; aguardando merge) | E2-F2-H2 | completo (dados sensíveis, PIN, segredos) |
-| E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
+| E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | a fazer (próxima da fila, depois da E2-F2-H6, D67) | E2-F2-H2, E2-F2-H6 | completo |
+| E2-F2-H6 | Guardar a terapia só se o cofre ainda é o mesmo (condição de entrada da E2-F4-H1, do `seguranca` no PR 71: sem tela nova; ver "Condição técnica E2-F2-H6" abaixo) | 1 PR | dev / forte; qa / médio (testes) | a fazer (criada em 19/12, D67; vem ANTES da E2-F4-H1) | E2-F3-H2 | completo (dados, cofre, segredos) |
 | E2-F2-H5 | Abrir o app mesmo se o navegador bloquear o armazenamento (o convite de instalar lê o armazenamento sem proteção; dívida antiga achada pelo `qa` no PR 66) | 1 PR | dev / leve | a fazer | nenhuma | enxuto (não mexe em terapia, PIN nem segredos; só trocar a leitura por uma protegida e testar) |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
 | E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | feita (PR 68, 19/12; aguardando merge) | E2-F2-H2 | completo |
-| E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 2 PRs (parte 1 de 2: exportar; parte 2 de 2: restaurar e tirar o aviso "não guarde nada de verdade") | dev e frontend / forte; design / médio (telas); qa / médio (testes) parcial: parte 1 de 2 feita (PR 70, 19/12; aguardando merge); falta a parte 2 (restaurar) | E2-F2-H1 | completo |
+| E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 2 PRs (parte 1 de 2: exportar; parte 2 de 2: restaurar e tirar o aviso "não guarde nada de verdade") | dev e frontend / forte; design / médio (telas); qa / médio (testes) | feita (PR 70 e PR 71, 19/12; aguardando merge da parte 2; aceite recomendado, D67) | E2-F2-H1 | completo |
 | E2-F3-H4 | Lembrar da cópia: "última cópia há X dias" e pedir armazenamento persistente (`navigator.storage.persist()`); ideia da seção 5 de `docs/terapia-seguranca.md`; não bloqueia o fim do aviso (D57) | 1 PR | dev e frontend / médio | a fazer (criado em 19/12, sai da E2-F3-H2) | E2-F3-H2 | completo (grava uma data no aparelho) |
 | E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | feita (PR 64, 18/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
-| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio | a fazer | E2-F3-H2 | completo |
+| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio | a fazer (nenhum registro real antes da E2-F2-H6 mergeada, D67) | E2-F3-H2, E2-F2-H6 | completo |
 | E2-F4-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
 | E2-F4-H3 | Escrever um texto livre no dia (opcional) | 1 PR | frontend / leve | a fazer | E2-F4-H1 | completo |
 | E2-F4-H4 | Ver o registro de dias anteriores | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
@@ -489,6 +490,9 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F2-H2 entrar com PIN e trancar | 3h |
 | E2-F2-H3 esqueci o PIN | 3h (revisada em 18/12: dois passos de PIN novo, freio compartilhado e testes com o cofre real) |
 | E2-F2-H4 trocar o PIN | 2h |
+| E2-F2-H6 guardar só se o cofre é o mesmo (criada em 19/12) | 2h |
+| E2-F2-H5 abrir o app com armazenamento bloqueado (criada em 19/12) | 1h |
+| E2-F3-H4 lembrar da cópia (criada em 19/12) | 1h30 |
 | E2-F3-H3 apagar e recomeçar | 1h30 |
 | E2-F3-H1 aviso de limpar o navegador | 1h30 |
 | E2-F3-H2 cópia da terapia | 3h |
@@ -501,7 +505,9 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F5-H3 "Hoje tem sessão" | 2h |
 | E2-F6-H1 resumo da semana | 2h |
 | E2-F7-H1 novo código | 2h30 |
-| **Total (17 histórias)** | **cerca de 36h30 (faixa 33 a 41h)** |
+| **Total (20 histórias; eram 17, mais E2-F2-H5, E2-F2-H6 e E2-F3-H4, D67)** | **cerca de 41h (faixa 37 a 45h)** |
+
+Andamento da E2 (19/12, D67): **7 de 20 histórias feitas** (E2-F1-H1, E2-F2-H1, H2, H3, E2-F3-H1, H2, H3; algumas aguardando merge), cerca de 18h entregues. **Restam 13 histórias, cerca de 23h.** Ordem seguinte: (1) E2-F2-H6 guardar só se o cofre é o mesmo (2h), (2) E2-F2-H4 trocar o PIN (2h), (3) E2-F4-H1 humor, primeiro registro real, e o resto da E2-F4, F5 e F6; E2-F2-H5, E2-F3-H4 e E2-F7-H1 entram quando houver folga (nenhuma bloqueia os registros).
 
 ### Portão E2-F0-H1: proposta do arquiteto
 
@@ -982,9 +988,23 @@ Do `produto` (D64): o aviso da tela "Terapia protegida" logo após criar o PIN d
 - [ ] Depois de restaurar com sucesso: terapia aberta com a faixa lida pelo leitor de tela "Terapia restaurada da cópia de DD/MM/AAAA. Seu PIN novo já vale. Vale o código de recuperação desta cópia." e o aviso da E2-F3-H1. O PIN antigo (se havia cofre) não abre mais.
 - [ ] **Textos trocados (busca por texto no código, o `qa` confere):** (a) o aviso de limpar o navegador (explicação, convite, terapia aberta e "Terapia protegida" logo após criar o PIN) passa a dizer o caminho real: "Só uma cópia em arquivo ajuda: baixe uma na terapia aberta e, para devolvê-la, use Restaurar uma cópia com o código de recuperação."; a frase "vale a cópia em arquivo" é reescrita para a cópia existente; (b) o bloco "O código de recuperação" diz que o código serve para esquecer o PIN **e para abrir uma cópia em outro aparelho**; (c) em `fluxo-apagar.js`, `FRASE_COPIA` vira "Se você tiver uma cópia da terapia, guarde-a antes de apagar", com o botão "Restaurar uma cópia", e avisa que uma cópia antiga continua abrindo com o código antigo; os textos soltos de apagar entram em `TEXTOS_APAGAR` (dívida do `arquiteto`).
 - [ ] **A frase "Por enquanto, não guarde nada de verdade aqui" sai dos 3 lugares** (`terapia-entrar.js`, `terapia.js` e `fluxo-apagar.js`) **só nesta parte 2, e só se E2-F3-H3, E2-F2-H3, E2-F3-H1 e a parte 1 estiverem mergeadas** (D57; `produto` confere no backlog). O `qa` confere por busca que a frase não existe mais, nem variações ("ainda não guarde", "de teste").
-- [ ] Depois do aceite, o `produto` registra a decisão D62 em `docs/decisoes.md` (D57 cumprida) e marca E2-F4 como liberada.
+- [x] Depois do aceite, o `produto` registra a decisão em `docs/decisoes.md` (D57 cumprida): registrada como **D67** (D62 já era outra decisão). E2-F4 NÃO fica livre sem condição: depende da E2-F2-H6 (D67).
 - [ ] **Tem teste automatizado do `qa`, com cofre real e sem DOM**: ida e volta completa (cria cofre com terapia escrita → exporta → apaga o aparelho → restaura com o código → abre com o PIN novo e lê **a mesma** terapia); restaura por cima de cofre existente (substitui, nunca mescla); por cima de cofre quebrado (apaga `terapia-quebrada` só no sucesso); código errado não grava nada e **conta no freio** (5º erro dá a espera de 30 s; com espera, nem chega ao cofre); arquivo de outra versão, com campo extra, com `pin` presente, corrompido, vazio, grande, não JSON, e a cópia comum: todos recusados e nada muda; PIN novo inválido recusado; PIN antigo não abre depois; cópia antiga abre com o código antigo depois de `trocarCodigo` (se a E2-F7-H1 existir; senão, teste fica anotado para ela); nenhuma saída de console, nada de PIN, código ou terapia em storage, `innerHTML` ausente.
 - [ ] Todos os testes antigos continuam passando (D37); `dev` e `frontend` rodam antes de abrir ou atualizar o PR.
+
+#### Aceite da parte 2 (PR 71, `produto`, 19/12) e condição técnica E2-F2-H6
+
+Aceite recomendado (D67). O ciclo da cópia fecha: baixar (parte 1), apagar ou trocar de aparelho e restaurar (parte 2). O aviso "não guarde nada de verdade" saiu. Mas, por exigência do `seguranca`, **nenhum registro real entra antes da E2-F2-H6**.
+
+**E2-F2-H6 "Guardar a terapia só se o cofre ainda é o mesmo"** (fluxo completo, 1 PR, ~2h, dev / forte; qa / médio; sem tela nova). Como usuária, quero que duas abas abertas ou um apagar e restaurar no meio nunca misturem nem percam o que escrevi. Critérios:
+- [ ] Ao gravar, o cofre confere que o envelope guardado ainda é o do cofre que está aberto; se mudou (outra aba apagou, restaurou ou trocou o PIN), não grava e tranca, com a mensagem fixa já existente de "Não foi possível abrir agora. Tente de novo." (sem apagar nada).
+- [ ] Ao abrir com o PIN, relê o envelope guardado depois da espera da conta e confere que ainda é o mesmo antes de entregar a chave.
+- [ ] A mensagem `cofre-ja-existe` deixa de aparecer quando o que existe é só resto de apagamento (freio ou sobra); só aparece com cofre de verdade.
+- [ ] Dívida baixa: `aposRestaurar` com estado diferente de trancada só tranca, e o fluxo ignora esse caso sem erro.
+- [ ] Restaurar por cima de um cofre existente não deixa cópia do envelope substituído em lugar nenhum do armazenamento.
+- [ ] As voltas do PBKDF2 sobem para o valor que o `seguranca` pediu (cerca de 4 vezes mais lento): o `arquiteto` mede no celular da usuária e leva a ela, em linguagem de negócio, quanto a entrada com o PIN vai demorar (decisão de negócio dela se passar de poucos segundos); cofres antigos continuam abrindo.
+- [ ] Tem teste automatizado (D37): aba B com chave antiga não grava e o cofre novo continua legível; envelope trocado durante a espera; resto de apagamento sem `cofre-ja-existe`; cofre antigo abre com o número velho de voltas.
+- Dívidas baixas do PR 71 que ficam como notas: o título da tela de falha da restauração é reaproveitado de outra tela (vai para a E2-F2-H4, que mexe nesses textos); `aposRestaurar`/`cofre-ja-existe` na E2-F2-H6; ciclo `cofre.js` ↔ `copia.js` e mover `restaurarCopia` para módulo próprio (D66, arquiteto decide quando limpar); `ehSegredoErrado` unificada (E2-F2-H4).
 
 #### Cópias antigas (E2-F7-H1)
 

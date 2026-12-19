@@ -86,9 +86,9 @@ test('a tela de entrar: só textContent, textos exatos e sem a frase provisória
     const codigo = fonte.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b|new Function/.test(codigo));
   }
-  // E2-F3-H1: o aviso novo diz "chega em breve" (a cópia); a frase provisória antiga era sobre entrar.
+  // E2-F3-H2 parte 2: nada de "chega em breve" nem "não guarde nada de verdade" (D57 cumprida).
   assert.ok(!/Entrar com o PIN chega em breve/.test(entrar + tela + ui));
-  assert.ok(tela.includes('não guarde nada de verdade') || entrar.includes('não guarde nada de verdade'));
+  assert.ok(!/em breve|guarde nada de verdade/i.test(entrar + tela + ui));
   for (const trecho of ['Entrar', 'Esqueci o PIN', 'Aguarde...', 'Abrindo...', 'Trancar agora', 'Ir para o Dia',
     'Tentar salvar de novo', 'Trancar mesmo assim', 'Digite seu PIN para entrar.', 'PIN de 6 números']) {
     assert.ok(entrar.includes(trecho), trecho);
