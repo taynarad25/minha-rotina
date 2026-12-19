@@ -6,11 +6,15 @@
 //   versao, tipo, dia (só AAAA-MM-DD), recuperacao (a fechadura do CÓDIGO) e dados (cifrados).
 // O que NUNCA vai: a fechadura do PIN (6 números seriam testados um a um por quem achasse o
 // arquivo), texto aberto da terapia, chave, PIN ou código.
-import { VERSAO } from './cripto.js';
 import { lerEnvelopeParaCopia, fechaduraValida, dadosCifradosValidos } from './cofre.js';
 import { hoje } from '../dados/datas.js';
 
-export const VERSAO_COPIA = VERSAO;       // mesma versão do envelope: o formato muda junto
+// Versão do FORMATO DO ARQUIVO (D62): independente da versão do cofre. Só sobe quando o formato
+// do arquivo mudar; nesse caso copiaValida deve aceitar também as versões anteriores, pois
+// cópias antigas continuam abrindo.
+export const VERSAO_COPIA = 1;
+// Tamanho máximo de um arquivo de cópia (o mesmo do cofre).
+export const LIMITE_BYTES_COPIA = 2 * 1024 * 1024;
 export const TIPO_COPIA = 'copia-terapia';
 // Os campos, na ordem em que aparecem no arquivo.
 export const CAMPOS_COPIA = ['versao', 'tipo', 'dia', 'recuperacao', 'dados'];
@@ -36,9 +40,11 @@ export function montarCopiaDaTerapia(dia = hoje()) {
 
 // Conferência RÍGIDA de um objeto de cópia (a parte 2 usa para o arquivo escolhido):
 // campos exatos, versão e tipo certos, dia real e fechadura/dados no formato do cofre.
+// O limite de tamanho (LIMITE_BYTES_COPIA) fica com quem LÊ o arquivo (parte 2): precisa ser
+// conferido ANTES do JSON.parse, por isso não é checado aqui.
 export function copiaValida(c) {
   if (c === null || typeof c !== 'object' || Array.isArray(c)) return false;
-  const chaves = Object.keys(c);
+  const chaves = Object.keys(c); // só chaves próprias: __proto__ herdado não conta
   if (chaves.length !== CAMPOS_COPIA.length || !CAMPOS_COPIA.every((k) => chaves.includes(k))) return false;
   return (
     c.versao === VERSAO_COPIA &&

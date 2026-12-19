@@ -7,6 +7,7 @@ import { hoje } from '../dados/datas.js';
 // Devolve { ok: true, nome } ou { ok: false } (sem detalhe: o erro original pode ter texto).
 export function baixarCopiaDaTerapia() {
   try {
+    // hoje() é chamado UMA vez: assim o dia do nome e o campo "dia" do arquivo sempre coincidem.
     const dia = hoje();
     const copia = montarCopiaDaTerapia(dia);
     const nome = nomeDaCopia(dia);

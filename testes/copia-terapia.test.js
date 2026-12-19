@@ -178,3 +178,28 @@ test('o botão usa textContent, faixa role=status, foco volta ao botão; sem sto
     assert.doesNotMatch(cod, /localStorage|sessionStorage|indexedDB|cookie|console|innerHTML|location/, arq);
   }
 });
+
+test('a versão da cópia é fixa em 1 (D62) e o limite de tamanho é exportado', () => {
+  assert.equal(copia.VERSAO_COPIA, 1);
+  assert.equal(copia.LIMITE_BYTES_COPIA, 2 * 1024 * 1024);
+  assert.doesNotMatch(ler('terapia/copia.js'), /import \{ VERSAO \}/);
+});
+
+test('dia: 2028-02-29 (bissexto) vale e 2027-02-29 não', async () => {
+  await novoCofre();
+  assert.ok(copia.copiaValida({ ...copia.montarCopiaDaTerapia('2028-02-29') }));
+  assert.equal(copia.copiaValida({ ...copia.montarCopiaDaTerapia('2027-02-29') }), false);
+});
+
+test('chaves herdadas e __proto__ não enganam o validador', async () => {
+  await novoCofre();
+  const boa = copia.montarCopiaDaTerapia('2026-12-19');
+  // objeto cujos campos vêm do protótipo (nenhuma chave própria)
+  assert.equal(copia.copiaValida(Object.create(boa)), false);
+  // "__proto__" como chave própria (JSON.parse cria de verdade) no lugar de um campo
+  const texto = JSON.stringify(boa).replace('"tipo"', '"__proto__"');
+  assert.equal(copia.copiaValida(JSON.parse(texto)), false);
+  // "__proto__" a mais, mantendo todos os campos
+  const extra = JSON.parse(JSON.stringify(boa).replace('{', '{"__proto__":{"pin":1},'));
+  assert.equal(copia.copiaValida(extra), false);
+});
