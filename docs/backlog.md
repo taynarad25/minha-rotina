@@ -460,7 +460,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F2-H4 | Trocar o PIN (inclui unificar `ehSegredoErrado`, hoje repetida em `fluxo-esqueci.js` e `fluxo-entrar.js`, em uma função só; ver dívidas do aceite da E2-F2-H3) | 1 PR | dev / forte | a fazer | E2-F2-H2 | completo |
 | E2-F2-H5 | Abrir o app mesmo se o navegador bloquear o armazenamento (o convite de instalar lê o armazenamento sem proteção; dívida antiga achada pelo `qa` no PR 66) | 1 PR | dev / leve | a fazer | nenhuma | enxuto (não mexe em terapia, PIN nem segredos; só trocar a leitura por uma protegida e testar) |
 | E2-F3 | Avisar e fazer cópia antes de usar de verdade | | | | | |
-| E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer | E2-F2-H2 | completo |
+| E2-F3-H1 | Avisar que limpar o navegador apaga a terapia | 1 PR | dev / leve | a fazer (critérios em 19/12) | E2-F2-H2 | completo |
 | E2-F3-H2 | Exportar e restaurar a cópia da terapia com o código (arquivo separado de D33/D34; fecha o ciclo) | 1 PR | dev e frontend / forte | a fazer | E2-F2-H1 | completo |
 | E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | feita (PR 64, 18/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
@@ -874,6 +874,49 @@ Para o `design` desenhar (só desta história):
 - Dívida herdada (E2-F2-H4): se a fechadura passar a ser `senha`, a tela do código e do PIN novo devem usar `cofre.tipoDoPin()`; hoje só existe `pin6`.
 - **Aceite (`produto`, 18/12, PR 66): recomendado.** Dívidas decididas: (a) frase "Mais N tentativas" só a partir do 3º erro, igual ao PIN: mantida (D60); (b) convite de instalar sem `try` virou a história E2-F2-H5; (c) `ehSegredoErrado` duplicada entra nos critérios da E2-F2-H4: uma função só, com teste; (d) telas testadas só por leitura do código: D61 (roteiro manual no celular antes da E2-F4). Também fica como dívida técnica pequena (arquiteto 1.2, 1.3, 4.1, 5.2, 6.1): reunir quando houver outra mexida em `terapia-esqueci.js` e `terapia.js`.
 - Para o `design` desenhar (só desta história): (1) "Esqueci o PIN" com o campo do código, ajuda, aviso do papel, "Continuar", "Voltar" e "Apagar e recomeçar" por último; (2) erro do código (mensagem fixa e "Mais N tentativas"); (3) espera (campo desligado, apagar ligado); (4) "Aguarde..." e "Abrindo..."; (5) PIN novo e "Repita o PIN novo"; (6) falha ao criar o PIN novo com "Tentar de novo"; (7) faixa de sucesso na terapia aberta com a frase de que o código continua o mesmo; (8) recado "PIN novo criado. Entre com ele." na tela do PIN.
+
+### Critérios de aceite: E2-F3-H1 "Avisar que limpar o navegador apaga a terapia" (`produto`, 19/12)
+
+**História:** Como usuária, quero ser avisada, com palavras simples, de que limpar o navegador, trocar de celular ou desinstalar o app apaga minha terapia, para eu saber que só uma cópia me protege disso.
+
+**Classificação:** fluxo completo (toca em terapia e dados; D20), mesmo sendo só texto. Cabe em **1 PR** (1h30), sem partes. Agente: `frontend` (leve ou médio); `design` (leve) só confere onde o aviso cabe; `qa` (médio) escreve o teste; `arquiteto` e `seguranca` revisam no PR (revisões curtas). Lembrete à equipe: **terapia é dado sensível**; esta história não pode guardar nada novo.
+
+**Decisões do `produto` (pequenas, sem pergunta à usuária):**
+1. **Aviso fixo, sem "entendi" e sem dado novo.** Fica sempre visível nos lugares abaixo. Motivo: um "entendi" exigiria gravar um marcador no aparelho (dado novo, fora do que a D57 pede) e o aviso sumiria justo quando a usuária mais precisa dele, depois de limpar o navegador (o marcador também seria apagado). Texto fixo não pesa nem assusta.
+2. **Três lugares, o mesmo texto base** (uma constante só, para não divergir): (a) tela "Como funciona a proteção" (o 5º bloco, depois de "Se perder os dois"); (b) convite "Proteger minha terapia", inclusive o mostrado depois de apagar; (c) terapia protegida (aberta), no lugar da frase atual, mantendo o resto. Não entra na tela do PIN nem na de espera (lá ela só quer entrar).
+3. **Só texto: PR único**, sem lógica nova. Continua fluxo completo por tocar em terapia.
+4. **Pergunta de negócio à usuária: nenhuma.** Recomendação (não bloqueia): o lembrete periódico "faz X dias que você não faz cópia" é a ideia da etapa de cópia (E2-F3-H2 e docs/terapia-seguranca.md, seção 5); não entra aqui.
+
+#### Textos (fixos, sem culpa e sem exagero)
+
+- [ ] Título do bloco: "Se você limpar o navegador". Frase: "Sua terapia fica só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, ela some. O PIN e o código de recuperação não trazem de volta. Só uma cópia em arquivo ajuda, e ela chega na próxima etapa." Sem "cuidado!", sem "perigo", sem "você deve" e sem ponto de exclamação.
+- [ ] Versão curta (convite e terapia aberta): "Sua terapia fica só neste aparelho. Limpar os dados do navegador, trocar de celular ou desinstalar o app apaga tudo, e o PIN e o código não recuperam isso. Só uma cópia, que chega em breve." Na terapia aberta, é uma faixa de aviso com ícone, lida pelo leitor de tela, sem tirar o botão "Trancar agora".
+- [ ] A frase "ainda não guarde nada de verdade" **continua** em todos os lugares onde existe hoje (`terapia-entrar.js`, `terapia.js` na terapia aberta e `fluxo-apagar.js`), pois a E2-F3-H2 (cópia) e a E2-F2-H3 (esqueci o PIN) ainda não estão ambas mergeadas (D57). O texto novo **não promete** cópia pronta: diz "chega em breve" enquanto a E2-F3-H2 não existir; quando ela sair, ajusta este texto (critério dela).
+- [ ] Correção junto: o bloco "O código de recuperação" hoje diz que o código "serve se você esquecer o PIN ou trocar de celular". Isso confunde com o aviso novo (só o código, sem cópia, não traz a terapia de um celular novo). Passa a dizer "serve se você esquecer o PIN" e, para trocar de celular, aponta para a cópia. O `qa` confere que a frase antiga não existe mais.
+- [ ] Mesmo texto base nos três lugares, vindo de uma constante só (sem texto duplicado e sem `innerHTML`; vale a varredura da H3).
+
+#### Tela pequena e acessibilidade (para o `design`)
+
+- [ ] Em tela de 360 px de largura, o aviso cabe **sem rolagem horizontal** e **sem tapar** o botão principal; no convite, entra entre o texto e o botão "Proteger minha terapia"; na explicação é só mais um bloco, no mesmo estilo; na terapia aberta, uma faixa só (não empilhar com outras faixas: se houver a faixa de "PIN novo criado", o aviso vem depois dela).
+- [ ] Contraste e tamanho conforme `docs/design.md` e o artefato Design (D23); o ícone de aviso é o já existente (`ICONE_AVISO`), sem cor como única pista. Alvos de toque dos botões continuam com 48 px.
+
+#### Segurança e privacidade (para o `seguranca`)
+
+- [ ] **Nenhum dado novo guardado**: sem `localStorage`, `sessionStorage`, cookie, `indexedDB` nem URL novos; sem "visto/entendi", sem contador. A suíte de varredura continua passando (só os dois números do freio em storage).
+- [ ] Linguagem: nada de "inviolável", "100% seguro" ou promessa de recuperação; o texto não afirma que a nuvem ou a cópia já existem.
+
+#### Testes e fechamento
+
+- [ ] **Tem teste automatizado do `qa`**: (a) o texto base existe em uma constante e aparece nos três lugares (explicação, convite normal, convite depois de apagar e terapia aberta); (b) contém as três situações (limpar o navegador, trocar de celular, desinstalar) e a frase de que o PIN e o código não recuperam; (c) a frase "não guarde nada de verdade" continua nos três arquivos; (d) a frase antiga "ou trocar de celular" do bloco do código não existe; (e) nada novo em storage e nenhum `innerHTML`/console novo.
+- [ ] Testes antigos da suíte continuam passando (D37); `frontend` roda antes de abrir ou atualizar o PR.
+- [ ] Revisões `arquiteto`, `seguranca` e `qa` no PR, nessa ordem; depois o aceite do `produto`.
+
+#### Pontas soltas (registradas pelo `produto`)
+
+- Ciclo fechado: a usuária fica sabendo do risco, mas ainda **não tem a saída** (a cópia é a E2-F3-H2). Por isso a D57 mantém "não guarde nada de verdade" até a cópia estar mergeada; esta história sozinha não libera registros reais.
+- Quando a E2-F3-H2 sair, o `qa` busca pelo texto base e o troca de "chega em breve" para o caminho real da cópia (já anotado nos critérios dela).
+- O pedido de armazenamento persistente (`navigator.storage.persist()`) e o aviso "última cópia há X dias" de `docs/terapia-seguranca.md` (seção 5) ficam para a E2-F3-H2; não entram aqui.
+- Para o `design` desenhar (só desta história): (1) 5º bloco "Se você limpar o navegador" na explicação; (2) aviso curto no convite, com e sem a faixa de "terapia apagada"; (3) faixa de aviso na terapia aberta, com e sem a faixa de PIN novo.
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
