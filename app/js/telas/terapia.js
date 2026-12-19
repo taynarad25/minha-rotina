@@ -14,7 +14,8 @@
 import { criarFluxo, MENSAGENS } from '../terapia/fluxo-criar.js';
 import { criarEntrada } from '../terapia/fluxo-entrar.js';
 import { criarFluxoEsqueci } from '../terapia/fluxo-esqueci.js';
-import { criarFluxoApagar, TEXTOS_APAGAR, TEXTO_OFERTA_APAGAR } from '../terapia/fluxo-apagar.js';
+import { criarFluxoApagar, TEXTOS_APAGAR } from '../terapia/fluxo-apagar.js';
+import { criarFluxoCopia, TEXTOS_RESTAURAR } from '../terapia/fluxo-copia.js';
 import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
 import { criarFreioDoAparelho } from '../terapia/freio.js';
 import * as cofre from '../terapia/cofre.js';
@@ -24,6 +25,7 @@ import { criarFolha, criarBotaoFolha } from './componentes-folha.js';
 import { criarTelasEntrar } from './terapia-entrar.js';
 import { criarTelasApagar } from './terapia-apagar.js';
 import { criarTelasEsqueci } from './terapia-esqueci.js';
+import { criarTelasCopia } from './terapia-copia.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
   ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
@@ -71,16 +73,27 @@ export function criarTela({ irParaDia } = {}) {
       desenhar(document.visibilityState !== 'hidden', true);
     },
   });
+  // "Restaurar uma cópia da terapia" (E2-F3-H2, parte 2): arquivo, código, PIN novo. Usa o MESMO freio.
+  // Só depois de GRAVAR a cópia a entrada abre a terapia (aposRestaurar). Depois de 2 min parada (do
+  // código em diante) o fluxo já descartou tudo; a tela volta à origem (PIN, convite, quebrada, apagar).
+  const copia = criarFluxoCopia({
+    cofre, freio, aoGravar: (o) => entrada.aposRestaurar(o),
+    aoExpirar: () => desenhar(document.visibilityState !== 'hidden', true),
+  });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
-    secao, entrada, apagar, irParaDia,
+    secao, entrada, apagar, copia, irParaDia,
     redesenhar: (focar) => desenhar(focar),
   });
   const telasEsqueci = criarTelasEsqueci({
     secao, entrada, esqueci, apagar, criarEspera: telasEntrar.criarEspera,
     redesenhar: (focar) => desenhar(focar),
   });
-  const telasApagar = criarTelasApagar({ secao, apagar, redesenhar: (focar) => desenhar(focar) });
+  const telasApagar = criarTelasApagar({ secao, apagar, copia, redesenhar: (focar) => desenhar(focar) });
+  const telasCopia = criarTelasCopia({
+    secao, entrada, copia, criarEspera: telasEntrar.criarEspera,
+    redesenhar: (focar) => desenhar(focar),
+  });
   // Botão Voltar do Android nos passos do código e da conferência (E2-F2-H2): abre a pergunta.
   const guarda = criarGuardaVoltar({ historico: window.history, aoVoltar: aoVoltarDoAndroid });
   window.addEventListener('popstate', () => guarda.aoPopstate());
@@ -100,12 +113,15 @@ export function criarTela({ irParaDia } = {}) {
     const b = botao('Proteger minha terapia', 'botao-salvar botao-largo');
     b.addEventListener('click', () => { apagar.terminar(); fluxo.iniciar(); desenhar(true); });
     // O aviso de limpar o navegador (E2-F3-H1) fica entre o texto e o botão, nas duas versões.
-    if (!apagou) { secao.append(h1, texto, apoio, criarAvisoNavegador(), b); return h1; }
+    // "Tenho uma cópia da terapia" (E2-F3-H2): logo abaixo do botão principal, que segue o único azul.
+    const tenhoCopia = botao(TEXTOS_RESTAURAR.portaConvite, 'botao-secundario botao-largo');
+    tenhoCopia.addEventListener('click', () => { apagar.terminar(); if (copia.iniciar().ok) desenhar(true); });
+    if (!apagou) { secao.append(h1, texto, apoio, criarAvisoNavegador(), b, tenhoCopia); return h1; }
     // O recado entra um instante depois de a região estar na tela, para o leitor anunciar.
     setTimeout(() => {
       if (faixa.isConnected) faixa.mostrar(TEXTOS_APAGAR.sucesso, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     }, 100);
-    secao.append(faixa, el('p', 'texto-apoio', TEXTOS_APAGAR.sucessoApoio), h1, texto, apoio, criarAvisoNavegador(), b);
+    secao.append(faixa, el('p', 'texto-apoio', TEXTOS_APAGAR.sucessoApoio), h1, texto, apoio, criarAvisoNavegador(), b, tenhoCopia);
     return faixa;
   }
 
@@ -116,10 +132,14 @@ export function criarTela({ irParaDia } = {}) {
     const aviso = el('div', 'aviso-pin');
     aviso.append(criarIcone(ICONE_AVISO, 'icone'),
       el('span', '', 'Não foi possível ler os dados da terapia neste aparelho. Nada foi apagado.'));
-    const oferta = el('p', 'texto-apoio', TEXTO_OFERTA_APAGAR);
+    const oferta = el('p', 'texto-apoio', TEXTOS_APAGAR.ofertaApagar);
     const apagarBotao = botao('Apagar e recomeçar', 'botao-secundario botao-largo');
     apagarBotao.addEventListener('click', () => { apagar.iniciar(); desenhar(true); });
-    secao.append(h1, aviso, oferta, apagarBotao);
+    // Com uma cópia da terapia, restaurar é a saída principal (E2-F3-H2): vem antes de apagar.
+    const fraseCopia = el('p', 'texto-apoio', TEXTOS_RESTAURAR.fraseQuebrada);
+    const restaurar = botao(TEXTOS_RESTAURAR.portaLink, 'botao-secundario botao-largo');
+    restaurar.addEventListener('click', () => { if (copia.iniciar().ok) desenhar(true); });
+    secao.append(h1, aviso, fraseCopia, restaurar, oferta, apagarBotao);
     return h1;
   }
 
@@ -131,7 +151,7 @@ export function criarTela({ irParaDia } = {}) {
     const blocos = [
       ['pin', 'O PIN', 'É uma senha de 6 números, só sua. Você vai digitá-lo para abrir a terapia.'],
       ['protege', 'O que ele protege', 'Sua terapia fica protegida por PIN e criptografia no aparelho. O PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador.'],
-      ['codigo', 'O código de recuperação', 'Depois do PIN, você vai anotar um código no papel. Ele serve se você esquecer o PIN. Para trocar de celular, vale a cópia em arquivo.'],
+      ['codigo', 'O código de recuperação', 'Depois do PIN, você vai anotar um código no papel. Ele serve para esquecer o PIN e para abrir uma cópia da terapia em outro aparelho.'],
       ['perda', 'Se perder os dois', 'Sem o PIN, sem o código e sem uma cópia, a terapia não pode ser recuperada. Por isso o papel é importante.'],
       // E2-F3-H1: o texto longo vem da constante única de terapia-ui.js.
       // O ícone 'perda' é o mesmo triângulo de aviso do ICONE_AVISO (mesmo desenho, visual igual).
@@ -299,7 +319,7 @@ export function criarTela({ irParaDia } = {}) {
     const caixa = el('div', 'caixa-pronta');
     const h1 = criarTituloComIcone(ICONE_CHECK, 'Terapia protegida');
     const texto = el('p', 'texto-apoio',
-      'Sua terapia agora está protegida por PIN e criptografia no aparelho. Registrar o dia chega nas próximas etapas. Por enquanto, não guarde nada de verdade aqui.');
+      'Sua terapia agora está protegida por PIN e criptografia no aparelho. Entre com o PIN para baixar uma cópia.');
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');
     ir.addEventListener('click', () => { if (irParaDia) irParaDia(); });
     // Aviso de limpar o navegador (E2-F3-H1): também aqui, o 1º momento com a terapia protegida.
@@ -388,17 +408,20 @@ export function criarTela({ irParaDia } = {}) {
     const passo = fluxo.obterPasso();
     // Defesa: com a terapia aberta o apagar nunca fica na tela.
     if (apagar.estaAtivo() && cofre.estaAberto()) apagar.sair();
-    const emApagar = apagar.estaAtivo(); // fluxo de apagar ativo
+    if (copia.estaAtivo() && cofre.estaAberto()) copia.cancelar(); // idem para restaurar a cópia
+    const emCopia = copia.estaAtivo(); // fluxo de restaurar uma cópia ativo (vale mais que o apagar por baixo)
+    const emApagar = !emCopia && apagar.estaAtivo(); // fluxo de apagar ativo
     // "Esqueci o PIN" também fica sem barra de abas (como o apagar).
     const emEsqueci = !emApagar && entrada.obterEstado() === 'esqueci' && !cofre.estaAberto();
-    const cheia = emApagar || emEsqueci || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
+    const cheia = emCopia || emApagar || emEsqueci || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
     if (cheia) guarda.ligar(); else guarda.desligar();
     telasEntrar.limpar(); // para a contagem da espera, se estava rodando
     secao.replaceChildren(); // o código, se estava na tela, sai do DOM aqui
     let alvo;
-    if (emApagar) alvo = telasApagar.desenhar();
+    if (emCopia) alvo = telasCopia.desenhar();
+    else if (emApagar) alvo = telasApagar.desenhar();
     else if (passo === 'explicacao') alvo = desenharExplicacao();
     else if (passo === 'pin') alvo = desenharPin(false);
     else if (passo === 'confirmar') alvo = desenharPin(true);
@@ -419,6 +442,8 @@ export function criarTela({ irParaDia } = {}) {
 
   // Voltar do Android (ou gesto): nada de descartar sozinho, sempre pergunta.
   function aoVoltarDoAndroid() {
+    // Restaurar a cópia: recua um passo (na confirmação da troca, cancela); durante "Aguarde..." nada.
+    if (copia.estaAtivo()) { telasCopia.voltarTeclado(); return; }
     // Apagar: recua um passo, sem apagar. Do passo 1 volta à tela de origem. Durante "Apagando..." nada.
     if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
     // "Esqueci o PIN": recua um passo (PIN novo volta ao código e o descarta); durante "Aguarde..." nada.
@@ -438,6 +463,7 @@ export function criarTela({ irParaDia } = {}) {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || ocupada || secao.hidden) return;
     if (document.body.classList.contains('folha-aberta')) return; // a folha cuida do próprio Esc
+    if (copia.estaAtivo()) { telasCopia.voltarTeclado(); return; }
     if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
     if (entrada.obterEstado() === 'esqueci') { telasEsqueci.voltarUmPasso(); return; }
     if (!fluxo.estaAtivo()) return;
@@ -457,6 +483,10 @@ export function criarTela({ irParaDia } = {}) {
   // Esconder o app (trocar de app, bloquear a tela, fechar a aba) descarta o que estava
   // em andamento. Usamos 3 avisos do navegador, porque nem todo aparelho dispara o mesmo.
   function descartarSeAtivo() {
+    // Restaurar a cópia: do código em diante, esconder o app descarta arquivo, código e PIN novo e volta
+    // à tela de origem. No passo do arquivo nada é descartado (o seletor do celular pode esconder o app).
+    // Se estiver conferindo ou gravando, o fluxo termina e depois descarta ou tranca sozinho.
+    if (copia.aoEsconder() === 'descartou') desenhar(false);
     // "Esqueci o PIN": esconder o app descarta código, PIN novo e confirmação e volta ao PIN.
     // Se estiver conferindo ou gravando, o fluxo termina e depois descarta ou tranca sozinho.
     descartarEsqueci();
@@ -533,7 +563,7 @@ export function criarTela({ irParaDia } = {}) {
   // Toque ou tecla em qualquer lugar do app reinicia a contagem dos 10 minutos parada.
   // Só olhamos que algo aconteceu; nada do que foi digitado é lido aqui.
   for (const evento of ['pointerdown', 'keydown', 'touchstart']) {
-    document.addEventListener(evento, () => { entrada.tocou(); esqueci.tocou(); }, { passive: true, capture: true });
+    document.addEventListener(evento, () => { entrada.tocou(); esqueci.tocou(); copia.tocou(); }, { passive: true, capture: true });
   }
 
   // Chamado pelo abas.js ao abrir a aba. Não mexe no que está em andamento.
@@ -548,6 +578,7 @@ export function criarTela({ irParaDia } = {}) {
   secao.aoSair = () => {
     if (ocupada) return; // a gravação já começou (o código já foi conferido)
     fluxo.cancelar();
+    copia.sair(); // restaurar a cópia: descarta arquivo, código e PIN novo (conferindo ou gravando: termina e descarta)
     apagar.reiniciar();
     if (entrada.obterEstado() === 'esqueci') {
       // Conferindo ou gravando o PIN novo: o fluxo termina sozinho; senão volta à tela do PIN.

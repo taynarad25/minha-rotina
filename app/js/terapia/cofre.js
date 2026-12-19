@@ -138,6 +138,11 @@ export function fechaduraValida(f, comTipo) {
   );
 }
 
+// Os dois nomes que as outras partes usam (dívida do arquiteto da E2-F3-H2): a fechadura do PIN
+// leva o campo "tipo"; a do código de recuperação não.
+export const fechaduraDoPinValida = (f) => fechaduraValida(f, true);
+export const fechaduraDoCodigoValida = (f) => fechaduraValida(f, false);
+
 // Os dados cifrados ({ iv, texto }) têm a forma certa? (usado também pela cópia da terapia)
 export function dadosCifradosValidos(d) {
   if (!objetoSimples(d) || !camposExatos(d, ['iv', 'texto'])) return false;
@@ -151,8 +156,8 @@ export function envelopeValido(env) {
   if (!objetoSimples(env)) return false;
   if (!camposExatos(env, ['versao', 'pin', 'recuperacao', 'dados'])) return false;
   if (env.versao !== VERSAO) return false;
-  if (!fechaduraValida(env.pin, true)) return false;
-  if (!fechaduraValida(env.recuperacao, false)) return false;
+  if (!fechaduraDoPinValida(env.pin)) return false;
+  if (!fechaduraDoCodigoValida(env.recuperacao)) return false;
   return dadosCifradosValidos(env.dados);
 }
 

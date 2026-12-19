@@ -1,12 +1,12 @@
 // Formato da "cópia da terapia" (E2-F3-H2): o arquivo minha-terapia-AAAA-MM-DD.json.
 // Este módulo é a ÚNICA definição do formato. A parte 1 (baixar) usa montarCopiaDaTerapia;
-// a parte 2 (restaurar) vai usar copiaValida para conferir o arquivo antes de qualquer coisa.
+// a parte 2 (restaurar) usa copiaValida (via ler-copia.js e o cofre) para conferir o arquivo antes de qualquer coisa.
 //
 // O que vai no arquivo (só o que já está embaralhado):
 //   versao, tipo, dia (só AAAA-MM-DD), recuperacao (a fechadura do CÓDIGO) e dados (cifrados).
 // O que NUNCA vai: a fechadura do PIN (6 números seriam testados um a um por quem achasse o
 // arquivo), texto aberto da terapia, chave, PIN ou código.
-import { lerEnvelopeParaCopia, fechaduraValida, dadosCifradosValidos } from './cofre.js';
+import { lerEnvelopeParaCopia, fechaduraDoCodigoValida, dadosCifradosValidos } from './cofre.js';
 import { hoje } from '../dados/datas.js';
 
 // Versão do FORMATO DO ARQUIVO (D62): independente da versão do cofre. Só sobe quando o formato
@@ -50,7 +50,7 @@ export function copiaValida(c) {
     c.versao === VERSAO_COPIA &&
     c.tipo === TIPO_COPIA &&
     diaValido(c.dia) &&
-    fechaduraValida(c.recuperacao, false) &&
+    fechaduraDoCodigoValida(c.recuperacao) &&
     dadosCifradosValidos(c.dados)
   );
 }

@@ -152,9 +152,13 @@ test('de ponta a ponta com o cofre real: apaga a partir do "esqueci", entrada e 
   assert.deepEqual([...falso.memoria.keys()], []);
 });
 
-test('a frase sobre a cópia em arquivo fica numa constante só e ainda diz "chega em breve"', () => {
-  assert.ok(FRASE_COPIA.includes('chega em breve'));
-  assert.ok(FRASE_COPIA.includes('ainda não guarde nada de verdade aqui'));
+test('a frase sobre a cópia em arquivo fica em TEXTOS_APAGAR (E2-F3-H2): sugere guardar a cópia, sem "chega em breve"', () => {
+  assert.equal(FRASE_COPIA, 'Se você tiver uma cópia da terapia, guarde-a antes de apagar.');
+  assert.equal(TEXTOS_APAGAR.fraseCopia, FRASE_COPIA);
+  assert.ok(!/em breve|guarde nada|ainda não guarde/.test(FRASE_COPIA));
+  assert.equal(TEXTOS_APAGAR.copiaAntiga, 'Uma cópia antiga continua abrindo com o código antigo, mesmo depois de apagar aqui.');
+  assert.equal(TEXTOS_APAGAR.restaurarCopia, 'Restaurar uma cópia');
+  assert.match(TEXTOS_APAGAR.sucessoApoio, /uma cópia em arquivo antiga continua abrindo com o código antigo/);
 });
 
 test('apagar a partir da espera do freio: nenhum cronômetro fica pendente e o recado é nulo', async () => {

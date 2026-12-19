@@ -8,12 +8,14 @@
 //    storage, URL, title nem console; ao sair ou redesenhar, os nós saem do DOM;
 //  - todo texto entra com textContent (via terapia-ui.js);
 //  - o campo NÃO é de senha (a palavra aparece), e não há <form> (o Enter é tratado aqui).
-import { TEXTOS_APAGAR, FRASE_COPIA, palavraConfere } from '../terapia/fluxo-apagar.js';
+import { TEXTOS_APAGAR, palavraConfere } from '../terapia/fluxo-apagar.js';
 import { criarIcone } from './icone.js';
-import { el, botao, criarTitulo, criarVoltar, criarRegiaoAviso, ICONE_AVISO } from './terapia-ui.js';
+import { el, botao, criarTitulo, criarVoltar, criarRegiaoAviso, criarLinkRestaurar, ICONE_AVISO } from './terapia-ui.js';
 
-// "apagar" é o fluxo (fluxo-apagar.js). "redesenhar(focar)" pede à terapia.js o estado atual.
-export function criarTelasApagar({ secao, apagar, redesenhar }) {
+// "apagar" é o fluxo (fluxo-apagar.js). "copia" é o fluxo de restaurar (fluxo-copia.js): o link
+// "Restaurar uma cópia" o inicia e o Voltar dele traz de volta ao passo 1 daqui.
+// "redesenhar(focar)" pede à terapia.js o estado atual.
+export function criarTelasApagar({ secao, apagar, copia, redesenhar }) {
   // Volta um passo (botão Voltar do cabeçalho); a terapia.js redesenha.
   function voltarUmPasso() {
     apagar.voltar();
@@ -54,8 +56,10 @@ export function criarTelasApagar({ secao, apagar, redesenhar }) {
 
     const serApagado = criarLista('Vai ser apagado', TEXTOS_APAGAR.seraApagado);
     const naoApagado = criarLista('Não será apagado', TEXTOS_APAGAR.naoSeraApagado);
-    // A frase de cópia vem de uma constante só (a E2-F3-H2 troca por busca no código).
-    const copia = el('p', 'texto-apoio', FRASE_COPIA);
+    // As frases de cópia vêm de TEXTOS_APAGAR (uma fonte só) e o link leva à restauração.
+    const fraseCopia = el('p', 'texto-apoio', TEXTOS_APAGAR.fraseCopia);
+    const copiaAntiga = el('p', 'texto-apoio', TEXTOS_APAGAR.copiaAntiga);
+    const restaurar = criarLinkRestaurar(() => { if (copia.iniciar().ok) redesenhar(true); }, TEXTOS_APAGAR.restaurarCopia);
 
     const barra = el('div', 'barra-fim-tela');
     const nao = botao('Não apagar', 'botao-salvar botao-largo');
@@ -68,7 +72,7 @@ export function criarTelasApagar({ secao, apagar, redesenhar }) {
     const coluna = el('div', 'coluna-cheia');
     coluna.setAttribute('role', 'group');
     coluna.setAttribute('aria-labelledby', 'titulo-apagar');
-    coluna.append(topo, h1, acolhe, caixa, serApagado, naoApagado, copia, barra);
+    coluna.append(topo, h1, acolhe, caixa, serApagado, naoApagado, fraseCopia, copiaAntiga, restaurar, barra);
     secao.append(coluna);
     return nao;
   }

@@ -12,17 +12,21 @@ import { MENSAGENS_ENTRAR, textoTentativas, textoEspera } from '../terapia/fluxo
 import { formatarEspera, falarEspera } from '../terapia/freio.js';
 import { TEXTOS_ESQUECI } from '../terapia/fluxo-esqueci.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
+import { TEXTOS_RESTAURAR } from '../terapia/fluxo-copia.js';
 import { baixarCopiaDaTerapia } from '../terapia/baixar-copia.js';
+import { diaParaExibir } from '../terapia/copia.js';
 import { criarIcone } from './icone.js';
 import {
-  el, botao, criarTitulo, criarTituloComIcone, criarRegiaoAviso, criarCampoPin, criarLinkApagar,
+  el, botao, criarTitulo, criarTituloComIcone, criarRegiaoAviso, criarCampoPin, criarLinkApagar, criarLinkRestaurar,
   ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO, criarAvisoNavegador, criarBaixarCopia,
+  mostrarFaixaPronta,
 } from './terapia-ui.js';
 
 
 // "redesenhar(focar)" pede à terapia.js para desenhar de novo o estado atual.
 // "apagar" é o fluxo de apagar (fluxo-apagar.js): os links só chamam apagar.iniciar().
-export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia }) {
+// "copia" é o fluxo de restaurar uma cópia (fluxo-copia.js): o link só chama copia.iniciar().
+export function criarTelasEntrar({ secao, entrada, apagar, copia, redesenhar, irParaDia }) {
   // Para a contagem da tela de espera (se houver uma rodando). Chamada ao trocar de tela.
   let pararContagem = null;
   function limpar() {
@@ -39,6 +43,9 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     } else if (r === 'pin-novo-escondeu') {
       // Ela escondeu o app enquanto o PIN novo era gravado: o PIN novo vale, a terapia está trancada.
       regiao.mostrar(TEXTOS_ESQUECI.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+    } else if (r === 'copia-escondeu') {
+      // Escondeu o app enquanto a cópia era gravada: o PIN novo vale, a terapia está trancada.
+      regiao.mostrar(TEXTOS_RESTAURAR.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     } else if (r === 'ja-existe') {
       regiao.mostrar(MENSAGENS_ENTRAR['ja-existe'], { forte: true });
     }
@@ -114,6 +121,8 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     const entrar = botao('Entrar', 'botao-salvar botao-largo');
     entrar.setAttribute('aria-live', 'polite'); // lê "Aguarde..." e "Abrindo..."
     const esqueci = botao('Esqueci o PIN', 'botao-link');
+    // "Restaurar uma cópia" (E2-F3-H2): depois de "Esqueci o PIN" e antes de "Apagar e recomeçar".
+    const restaurar = criarLinkRestaurar(() => { if (copia.iniciar().ok) redesenhar(true); });
     // "Apagar e recomeçar": abaixo de "Esqueci o PIN". Fica ligado durante toda a espera (é a saída).
     const apagarLink = criarLinkApagar(() => { apagar.iniciar(); redesenhar(true); });
 
@@ -131,6 +140,7 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     function ligar(ligado) {
       campo.disabled = !ligado;
       esqueci.disabled = !ligado;
+      restaurar.disabled = !ligado;
       apagarLink.disabled = !ligado;
       entrar.disabled = !ligado;
     }
@@ -177,9 +187,10 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     if (esperando) {
       const painel = criarEspera();
       ligar(false);
-      esqueci.disabled = false; // "Esqueci o PIN" e "Apagar e recomeçar" continuam ligados
+      esqueci.disabled = false; // "Esqueci o PIN", "Restaurar uma cópia" e "Apagar e recomeçar" continuam ligados
+      restaurar.disabled = false;
       apagarLink.disabled = false;
-      secao.append(h1, regiao, painel.caixa, painel.anuncio, linha, apoio, bloco, entrar, esqueci, apagarLink);
+      secao.append(h1, regiao, painel.caixa, painel.anuncio, linha, apoio, bloco, entrar, esqueci, restaurar, apagarLink);
       painel.iniciar(espera.segundos, () => {
         ligar(true);
         apoio.remove();
@@ -187,7 +198,7 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
       });
       return h1; // o campo está desligado: o foco vai ao título
     }
-    secao.append(h1, regiao, linha, apoio, bloco, entrar, esqueci, apagarLink);
+    secao.append(h1, regiao, linha, apoio, bloco, entrar, esqueci, restaurar, apagarLink);
     return campo;
   }
 
@@ -199,8 +210,6 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     const texto = el('p', 'texto-apoio', 'Você entrou. Registrar o dia chega nas próximas etapas.');
     // Aviso de limpar o navegador (E2-F3-H1): sempre visível, depois da faixa "PIN novo criado".
     const avisoNavegador = criarAvisoNavegador('aviso-navegador');
-    const aviso = criarRegiaoAviso('aviso-destrancada');
-    aviso.mostrar('Por enquanto, não guarde nada de verdade aqui.');
     const trancar = botao('Trancar agora', 'botao-salvar botao-largo');
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');
     trancar.addEventListener('click', async () => {
@@ -210,7 +219,20 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     });
     ir.addEventListener('click', () => { if (irParaDia) irParaDia(); });
     let foco = h1;
-    if (entrada.obterRecado() === 'pin-novo') {
+    if (entrada.obterRecado() === 'copia-restaurada') {
+      // Cópia da terapia restaurada (E2-F3-H2): a faixa recebe o foco e é lida pelo leitor de tela.
+      const faixa = criarRegiaoAviso('aviso-copia-restaurada');
+      faixa.tabIndex = -1;
+      const dia = entrada.obterDiaRestaurado();
+      setTimeout(() => {
+        if (!faixa.isConnected) return;
+        mostrarFaixaPronta(faixa, TEXTOS_RESTAURAR.sucesso(diaParaExibir(dia)), [
+          TEXTOS_RESTAURAR.sucessoApoio1, TEXTOS_RESTAURAR.sucessoApoio2, TEXTOS_RESTAURAR.sucessoApoio3,
+        ]);
+      }, 100);
+      caixa.append(faixa);
+      foco = faixa;
+    } else if (entrada.obterRecado() === 'pin-novo') {
       // A faixa recebe o foco para o leitor ler; o texto entra um instante depois da região.
       const faixa = criarRegiaoAviso('aviso-pin-novo');
       faixa.tabIndex = -1;
@@ -223,8 +245,8 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
       foco = faixa;
     }
     // Baixar a cópia da terapia (E2-F3-H2): só com a terapia aberta, logo acima de "Trancar agora".
-    const copia = criarBaixarCopia(baixarCopiaDaTerapia);
-    caixa.append(h1, texto, avisoNavegador, aviso, copia.faixa, copia.botao, trancar, ir);
+    const baixar = criarBaixarCopia(baixarCopiaDaTerapia);
+    caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trancar, ir);
     secao.append(caixa);
     return foco;
   }
