@@ -27,6 +27,7 @@ import { criarTelasEsqueci } from './terapia-esqueci.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
   ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
+  TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO, criarAvisoNavegador,
 } from './terapia-ui.js';
 
 // Desenhos fixos só da explicação (traço simples, como os outros ícones do app).
@@ -98,12 +99,13 @@ export function criarTela({ irParaDia } = {}) {
     const apoio = el('p', 'apoio-terapia', 'Antes de começar, vamos proteger com um PIN.');
     const b = botao('Proteger minha terapia', 'botao-salvar botao-largo');
     b.addEventListener('click', () => { apagar.terminar(); fluxo.iniciar(); desenhar(true); });
-    if (!apagou) { secao.append(h1, texto, apoio, b); return h1; }
+    // O aviso de limpar o navegador (E2-F3-H1) fica entre o texto e o botão, nas duas versões.
+    if (!apagou) { secao.append(h1, texto, apoio, criarAvisoNavegador(), b); return h1; }
     // O recado entra um instante depois de a região estar na tela, para o leitor anunciar.
     setTimeout(() => {
       if (faixa.isConnected) faixa.mostrar(TEXTOS_APAGAR.sucesso, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     }, 100);
-    secao.append(faixa, el('p', 'texto-apoio', TEXTOS_APAGAR.sucessoApoio), h1, texto, apoio, b);
+    secao.append(faixa, el('p', 'texto-apoio', TEXTOS_APAGAR.sucessoApoio), h1, texto, apoio, criarAvisoNavegador(), b);
     return faixa;
   }
 
@@ -129,8 +131,10 @@ export function criarTela({ irParaDia } = {}) {
     const blocos = [
       ['pin', 'O PIN', 'É uma senha de 6 números, só sua. Você vai digitá-lo para abrir a terapia.'],
       ['protege', 'O que ele protege', 'Sua terapia fica protegida por PIN e criptografia no aparelho. O PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador.'],
-      ['codigo', 'O código de recuperação', 'Depois do PIN, você vai anotar um código no papel. Ele serve se você esquecer o PIN ou trocar de celular.'],
+      ['codigo', 'O código de recuperação', 'Depois do PIN, você vai anotar um código no papel. Ele serve se você esquecer o PIN. Para trocar de celular, vale a cópia em arquivo.'],
       ['perda', 'Se perder os dois', 'Sem o PIN, sem o código e sem uma cópia, a terapia não pode ser recuperada. Por isso o papel é importante.'],
+      // E2-F3-H1: o texto longo vem da constante única de terapia-ui.js.
+      ['perda', TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO],
     ];
     for (const [icone, titulo, frase] of blocos) {
       const b = el('div', 'bloco-explicacao');

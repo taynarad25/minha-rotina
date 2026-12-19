@@ -18,6 +18,17 @@ export const ICONE_CADEADO_ABERTO = '<rect x="5" y="11" width="14" height="9" rx
 export const ICONE_RELOGIO = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 export const ICONE_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 
+// Aviso de limpar o navegador (E2-F3-H1). Os textos moram AQUI, uma vez só, e as telas usam
+// estas constantes (nada de texto copiado). Não prometem cópia pronta: dizem "em breve"
+// até a E2-F3-H2 existir (ela ajusta estes textos). Não guardam nada: o aviso é sempre fixo.
+export const TITULO_AVISO_NAVEGADOR = 'Se você limpar o navegador';
+// Versão longa: 5º bloco da explicação.
+export const TEXTO_AVISO_NAVEGADOR_LONGO =
+  'Sua terapia fica só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, ela some. O PIN e o código de recuperação não trazem de volta. Só uma cópia em arquivo ajuda, e ela chega na próxima etapa.';
+// Versão curta: convite (também depois de apagar) e terapia aberta.
+export const TEXTO_AVISO_NAVEGADOR =
+  'Sua terapia fica só neste aparelho. Limpar os dados do navegador, trocar de celular ou desinstalar o app apaga tudo, e o PIN e o código não recuperam isso. Só uma cópia, que chega em breve.';
+
 // Se abrir/criar demorar mais que isto, o botão troca "Aguarde..." por "Abrindo..." (D52).
 export const MS_ABRINDO = 1000;
 
@@ -86,6 +97,22 @@ export function criarRegiaoAviso(id) {
     regiao.replaceChildren(caixa);
   };
   return regiao;
+}
+
+// Caixa do aviso curto de limpar o navegador (mesmo estilo das outras caixas de aviso).
+// Fica sempre visível, é só texto (textContent) e o ícone é decorativo.
+// Com id, vira região role=status (terapia aberta); sem id, é uma caixa simples (convite).
+export function criarAvisoNavegador(id) {
+  if (id) {
+    const regiao = criarRegiaoAviso(id);
+    regiao.mostrar(TEXTO_AVISO_NAVEGADOR);
+    return regiao;
+  }
+  const caixa = el('div', 'aviso-pin aviso-navegador');
+  const textos = el('div', 'textos-aviso');
+  textos.append(el('span', '', TEXTO_AVISO_NAVEGADOR));
+  caixa.append(criarIcone(ICONE_AVISO, 'icone'), textos);
+  return caixa;
 }
 
 // Campo de PIN: UM campo só, com 6 marcas decorativas e "N de 6 números".
