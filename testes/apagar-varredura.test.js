@@ -16,6 +16,8 @@ function corpo(texto, nome) {
 
 const entrar = semComentarios(ler('js/telas/terapia-entrar.js'));
 const tela = semComentarios(ler('js/telas/terapia.js'));
+// Desde a E2-F2-H3 a tela "Esqueci o PIN" mora em terapia-esqueci.js (código e PIN novo).
+const esqueciTela = semComentarios(ler('js/telas/terapia-esqueci.js'));
 
 test('o caminho aparece nos quatro lugares: PIN, espera, "Esqueci o PIN" e cofre quebrado', () => {
   const e = corpo(entrar, 'desenharEntrar');
@@ -25,10 +27,12 @@ test('o caminho aparece nos quatro lugares: PIN, espera, "Esqueci o PIN" e cofre
   assert.ok(/secao\.append\(h1, regiao, linha, apoio, bloco, entrar, esqueci, apagarLink\)/.test(e), 'link no PIN, depois de Esqueci');
   assert.ok(/apagarLink\.disabled = false/.test(e), 'ligado durante a contagem');
   assert.ok(/apagar\.iniciar\(\)/.test(e));
-  const q = corpo(entrar, 'desenharEsqueci');
-  assert.ok(q.includes("'Apagar e recomeçar'") && q.includes('apagar.iniciar()'));
-  assert.ok(!q.includes('Em breve'), 'o "Em breve" saiu');
-  assert.ok(q.includes('TEXTOS_APAGAR.acolhimento') && q.includes('TEXTO_OFERTA_APAGAR'));
+  // "Esqueci o PIN": o link continua ligado (inclusive na espera) e é o ÚLTIMO item da tela.
+  const q = corpo(esqueciTela, 'desenharCodigo');
+  assert.ok(q.includes('criarBlocoApagar()') && q.includes('apagarBloco.link.disabled = false'));
+  assert.ok(/secao\.append\([^)]*continuar, voltar, apagarBloco\)/.test(q), 'último na ordem da tela');
+  assert.ok(esqueciTela.includes('criarLinkApagar(') && esqueciTela.includes('apagar.iniciar()'));
+  assert.ok(!/Em breve/.test(esqueciTela), 'o "Em breve" saiu');
   const quebrada = corpo(tela, 'desenharQuebrada');
   assert.ok(quebrada.includes("'Apagar e recomeçar'") && quebrada.includes('apagar.iniciar()'));
   assert.ok(!/input|criarCampoPin/.test(quebrada), 'cofre quebrado continua sem campo de PIN');
@@ -48,7 +52,7 @@ test('com a terapia destrancada o caminho não aparece em nenhuma tela', () => {
 test('"Apagar e recomeçar" nunca fica ao lado de "Entrar" e nunca é botão de destaque (azul)', () => {
   const e = corpo(entrar, 'desenharEntrar');
   assert.ok(e.includes("criarLinkApagar("));
-  assert.ok(!/botao-salvar/.test(corpo(entrar, 'desenharEsqueci').split("'Apagar e recomeçar'")[1]));
+  assert.ok(!/botao-salvar/.test(corpo(esqueciTela, 'criarBlocoApagar')), 'nunca azul na tela do código');
   const ui = ler('js/telas/terapia-ui.js');
   assert.ok(/botao-link botao-link-apagar/.test(ui));
 });

@@ -47,4 +47,6 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `guarda-voltar.test.js`: Voltar do Android nos passos do código, com histórico de mentira.
 - `tela-terapia-varredura.test.js`: a tela da Terapia não usa console, storage, URL, title, estilo inline nem copiar/compartilhar; atributos dos campos; descarte ao esconder o app.
 - `varredura-html.test.js`: falha se aparecer `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` ou `new Function` no app (só os ícones fixos estão liberados, em lista).
+- `esqueci-fluxo.test.js`: "Esqueci o PIN" (E2-F2-H3) com o cofre de verdade: código certo, PIN novo, freio compartilhado com o PIN, código inválido que não conta, outros erros do cofre, falha no meio, esconder o app, nada em storage e `localStorage` que lança erro.
+- `esqueci-varredura.test.js`: as telas do "Esqueci o PIN": atributos do campo do código, ordem da tela, Voltar/Esc, esconder o app e nada de console, storage ou innerHTML.
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.

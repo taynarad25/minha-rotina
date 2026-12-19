@@ -1,7 +1,7 @@
 // Telas de "Entrar na aba Terapia com o PIN" (E2-F2-H2, partes 1 e 2): entrar (com o aviso de
-// tentativas e a espera por erros seguidos), destrancada (provisória), falha ao salvar e
-// "Esqueci o PIN" (que oferece "Apagar e recomeçar"; a E2-F2-H3 trará o código de recuperação). Quem decide qual desenhar é
-// terapia.js; a lógica (PIN certo/errado, trancar, salvar antes) mora em
+// tentativas e a espera por erros seguidos), destrancada (provisória) e falha ao salvar.
+// A tela "Esqueci o PIN" (código de recuperação e PIN novo, E2-F2-H3) fica em terapia-esqueci.js.
+// Quem decide qual desenhar é terapia.js; a lógica (PIN certo/errado, trancar, salvar antes) mora em
 // terapia/fluxo-entrar.js (sem tela, testado no Node).
 //
 // Regras de segurança desta tela:
@@ -10,12 +10,12 @@
 //  - todo texto entra com textContent (via terapia-ui.js).
 import { MENSAGENS_ENTRAR, textoTentativas, textoEspera } from '../terapia/fluxo-entrar.js';
 import { formatarEspera, falarEspera } from '../terapia/freio.js';
-import { TEXTOS_APAGAR, TEXTO_OFERTA_APAGAR } from '../terapia/fluxo-apagar.js';
+import { TEXTOS_ESQUECI } from '../terapia/fluxo-esqueci.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
 import { criarIcone } from './icone.js';
 import {
-  el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin, criarLinkApagar,
-  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, MS_ABRINDO,
+  el, botao, criarTitulo, criarTituloComIcone, criarRegiaoAviso, criarCampoPin, criarLinkApagar,
+  ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO,
 } from './terapia-ui.js';
 
 
@@ -35,6 +35,9 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
       regiao.mostrar(MENSAGENS_ENTRAR.trancada, { apoio: MENSAGENS_ENTRAR['trancada-apoio'], icone: ICONE_CADEADO });
     } else if (r === 'trancada-sem-salvar') {
       regiao.mostrar(MENSAGENS_ENTRAR['trancada-sem-salvar'], { icone: ICONE_CADEADO });
+    } else if (r === 'pin-novo-escondeu') {
+      // Ela escondeu o app enquanto o PIN novo era gravado: o PIN novo vale, a terapia está trancada.
+      regiao.mostrar(TEXTOS_ESQUECI.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     } else if (r === 'ja-existe') {
       regiao.mostrar(MENSAGENS_ENTRAR['ja-existe'], { forte: true });
     }
@@ -188,6 +191,7 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
   }
 
   // Aberta (provisória até a E2-F4 trazer os registros).
+  // Depois do PIN novo (E2-F2-H3) vem uma faixa no topo, lida pelo leitor de tela.
   function desenharDestrancada() {
     const caixa = el('div', 'caixa-pronta');
     const h1 = criarTituloComIcone(ICONE_CADEADO_ABERTO, 'Terapia protegida');
@@ -202,9 +206,22 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
       redesenhar(true); // tranca (campo do PIN) ou mostra a falha ao salvar
     });
     ir.addEventListener('click', () => { if (irParaDia) irParaDia(); });
+    let foco = h1;
+    if (entrada.obterRecado() === 'pin-novo') {
+      // A faixa recebe o foco para o leitor ler; o texto entra um instante depois da região.
+      const faixa = criarRegiaoAviso('aviso-pin-novo');
+      faixa.tabIndex = -1;
+      setTimeout(() => {
+        if (faixa.isConnected) {
+          faixa.mostrar(TEXTOS_ESQUECI.sucesso, { apoio: TEXTOS_ESQUECI.sucessoApoio, icone: ICONE_CHECK, classe: 'aviso-feito' });
+        }
+      }, 100);
+      caixa.append(faixa);
+      foco = faixa;
+    }
     caixa.append(h1, texto, aviso, trancar, ir);
     secao.append(caixa);
-    return h1;
+    return foco;
   }
 
   // Não deu para salvar antes de trancar: a terapia continua aberta e ela escolhe.
@@ -228,21 +245,6 @@ export function criarTelasEntrar({ secao, entrada, apagar, redesenhar, irParaDia
     return h1;
   }
 
-  // "Esqueci o PIN": acolhe e oferece apagar e recomeçar. Nada sobre código de recuperação
-  // (isso é da E2-F2-H3). O azul fica em "Voltar"; "Apagar e recomeçar" é o botão secundário.
-  function desenharEsqueci() {
-    const voltar = () => { entrada.voltarDoEsqueci(); redesenhar(true); };
-    const topo = criarVoltar(voltar);
-    const h1 = criarTitulo('Esqueci o PIN');
-    const texto = el('p', 'texto-grande', TEXTOS_APAGAR.acolhimento);
-    const apoio = el('p', 'texto-apoio', TEXTO_OFERTA_APAGAR);
-    const b = botao('Voltar', 'botao-salvar botao-largo');
-    b.addEventListener('click', voltar);
-    const apagarBotao = botao('Apagar e recomeçar', 'botao-secundario botao-largo');
-    apagarBotao.addEventListener('click', () => { apagar.iniciar(); redesenhar(true); });
-    secao.append(topo, h1, texto, apoio, b, apagarBotao);
-    return h1;
-  }
-
-  return { desenharEntrar, desenharDestrancada, desenharFalhaGravacao, desenharEsqueci, limpar };
+  // criarEspera é compartilhada com a tela "Esqueci o PIN" (mesma caixa de contagem e mesmo limpar).
+  return { desenharEntrar, desenharDestrancada, desenharFalhaGravacao, criarEspera, limpar };
 }
