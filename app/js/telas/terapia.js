@@ -134,6 +134,7 @@ export function criarTela({ irParaDia } = {}) {
       ['codigo', 'O código de recuperação', 'Depois do PIN, você vai anotar um código no papel. Ele serve se você esquecer o PIN. Para trocar de celular, vale a cópia em arquivo.'],
       ['perda', 'Se perder os dois', 'Sem o PIN, sem o código e sem uma cópia, a terapia não pode ser recuperada. Por isso o papel é importante.'],
       // E2-F3-H1: o texto longo vem da constante única de terapia-ui.js.
+      // O ícone 'perda' é o mesmo triângulo de aviso do ICONE_AVISO (mesmo desenho, visual igual).
       ['perda', TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO],
     ];
     for (const [icone, titulo, frase] of blocos) {

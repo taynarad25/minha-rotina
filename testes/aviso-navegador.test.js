@@ -30,14 +30,23 @@ test('o texto está escrito uma vez só (na constante) e é usado nos 3 lugares'
   assert.ok(!TELA.includes('Sua terapia fica só neste aparelho'));
   assert.ok(!ENTRAR.includes('Sua terapia fica só neste aparelho'));
   // Explicação: 5º bloco, depois de "Se perder os dois".
-  assert.ok(TELA.indexOf("'Se perder os dois'") < TELA.indexOf('TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO]'));
+  const posPerder = TELA.indexOf("'Se perder os dois'");
+  const posQuinto = TELA.indexOf('TITULO_AVISO_NAVEGADOR, TEXTO_AVISO_NAVEGADOR_LONGO]');
+  assert.notEqual(posPerder, -1, 'bloco "Se perder os dois" não encontrado em terapia.js');
+  assert.notEqual(posQuinto, -1, '5º bloco do aviso não encontrado em terapia.js');
+  assert.ok(posPerder < posQuinto, 'o 5º bloco deve vir depois de "Se perder os dois"');
   // Convite normal e convite depois de apagar: as duas montagens levam a caixa antes do botão.
   const convite = TELA.slice(TELA.indexOf('function desenharConvite'), TELA.indexOf('function desenharQuebrada'));
-  assert.equal(convite.match(/criarAvisoNavegador\(\), b\)/g).length, 2);
+  assert.equal((convite.match(/criarAvisoNavegador\(\), b\)/g) || []).length, 2,
+    'o aviso deve estar nos dois convites (normal e depois de apagar), antes do botão');
   // Terapia aberta: depois da faixa de PIN novo, acima de "Trancar agora".
   assert.match(ENTRAR, /criarAvisoNavegador\('aviso-navegador'\)/);
   assert.match(ENTRAR, /caixa\.append\(h1, texto, avisoNavegador, aviso, trancar, ir\)/);
-  assert.ok(ENTRAR.indexOf("caixa.append(faixa)") < ENTRAR.indexOf('caixa.append(h1, texto, avisoNavegador'));
+  const posFaixa = ENTRAR.indexOf('caixa.append(faixa)');
+  const posAviso = ENTRAR.indexOf('caixa.append(h1, texto, avisoNavegador');
+  assert.notEqual(posFaixa, -1, 'faixa de PIN novo não encontrada em terapia-entrar.js');
+  assert.notEqual(posAviso, -1, 'montagem da terapia aberta não encontrada em terapia-entrar.js');
+  assert.ok(posFaixa < posAviso, 'a faixa de PIN novo deve vir antes do aviso de limpar o navegador');
   // O texto entra por textContent (el), nunca por innerHTML.
   assert.match(UI, /el\('span', '', TEXTO_AVISO_NAVEGADOR\)/);
 });
