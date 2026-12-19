@@ -527,6 +527,37 @@ Título, frase de acolhimento, campo do código, ajuda, aviso do papel, **Contin
 ### Quadros para o artefato
 1 TerapiaEsqueciCodigo (celular e notebook, vazio e digitando, lado a lado); 2 TerapiaEsqueciCodigoErro (1º erro, 3º erro com "Mais 2 tentativas antes de esperar." e o erro "Não foi possível conferir agora."); 3 TerapiaEsqueciEspera (0:30, com campo desligado e "Apagar e recomeçar" ligado); 4 TerapiaEsqueciAbrindo ("Aguarde..." e "Abrindo..."); 5 TerapiaEsqueciPinNovo (com "Código conferido." e com PIN fácil recusado); 6 TerapiaEsqueciPinConfirmar (com "Os dois PINs são diferentes."); 7 TerapiaEsqueciSucesso (faixa com "o código continua o mesmo") e a variação TerapiaEsqueciSucessoEscondeu ("PIN novo criado. Entre com ele." na tela do PIN); 8 TerapiaEsqueciFalha ("Seu PIN antigo continua valendo"). O código e o PIN aparecem só como pontos.
 
+## Aviso de limpar o navegador (E2-F3-H1)
+
+Só texto, sem tela nova e sem dado novo. Um aviso **fixo** (sem "entendi", sem contador, sem guardar nada) em 3 lugares, vindo de uma constante só. Tom: informa, não assusta. Sem "cuidado", "perigo", "você deve", exclamação, "inviolável" nem "100% seguro". Não promete cópia pronta: diz "chega em breve" até a E2-F3-H2 existir (ela ajusta o texto).
+
+### Textos exatos
+- **Longo** (só na explicação). Título: "Se você limpar o navegador". Frase: "Sua terapia fica só neste aparelho. Se você limpar os dados do navegador, trocar de celular ou desinstalar o app, ela some. O PIN e o código de recuperação não trazem de volta. Só uma cópia em arquivo ajuda, e ela chega na próxima etapa."
+- **Curto** (convite e terapia aberta): "Sua terapia fica só neste aparelho. Limpar os dados do navegador, trocar de celular ou desinstalar o app apaga tudo, e o PIN e o código não recuperam isso. Só uma cópia, que chega em breve."
+- **Bloco "O código de recuperação" corrigido**: "Depois do PIN, você vai anotar um código no papel. Ele serve se você esquecer o PIN. Para trocar de celular, vale a cópia em arquivo." (a frase "ou trocar de celular" sai).
+- Continua em todos os lugares onde já existe (D57): "Por enquanto, não guarde nada de verdade aqui." (e a frase longa do convite depois de apagar). Não mexe nelas.
+
+### Onde e como aparece
+1. **Explicação (TerapiaExplica)**: 5º bloco, depois de "Se perder os dois", **igual aos outros quatro** (mesmo cartão, título 18px/700, texto 16px #1F2933). Ícone de aviso ⚠ (`ICONE_AVISO`, 24px, #8A5A12) ao lado do título, só como reforço. Sem caixa extra nem cor de fundo diferente. Ordem final: o que é, PIN, código, se perder os dois, se limpar o navegador. O botão "Continuar" fica depois e não muda.
+2. **Convite (TerapiaSemCofre e TerapiaApagado)**: caixa de aviso (fundo #F1EEE8, borda 1px #D9D2C7, cantos 12px, padding 16px; ⚠ #8A5A12 24px à esquerda, texto curto 16px #1F2933 à direita) **entre o texto do convite e o botão "Proteger minha terapia"**. O botão principal e "Como funciona" não mudam de lugar nem de tamanho (48px+, largura total). No TerapiaApagado (depois de apagar) o aviso é o mesmo, na mesma posição; a frase "Por enquanto, não guarde nada de verdade aqui." segue onde já está (depois do texto do convite, acima desta caixa) e não vira uma segunda caixa.
+3. **Terapia aberta (TerapiaDestrancada)**: o aviso curto vira uma **faixa** (mesmo estilo da caixa, `role="status"`) no lugar da frase atual de proteção, **abaixo do título e do texto "Você entrou..."** e acima de "Trancar agora". Só uma faixa por vez: se houver a faixa ✓ de "PIN novo criado" (TerapiaEsqueciSucesso), ela fica em cima e o aviso vem **depois dela**, sem fundir os textos e sem terceira faixa. "Trancar agora" e "Ir para o Dia" seguem visíveis logo abaixo, nunca tapados. A caixa "Por enquanto, não guarde nada de verdade aqui." continua como hoje.
+
+### Tamanhos e cor
+- Texto 16px (nunca menor), linha 1.5, quebra normal; alvos 48px; botões como hoje.
+- Em 360px a caixa ocupa a largura da coluna (margem 16px), o texto quebra em várias linhas e **não há rolagem horizontal**. Em 320px também. O botão principal pode descer para além da primeira tela; tudo bem, é só rolar na vertical, mas a caixa nunca fica fixa sobre o botão.
+- Só tokens do guia: fundo #F1EEE8, borda #D9D2C7, ícone ⚠ #8A5A12, texto #1F2933 (contraste bom). Sem vermelho, sem negrito no texto do aviso. Sem animação.
+
+### Foco e leitor de tela
+- Explicação e convite: nada muda no foco (título da tela, como hoje). O aviso é lido na ordem do texto.
+- Terapia aberta: a faixa fica sempre no DOM como `role="status"`; o foco inicial continua no título (tabindex -1), não vai ao aviso. Se a faixa ✓ de "PIN novo criado" existir, o foco inicial fica nela (como já definido) e o aviso é lido em seguida, na ordem.
+- O ícone é decorativo (`aria-hidden="true"`); a palavra "Aviso" não é necessária porque o texto já diz o que acontece. Textos só com `textContent`.
+
+### Toques
+Nenhum toque novo: o aviso não é botão. Explicação: mesmos toques de hoje. Convite: "Proteger minha terapia" continua em 1 toque.
+
+### Quadros para o artefato (atualizar os existentes)
+1 **TerapiaExplica** (atualizado: 5 blocos, o 5º "Se você limpar o navegador", e o bloco do código com a frase corrigida); 2 **TerapiaSemCofre** (atualizado: caixa do aviso curto antes do botão, celular 360px e notebook); 3 **TerapiaApagado** (atualizado: convite depois de apagar, mesma caixa); 4 **TerapiaDestrancada** (atualizado: faixa do aviso curto no lugar da frase de proteção, acima de "Trancar agora"); 5 **TerapiaEsqueciSucesso** (atualizado: faixa ✓ "PIN novo criado..." em cima e o aviso curto logo depois, sem empilhar uma terceira faixa). Os demais quadros não mudam. Tela de PIN e de espera não recebem o aviso.
+
 ## Tom
 
 - Texto acolhedor e curto. Atrasos aparecem como informação neutra, sem vermelho, sem "você falhou".
