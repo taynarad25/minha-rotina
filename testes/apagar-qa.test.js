@@ -130,7 +130,8 @@ test('falha em cada passo com cofre real e fluxo: fica na falha, "Tentar de novo
     const r = await f.apagar(PALAVRA_APAGAR);
     assert.deepEqual(r, { ok: false, motivo: 'falha' });
     assert.equal(f.obterPasso(), 'falha');
-    assert.notEqual(cofre.estadoDoCofre(), 'nenhum'); // resto conta como cofre existente
+    // Resto conta como cofre existente (só o freio não: ver restoSemFreio em cofre.js, E2-F3-H2).
+    if (chave !== CHAVE_FREIO) assert.notEqual(cofre.estadoDoCofre(), 'nenhum');
     f.reiniciar();
     assert.equal(f.obterPasso(), 'aviso'); // esconder/trocar de aba volta ao passo 1
     falso.removeItem = original;

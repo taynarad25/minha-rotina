@@ -61,3 +61,9 @@ function diaValido(dia) {
   const d = new Date(dia + 'T00:00:00Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia;
 }
+
+// "AAAA-MM-DD" -> "DD/MM/AAAA" (a data da cópia nas telas). Só chamar com um dia já conferido.
+export function diaParaExibir(dia) {
+  const [a, m, d] = String(dia).split('-');
+  return `${d}/${m}/${a}`;
+}

@@ -129,14 +129,23 @@ for (const [nome, chave, { sobra }] of PASSOS) {
   }
 }
 
-test('resto solto (só o freio, só a cópia ou só um recado) conta como existente: nunca "nenhum"', () => {
-  for (const chave of [CHAVE_FREIO, QUEBRADA, 'minhaRotina:terapia-recado']) {
+test('resto solto (só a cópia ou só um recado) conta como existente: nunca "nenhum"', () => {
+  // Só o freio NÃO conta (E2-F3-H2): ele nasce ao errar o código numa restauração em aparelho vazio.
+  for (const chave of [QUEBRADA, 'minhaRotina:terapia-recado']) {
     falso.memoria.clear();
     falso.setItem(chave, 'x');
     assert.equal(cofre.estadoDoCofre(), 'quebrado', chave);
     assert.equal(cofre.apagarTerapia().ok, true);
     assert.equal(cofre.estadoDoCofre(), 'nenhum');
   }
+});
+
+test('só o freio num aparelho sem cofre é "nenhum" (restauração em celular novo) e o apagar o limpa', () => {
+  falso.memoria.clear();
+  falso.setItem(CHAVE_FREIO, '{"erros":1,"libera":0}');
+  assert.equal(cofre.estadoDoCofre(), 'nenhum');
+  assert.equal(cofre.apagarTerapia().ok, true);
+  assert.equal(falso.memoria.has(CHAVE_FREIO), false);
 });
 
 test('armazenamento que lança em qualquer acesso vira falha fixa, sem estourar', async () => {

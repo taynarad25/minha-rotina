@@ -30,6 +30,9 @@ import {
 } from './cripto.js';
 import { normalizarCodigo, codigoValido } from './recuperacao.js';
 import { CHAVE_FREIO } from './freio.js';
+// copia.js também importa este arquivo (ciclo): tudo o que um usa do outro só é chamado depois de
+// os dois terem carregado, então o ciclo é seguro.
+import { copiaValida } from './copia.js';
 
 // Chave PRÓPRIA da terapia no localStorage (nunca 'dados-corrompidos').
 export const CHAVE_TERAPIA = 'minhaRotina:terapia';
@@ -71,6 +74,7 @@ const MENSAGENS = {
   'cofre-trancado': 'O cofre está trancado.',
   'cofre-inexistente': 'Ainda não existe cofre da terapia.',
   'cofre-ja-existe': 'Já existe um cofre da terapia.',
+  'cofre-aberto': 'O cofre está aberto.',
   'cofre-quebrado': 'Os dados da terapia estão ilegíveis e foram preservados.',
   'pin-invalido': 'PIN em formato inválido.',
   'codigo-invalido': 'Código de recuperação em formato inválido.',
@@ -189,12 +193,12 @@ function exigirEnvelope() {
 }
 
 // Existe um cofre guardado? ('nenhum' | 'ok' | 'quebrado')
-// Sobrou "resto" (cópia, freio...) sem envelope? Então NÃO é 'nenhum': conta como 'quebrado',
+// Sobrou "resto" (cópia, recado...) sem envelope? (só o freio não conta, ver restoSemFreio) Então NÃO é 'nenhum': conta como 'quebrado',
 // para a aba nunca oferecer um cofre novo por cima de resto (E2-F3-H3).
 export function estadoDoCofre() {
   try {
     if (lerEnvelope() !== null) return 'ok';
-    return chavesDaTerapia().length === 0 ? 'nenhum' : 'quebrado';
+    return restoSemFreio().length === 0 ? 'nenhum' : 'quebrado';
   } catch {
     return 'quebrado';
   }
@@ -215,6 +219,14 @@ function chavesDaTerapia() {
     }
   }
   return [...achadas];
+}
+
+// O que sobrou da terapia SEM contar o freio. Só o freio (a contagem de erros do código) não é "terapia":
+// ele nasce sozinho quando ela erra o código ao restaurar uma cópia em um aparelho sem cofre
+// (E2-F3-H2). Contá-lo faria a aba mostrar "cofre quebrado" num aparelho vazio. Qualquer outro resto
+// (cópia quebrada, recado...) continua contando.
+function restoSemFreio() {
+  return chavesDaTerapia().filter((chave) => chave !== CHAVE_FREIO);
 }
 
 // ---------- Apagar a terapia deste aparelho (E2-F3-H3) ----------
@@ -308,7 +320,7 @@ async function conferirDados(env, chave) {
 export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
   if (lerEnvelope() !== null) throw new ErroCofre('cofre-ja-existe');
   // Resto de uma terapia apagada pela metade (cópia, freio): nunca criar por cima.
-  if (chavesDaTerapia().length > 0) throw new ErroCofre('cofre-ja-existe');
+  if (restoSemFreio().length > 0) throw new ErroCofre('cofre-ja-existe');
   if (!objetoSimples(dados)) throw new ErroCofre('dados-invalidos');
   const codigoNorm = normalizarCodigo(codigo);
   if (!pinValido(pin, tipo)) throw new ErroCofre('pin-invalido');
@@ -444,4 +456,57 @@ export async function redefinirPinComCodigo(codigo, pinNovo, tipoNovo = 'pin6') 
   const base = localStorage.getItem(CHAVE_TERAPIA);
   const copia = await abrirFechadura(env, 'recuperacao', normalizarCodigo(codigo), true);
   chaveAberta = await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo);
+}
+
+// ---------- Restaurar a cópia da terapia (E2-F3-H2, parte 2) ----------
+
+// Passo "testar a abertura": confere que o CÓDIGO abre a cópia (fechadura e dados), SEM gravar nada
+// e SEM abrir o cofre (chaveAberta não muda). O freio e a mensagem ficam com quem chama.
+// Lança ErroCofre: 'dados-invalidos' (cópia fora do formato), 'codigo-invalido', 'segredo-errado'
+// (código errado: o único que conta no freio) ou 'cofre-quebrado' (o código abriu, mas os dados não).
+export async function conferirCopiaComCodigo(copia, codigo) {
+  if (!copiaValida(copia)) throw new ErroCofre('dados-invalidos');
+  const codigoNorm = normalizarCodigo(codigo);
+  if (!codigoValido(codigoNorm)) throw new ErroCofre('codigo-invalido');
+  const chave = await abrirFechadura(copia, 'recuperacao', codigoNorm, false);
+  await conferirDados(copia, chave);
+}
+
+// ÚNICA porta para restaurar. Troca a terapia deste aparelho (se houver, boa ou quebrada) pela da
+// cópia, com PIN novo. Deixa o cofre ABERTO ao terminar (a tela abre a terapia).
+// Ordem de segurança:
+//  1) tudo é conferido antes de tocar no armazenamento (formato inteiro, PIN novo, código);
+//  2) o envelope novo = fechadura do PIN NOVA + fechadura do código e dados DA CÓPIA;
+//  3) gravarEnvelope só grava se o PIN novo E o código abrirem o envelope novo; se falhar, o que
+//     estava no aparelho continua igual;
+//  4) só depois do sucesso removemos a cópia 'terapia-quebrada' e o freio (se o remove falhar,
+//     seguimos: o pior é sobrar a cópia quebrada, que o "apagar" limpa).
+export async function restaurarCopia(copia, codigo, pinNovo, tipoNovo = 'pin6') {
+  if (chaveAberta !== null) throw new ErroCofre('cofre-aberto');
+  if (!copiaValida(copia)) throw new ErroCofre('dados-invalidos');
+  if (!pinValido(pinNovo, tipoNovo)) throw new ErroCofre('pin-invalido');
+  const codigoNorm = normalizarCodigo(codigo);
+  if (!codigoValido(codigoNorm)) throw new ErroCofre('codigo-invalido');
+  const base = localStorage.getItem(CHAVE_TERAPIA); // o que há agora: envelope bom, quebrado ou nada
+  const extraivel = await abrirFechadura(copia, 'recuperacao', codigoNorm, true);
+  const fechaduraPin = await embrulhar(extraivel, pinNovo, 'pin', LIMITES.padrao);
+  // Campo a campo (nada de "...copia"): só entra o que o envelope tem.
+  const env = {
+    versao: VERSAO,
+    pin: { tipo: tipoNovo, ...fechaduraPin },
+    recuperacao: { ...copia.recuperacao },
+    dados: { ...copia.dados },
+  };
+  const chave = await gravarEnvelope(env, async (e) => {
+    const c = await abrirFechadura(e, 'pin', pinNovo, false);
+    await conferirDados(e, c);
+    // O código da cópia também precisa abrir o envelope novo (ele é a chave de recuperação).
+    const porCodigo = await abrirFechadura(e, 'recuperacao', codigoNorm, false);
+    await conferirDados(e, porCodigo);
+    return c;
+  }, base);
+  chaveAberta = chave;
+  for (const k of [CHAVE_TERAPIA_QUEBRADA, CHAVE_FREIO]) {
+    try { localStorage.removeItem(k); } catch { /* seguimos */ }
+  }
 }
