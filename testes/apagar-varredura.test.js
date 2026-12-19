@@ -46,7 +46,7 @@ test('com a terapia destrancada o caminho não aparece em nenhuma tela', () => {
   // Defesa dupla: a tela desiste do apagar se o cofre estiver aberto, e o fluxo recusa.
   assert.ok(/apagar\.estaAtivo\(\) && cofre\.estaAberto\(\)\) apagar\.sair\(\)/.test(tela));
   assert.ok(/estaAberto\(\)\) return \{ ok: false, motivo: 'aberto' \}/.test(semComentarios(ler('js/terapia/fluxo-apagar.js'))));
-  assert.ok(/chaveAberta !== null\) return \{ ok: false, motivo: 'aberto' \}/.test(semComentarios(ler('js/terapia/cofre.js'))));
+  assert.ok(/aberto !== null\) return \{ ok: false, motivo: 'aberto' \}/.test(semComentarios(ler('js/terapia/cofre.js'))));
 });
 
 test('"Apagar e recomeçar" nunca fica ao lado de "Entrar" e nunca é botão de destaque (azul)', () => {

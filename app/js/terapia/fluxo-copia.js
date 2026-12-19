@@ -178,6 +178,18 @@ export function criarFluxoCopia({
         irPara('codigo');
         return { ok: false, motivo: 'incorreto' };
       }
+      // Outra aba criou ou mudou a terapia durante a espera: nada foi trocado. Volta ao passo da
+      // confirmação para ela ver o que há agora antes de confirmar de novo (nunca troca às cegas).
+      if (erro && erro.codigo === 'conflito-gravacao' && !escondeuNoMeio) {
+        const estado = cofre.estadoDoCofre();
+        if (estado !== 'nenhum') {
+          confirmou = false;
+          substituindo = estado === 'quebrado' ? 'quebrado' : 'ok';
+          pinNovo = '';
+          irPara('substituir');
+          return { ok: false, motivo: 'substituir' };
+        }
+      }
       // Qualquer outra falha: nada ficou pela metade e o erro original nunca sai daqui.
       if (escondeuNoMeio) { zerar(); return { ok: false, motivo: 'escondido' }; }
       irPara('falha');
@@ -189,7 +201,13 @@ export function criarFluxoCopia({
     // O cofre já gravou. Se avisar a entrada lançar erro, não dizemos "falha" (mentiria):
     // trancamos e pedimos para entrar com o PIN novo.
     try {
-      aoGravar({ escondeu, dia });
+      const retorno = aoGravar({ escondeu, dia });
+      // A entrada pode dizer { ok: false } (não conseguiu abrir): a restauração gravou de verdade,
+      // então é o mesmo caso: tranca e pede o PIN novo. Só ok === false conta (undefined é normal).
+      if (retorno && retorno.ok === false) {
+        try { cofre.trancar(); } catch { /* nada a fazer */ }
+        return { ok: true, escondeu: true, dia };
+      }
     } catch {
       try { cofre.trancar(); } catch { /* nada a fazer */ }
       return { ok: true, escondeu: true, dia };

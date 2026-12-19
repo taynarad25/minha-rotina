@@ -82,6 +82,8 @@ const MENSAGENS = {
   'dados-grandes': 'Dados da terapia grandes demais.',
   'conflito-gravacao': 'O cofre mudou durante a operação; tente de novo.',
   'falha-gravar': 'Não foi possível gravar a terapia neste aparelho.',
+  'cofre-mudou': 'O cofre mudou em outra aba ou neste aparelho; entre de novo.',
+  'cofre-resto': 'Sobrou resto de uma terapia apagada; apague de novo.',
 };
 
 export class ErroCofre extends Error {
@@ -95,14 +97,61 @@ export class ErroCofre extends Error {
 // ---------- Estado em memória ----------
 // A chave dos dados (NÃO extraível) só existe aqui enquanto o cofre está aberto.
 // Trancar = jogar a referência fora.
-let chaveAberta = null;
+// Junto da chave guardamos "de qual envelope" ela é (E2-F2-H6), só em memória:
+//   texto      = o texto EXATO do envelope guardado quando abriu (ou quando esta aba gravou por último);
+//   fechaduras = as duas fechaduras (PIN e código) em texto. Sal e IV novos a cada troca, então isto
+//                funciona como a "identidade" do cofre, sem mudar o formato do arquivo.
+// Assim, toda gravação e leitura confere se o disco ainda é o cofre desta aba.
+let aberto = null; // { chave, texto, fechaduras }
 
 export function estaAberto() {
-  return chaveAberta !== null;
+  return aberto !== null;
 }
 
 export function trancar() {
-  chaveAberta = null;
+  aberto = null;
+}
+
+// "Identidade" de um envelope: as duas fechaduras. Se só os dados mudaram, é igual.
+function fechadurasDe(env) {
+  return JSON.stringify([env.pin, env.recuperacao]);
+}
+
+// Lê o texto como envelope SEM efeitos colaterais (não copia nada). Devolve o envelope ou null.
+function envelopeDoTexto(texto) {
+  if (typeof texto !== 'string' || texto.length > LIMITE_BYTES) return null;
+  try {
+    const env = JSON.parse(texto);
+    return envelopeValido(env) ? env : null;
+  } catch {
+    return null;
+  }
+}
+
+// Compara o que está no disco agora com o cofre que ESTA aba abriu. Síncrona (sem esperar nada).
+//  'trancado' = esta aba não está aberta;
+//  'igual'    = o disco é exatamente o que a aba conhece;
+//  'dados'    = só os dados mudaram (outra aba gravou com a MESMA chave): a chave ainda serve;
+//  'outro'    = apagado, restaurado, PIN ou código trocado, ou ilegível: esta aba não vale mais.
+function situacaoDoAberto() {
+  if (aberto === null) return 'trancado';
+  const texto = localStorage.getItem(CHAVE_TERAPIA);
+  if (texto === aberto.texto) return 'igual';
+  const env = envelopeDoTexto(texto);
+  if (env === null) return 'outro';
+  return fechadurasDe(env) === aberto.fechaduras ? 'dados' : 'outro';
+}
+
+// Para erro 'conflito-gravacao' vindo DEPOIS de uma espera: reclassifica. Se o cofre virou outro,
+// tranca e avisa 'cofre-mudou'; se só os dados mudaram, continua aberto e devolve o conflito.
+// "sessao" é o objeto aberto de quando a operação começou (se a aba trancou no meio, não mexe).
+function tratarConflito(erro, sessao) {
+  if (erro && erro.name === 'ErroCofre' && erro.codigo === 'conflito-gravacao'
+      && sessao !== null && aberto === sessao && situacaoDoAberto() === 'outro') {
+    trancar();
+    return new ErroCofre('cofre-mudou');
+  }
+  return erro;
 }
 
 // ---------- Validação estrita do envelope ----------
@@ -167,6 +216,13 @@ export function envelopeValido(env) {
 // Se o texto existir mas estiver quebrado: NÃO apaga; copia para a chave própria
 // da terapia e avisa com erro 'cofre-quebrado'.
 function lerEnvelope() {
+  const lido = lerEnvelopeComTexto();
+  return lido === null ? null : lido.env;
+}
+
+// Igual a lerEnvelope, mas devolve também o texto lido ({ env, texto }): assim a operação usa UMA
+// leitura só como base (nunca dois getItem que poderiam divergir).
+function lerEnvelopeComTexto() {
   const texto = localStorage.getItem(CHAVE_TERAPIA);
   if (texto === null) return null;
   let env = null;
@@ -188,13 +244,17 @@ function lerEnvelope() {
     }
     throw new ErroCofre('cofre-quebrado');
   }
-  return env;
+  return { env, texto };
+}
+
+function exigirEnvelopeComTexto() {
+  const lido = lerEnvelopeComTexto();
+  if (lido === null) throw new ErroCofre('cofre-inexistente');
+  return lido;
 }
 
 function exigirEnvelope() {
-  const env = lerEnvelope();
-  if (env === null) throw new ErroCofre('cofre-inexistente');
-  return env;
+  return exigirEnvelopeComTexto().env;
 }
 
 // Existe um cofre guardado? Responde 'nenhum', 'ok' ou 'quebrado'.
@@ -245,7 +305,7 @@ function restoSemFreio() {
 // Por fim varre qualquer outra chave com o prefixo e confere que não sobrou nenhuma.
 // Nunca mostra, registra nem repassa o erro original.
 export function apagarTerapia() {
-  if (chaveAberta !== null) return { ok: false, motivo: 'aberto' };
+  if (aberto !== null) return { ok: false, motivo: 'aberto' };
   try {
     for (const chave of [CHAVE_TERAPIA_QUEBRADA, CHAVE_TERAPIA, CHAVE_FREIO]) {
       localStorage.removeItem(chave);
@@ -285,7 +345,8 @@ async function gravarEnvelope(env, verificar, textoBase) {
     }
     throw new ErroCofre('falha-gravar');
   }
-  return chaveVerificada;
+  // Devolve também o texto gravado: a aba guarda isso como "o que eu sei do disco".
+  return { chave: chaveVerificada, texto };
 }
 
 // ---------- Conferir segredos ----------
@@ -326,7 +387,8 @@ async function conferirDados(env, chave) {
 export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
   if (lerEnvelope() !== null) throw new ErroCofre('cofre-ja-existe');
   // Resto de uma terapia apagada pela metade (cópia, freio): nunca criar por cima.
-  if (restoSemFreio().length > 0) throw new ErroCofre('cofre-ja-existe');
+  // Aqui NÃO há cofre de verdade, então o recado certo é "sobrou resto", não "já existe".
+  if (restoSemFreio().length > 0) throw new ErroCofre('cofre-resto');
   if (!objetoSimples(dados)) throw new ErroCofre('dados-invalidos');
   const codigoNorm = normalizarCodigo(codigo);
   if (!pinValido(pin, tipo)) throw new ErroCofre('pin-invalido');
@@ -348,29 +410,37 @@ export async function criarCofre({ pin, tipo = 'pin6', codigo, dados = {} }) {
     dados: cifrados,
   };
   // Só grava se o PIN realmente abrir o envelope novo.
-  chaveAberta = await gravarEnvelope(env, async (e) => {
+  const gravado = await gravarEnvelope(env, async (e) => {
     const chave = await abrirFechadura(e, 'pin', pin, false);
     await conferirDados(e, chave);
     return chave;
   }, null); // null: ainda não havia nada guardado
+  aberto = { chave: gravado.chave, texto: gravado.texto, fechaduras: fechadurasDe(env) };
   // O freio de uma terapia anterior não passa para a nova (A1): sai junto com a criação.
   try { localStorage.removeItem(CHAVE_FREIO); } catch { /* seguimos */ }
 }
 
 // Abre o cofre com o PIN. Se errar, lança ErroCofre('segredo-errado') e nada muda.
 export async function abrirComPin(pin) {
-  const env = exigirEnvelope();
+  const { env, texto } = exigirEnvelopeComTexto();
   const chave = await abrirFechadura(env, 'pin', String(pin), false);
   await conferirDados(env, chave);
-  chaveAberta = chave;
+  concluirAbertura(env, texto, chave);
+}
+
+// Depois da espera da derivação, relê o disco: se mudou enquanto esperávamos (outra aba apagou,
+// restaurou ou trocou o PIN), NÃO abre. Sem "await" entre a conferência e o "aberto = ...".
+function concluirAbertura(env, texto, chave) {
+  if (localStorage.getItem(CHAVE_TERAPIA) !== texto) throw new ErroCofre('cofre-mudou');
+  aberto = { chave, texto, fechaduras: fechadurasDe(env) };
 }
 
 // Abre o cofre com o código de recuperação.
 export async function abrirComCodigo(codigo) {
-  const env = exigirEnvelope();
+  const { env, texto } = exigirEnvelopeComTexto();
   const chave = await abrirFechadura(env, 'recuperacao', normalizarCodigo(codigo), false);
   await conferirDados(env, chave);
-  chaveAberta = chave;
+  concluirAbertura(env, texto, chave);
 }
 
 // Cópia da terapia (E2-F3-H2): entrega o envelope guardado, SÓ com a terapia aberta.
@@ -380,6 +450,10 @@ export async function abrirComCodigo(codigo) {
 // Não decifra nada e não devolve chave: o envelope já é só texto embaralhado.
 export function lerEnvelopeParaCopia() {
   if (!estaAberto()) throw new ErroCofre('cofre-trancado');
+  const situacao = situacaoDoAberto();
+  if (situacao === 'outro') { trancar(); throw new ErroCofre('cofre-mudou'); }
+  // 'dados': outra aba gravou com a mesma chave; a cópia sai com o texto mais novo, mas esta aba
+  // NÃO passa a "conhecer" esse texto (só lerDados faz isso): assim não grava por cima sem ler.
   return exigirEnvelope();
 }
 
@@ -390,34 +464,53 @@ export function tipoDoPin() {
 }
 
 // Lê os dados da terapia (o cofre precisa estar aberto).
+// Se outra aba só gravou dados (mesma chave), lê o texto novo e passa a conhecê-lo.
 export async function lerDados() {
   if (!estaAberto()) throw new ErroCofre('cofre-trancado');
-  const env = exigirEnvelope();
+  const sessao = aberto;
+  if (situacaoDoAberto() === 'outro') { trancar(); throw new ErroCofre('cofre-mudou'); }
+  const textoLido = localStorage.getItem(CHAVE_TERAPIA);
+  const env = envelopeDoTexto(textoLido);
+  if (env === null) { trancar(); throw new ErroCofre('cofre-mudou'); }
   let texto;
   try {
-    texto = await decifrar(chaveAberta, env.dados);
+    texto = await decifrar(sessao.chave, env.dados);
   } catch {
     throw new ErroCofre('cofre-quebrado');
   }
+  let dados;
   try {
-    return JSON.parse(texto);
+    dados = JSON.parse(texto);
   } catch {
     throw new ErroCofre('cofre-quebrado');
   }
+  // Agora esta aba conhece o texto que leu (só se ainda for a mesma sessão).
+  if (aberto === sessao) sessao.texto = textoLido;
+  return dados;
 }
 
 // Grava os dados da terapia (o cofre precisa estar aberto). IV novo a cada gravação.
+// A base é o que ESTA aba sabe (aberto.texto), nunca "o que está no disco agora".
 export async function gravarDados(dados) {
   if (!estaAberto()) throw new ErroCofre('cofre-trancado');
   if (!objetoSimples(dados)) throw new ErroCofre('dados-invalidos');
-  const env = exigirEnvelope();
-  const base = localStorage.getItem(CHAVE_TERAPIA); // texto de onde partimos
-  const novo = { ...env, dados: await cifrar(chaveAberta, JSON.stringify(dados)) };
-  const chave = chaveAberta;
-  await gravarEnvelope(novo, async (e) => {
-    await conferirDados(e, chave); // confirma que o novo abre antes de trocar
-    return chave;
-  }, base);
+  const sessao = aberto;
+  const situacao = situacaoDoAberto();
+  if (situacao === 'outro') { trancar(); throw new ErroCofre('cofre-mudou'); }
+  // Outra aba gravou dados no meio: não sobrescreve em silêncio; quem chama precisa ler de novo com lerDados antes de gravar.
+  if (situacao === 'dados') throw new ErroCofre('conflito-gravacao');
+  const env = envelopeDoTexto(sessao.texto);
+  if (env === null) { trancar(); throw new ErroCofre('cofre-mudou'); }
+  try {
+    const novo = { ...env, dados: await cifrar(sessao.chave, JSON.stringify(dados)) };
+    const gravado = await gravarEnvelope(novo, async (e) => {
+      await conferirDados(e, sessao.chave); // confirma que o novo abre antes de trocar
+      return sessao.chave;
+    }, sessao.texto);
+    if (aberto === sessao) sessao.texto = gravado.texto;
+  } catch (erro) {
+    throw tratarConflito(erro, sessao);
+  }
 }
 
 // Troca a fechadura de "papel" por outra com segredo novo, usando uma cópia
@@ -427,21 +520,38 @@ async function reembrulhar(env, base, chaveExtraivel, papel, segredoNovo, tipo) 
   const fechadura = papel === 'pin' ? { tipo, ...nova } : nova;
   const novoEnv = { ...env, [papel]: fechadura };
   // Só grava se o segredo novo realmente abrir o envelope novo.
-  const chave = await gravarEnvelope(novoEnv, async (e) => {
+  const gravado = await gravarEnvelope(novoEnv, async (e) => {
     const c = await abrirFechadura(e, papel, segredoNovo, false);
     await conferirDados(e, c);
     return c;
   }, base);
-  return chave;
+  return { chave: gravado.chave, texto: gravado.texto, fechaduras: fechadurasDe(novoEnv) };
 }
 
 // Troca o PIN. Exige o PIN atual. Os dados NÃO são recifrados (só a chave é reembrulhada).
 export async function trocarPin(pinAtual, pinNovo, tipoNovo = 'pin6') {
-  const env = exigirEnvelope();
+  const { env, texto: base } = exigirEnvelopeComTexto(); // UMA leitura: envelope e base juntos
   if (!pinValido(pinNovo, tipoNovo)) throw new ErroCofre('pin-invalido');
-  const base = localStorage.getItem(CHAVE_TERAPIA); // texto de onde partimos
-  const copia = await abrirFechadura(env, 'pin', String(pinAtual), true);
-  chaveAberta = await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo);
+  const sessao = aberto;
+  try {
+    const copia = await abrirFechadura(env, 'pin', String(pinAtual), true);
+    adotar(sessao, base, await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo));
+  } catch (erro) {
+    throw tratarConflito(erro, sessao);
+  }
+}
+
+// Depois de trocar uma fechadura, decide o que esta aba passa a ser:
+//  - não estava aberta (sessao nula, ex.: "esqueci o PIN"): abre com o envelope novo;
+//  - estava aberta e conhecia o texto de onde partimos: passa a conhecer o novo;
+//  - estava aberta mas defasada (outra aba só gravou dados): NÃO adota o texto novo (senão gravaria
+//    por cima sem ler); tranca, e ela entra de novo com o PIN;
+//  - trancou durante a espera: não reabre.
+function adotar(sessao, base, novo) {
+  if (sessao === null) { aberto = novo; return; }
+  if (aberto !== sessao) return;
+  if (sessao.texto === base) aberto = novo;
+  else trancar();
 }
 
 // Troca o código de recuperação. Exige o PIN atual.
@@ -449,27 +559,45 @@ export async function trocarPin(pinAtual, pinNovo, tipoNovo = 'pin6') {
 // ANTIGO, porque a chave dos dados é a mesma. Girar a chave dos dados fica para
 // a história da cópia/nuvem; a tela deve avisar isso.
 export async function trocarCodigo(pinAtual, codigoNovo) {
-  const env = exigirEnvelope();
+  const { env, texto: base } = exigirEnvelopeComTexto();
   const codigoNorm = normalizarCodigo(codigoNovo);
   if (!codigoValido(codigoNorm)) throw new ErroCofre('codigo-invalido');
-  const base = localStorage.getItem(CHAVE_TERAPIA);
-  const copia = await abrirFechadura(env, 'pin', String(pinAtual), true);
-  await reembrulhar(env, base, copia, 'recuperacao', codigoNorm);
+  const sessao = aberto;
+  try {
+    const copia = await abrirFechadura(env, 'pin', String(pinAtual), true);
+    const novo = await reembrulhar(env, base, copia, 'recuperacao', codigoNorm);
+    // Se esta aba estava aberta neste mesmo cofre, passa a conhecer o envelope novo
+    // (senão ela mesma se trancaria na próxima gravação).
+    if (sessao !== null && aberto === sessao) {
+      if (sessao.texto === base) {
+        sessao.texto = novo.texto;
+        sessao.fechaduras = novo.fechaduras;
+      } else {
+        trancar(); // defasada (outra aba gravou dados): entra de novo com o PIN
+      }
+    }
+  } catch (erro) {
+    throw tratarConflito(erro, sessao);
+  }
 }
 
 // "Esqueci o PIN": abre com o código e cria uma fechadura de PIN nova. Deixa aberto.
 export async function redefinirPinComCodigo(codigo, pinNovo, tipoNovo = 'pin6') {
-  const env = exigirEnvelope();
+  const { env, texto: base } = exigirEnvelopeComTexto();
   if (!pinValido(pinNovo, tipoNovo)) throw new ErroCofre('pin-invalido');
-  const base = localStorage.getItem(CHAVE_TERAPIA);
-  const copia = await abrirFechadura(env, 'recuperacao', normalizarCodigo(codigo), true);
-  chaveAberta = await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo);
+  const sessao = aberto;
+  try {
+    const copia = await abrirFechadura(env, 'recuperacao', normalizarCodigo(codigo), true);
+    adotar(sessao, base, await reembrulhar(env, base, copia, 'pin', pinNovo, tipoNovo));
+  } catch (erro) {
+    throw tratarConflito(erro, sessao);
+  }
 }
 
 // ---------- Restaurar a cópia da terapia (E2-F3-H2, parte 2) ----------
 
 // Passo "testar a abertura": confere que o CÓDIGO abre a cópia (fechadura e dados), SEM gravar nada
-// e SEM abrir o cofre (chaveAberta não muda). O freio e a mensagem ficam com quem chama.
+// e SEM abrir o cofre (aberto não muda). O freio e a mensagem ficam com quem chama.
 // Lança ErroCofre: 'dados-invalidos' (cópia fora do formato), 'codigo-invalido', 'segredo-errado'
 // (código errado: o único que conta no freio) ou 'cofre-quebrado' (o código abriu, mas os dados não).
 export async function conferirCopiaComCodigo(copia, codigo) {
@@ -478,6 +606,15 @@ export async function conferirCopiaComCodigo(copia, codigo) {
   if (!codigoValido(codigoNorm)) throw new ErroCofre('codigo-invalido');
   const chave = await abrirFechadura(copia, 'recuperacao', codigoNorm, false);
   await conferirDados(copia, chave);
+}
+
+// Remove uma chave; se falhar, tenta mais uma vez; se falhar de novo, segue (risco aceito: o apagar limpa).
+function removerComUmaRepeticao(chave) {
+  try {
+    localStorage.removeItem(chave);
+  } catch {
+    try { localStorage.removeItem(chave); } catch { /* seguimos */ }
+  }
 }
 
 // ÚNICA porta para restaurar. Troca a terapia deste aparelho (se houver, boa ou quebrada) pela da
@@ -490,7 +627,7 @@ export async function conferirCopiaComCodigo(copia, codigo) {
 //  4) só depois do sucesso removemos a cópia 'terapia-quebrada' e o freio (se o remove falhar,
 //     seguimos: o pior é sobrar a cópia quebrada, que o "apagar" limpa).
 export async function restaurarCopia(copia, codigo, pinNovo, tipoNovo = 'pin6') {
-  if (chaveAberta !== null) throw new ErroCofre('cofre-aberto');
+  if (aberto !== null) throw new ErroCofre('cofre-aberto');
   if (!copiaValida(copia)) throw new ErroCofre('dados-invalidos');
   if (!pinValido(pinNovo, tipoNovo)) throw new ErroCofre('pin-invalido');
   const codigoNorm = normalizarCodigo(codigo);
@@ -505,7 +642,7 @@ export async function restaurarCopia(copia, codigo, pinNovo, tipoNovo = 'pin6') 
     recuperacao: { ...copia.recuperacao },
     dados: { ...copia.dados },
   };
-  const chave = await gravarEnvelope(env, async (e) => {
+  const gravado = await gravarEnvelope(env, async (e) => {
     const c = await abrirFechadura(e, 'pin', pinNovo, false);
     await conferirDados(e, c);
     // O código da cópia também precisa abrir o envelope novo (ele é a chave de recuperação).
@@ -513,8 +650,8 @@ export async function restaurarCopia(copia, codigo, pinNovo, tipoNovo = 'pin6') 
     await conferirDados(e, porCodigo);
     return c;
   }, base);
-  chaveAberta = chave;
-  for (const k of [CHAVE_TERAPIA_QUEBRADA, CHAVE_FREIO]) {
-    try { localStorage.removeItem(k); } catch { /* seguimos */ }
-  }
+  aberto = { chave: gravado.chave, texto: gravado.texto, fechaduras: fechadurasDe(env) };
+  // Nenhuma cópia do envelope substituído fica no aparelho (D71): o antigo só viveu na memória.
+  // Se o remove falhar, tenta mais uma vez; se falhar de novo, seguimos (o "apagar" limpa).
+  for (const k of [CHAVE_TERAPIA_QUEBRADA, CHAVE_FREIO]) removerComUmaRepeticao(k);
 }

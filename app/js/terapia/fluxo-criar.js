@@ -47,6 +47,8 @@ export function criarFluxo({ criarCofre, gerarCodigo = gerarCodigoPadrao, tranca
         passo = 'inicio';
         return { ok: false, motivo: 'ja-existe' };
       }
+      // 'cofre-resto' (sobrou resto de uma terapia apagada) cai aqui de propósito: é falha, e a tela
+      // redesenha mostrando o caminho de apagar (estadoDoCofre vira 'quebrado').
       // Mensagem fixa: o erro original nunca é repassado nem registrado.
       if (passo === 'criando') passo = 'falha';
       return { ok: false, motivo: 'falha' };

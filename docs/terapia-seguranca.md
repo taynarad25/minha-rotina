@@ -166,3 +166,5 @@ PBKDF2 600 mil (aceitar 300 mil mínimo?); AAD e IV novos; CD não extraível em
 2. Opção A, com a prova de digitar o código de volta. B está vetada.
 3. Opção A (nada, só o cadeado). B só valeria com aceite explícito e registrado da PO de que a data da sessão fica fora do cofre; não recomendado.
 4. 6 dígitos agora, com a "senha mais longa" garantida pelo desenho (exigência 12). Explicar que o PIN protege contra quem mexe no app, não contra quem copia os arquivos do navegador.
+
+- E2-F2-H6 (D68 a D71): o cofre aberto lembra, só na memória, o texto do envelope e as fechaduras de quando abriu. Gravar, ler, baixar e abrir conferem isso no disco; se o cofre virou outro (outra aba apagou, restaurou ou trocou PIN ou código), a aba tranca sem apagar nada. Restaurar por cima não deixa cópia do envelope antigo no armazenamento. O padrão de voltas do PBKDF2 continua 600.000 (decisão de medir fica na E2-F2-H8).
