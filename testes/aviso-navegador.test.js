@@ -52,7 +52,7 @@ test('o texto está escrito uma vez só (na constante) e é usado nos 3 lugares'
   assert.ok(pronta.includes('Sua terapia agora está protegida por PIN e criptografia no aparelho. Entre com o PIN para baixar uma cópia.'));
   // Terapia aberta: depois da faixa de PIN novo, acima de "Trancar agora".
   assert.match(ENTRAR, /criarAvisoNavegador\('aviso-navegador'\)/);
-  assert.match(ENTRAR, /caixa\.append\(h1, texto, avisoNavegador, baixar\.faixa, baixar\.botao, trancar, ir\)/);
+  assert.match(ENTRAR, /caixa\.append\(h1, texto, avisoNavegador, baixar\.faixa, baixar\.botao, trocarPin, trancar, ir\)/);
   const posFaixa = ENTRAR.indexOf('caixa.append(faixa)');
   const posAviso = ENTRAR.indexOf('caixa.append(h1, texto, avisoNavegador');
   assert.notEqual(posFaixa, -1, 'faixa de PIN novo não encontrada em terapia-entrar.js');

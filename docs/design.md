@@ -698,6 +698,8 @@ O cofre só confere o PIN atual ao gravar. Por isso o erro "Esse PIN não confer
 
 **7. TrocarPinSucesso** (a terapia continua aberta). TerapiaDestrancada com **faixa no topo** (#F1F4F0, ✓, `role="status"`, lida pelo leitor de tela): título 16px/700 "PIN trocado. Sua terapia continua aberta." e 16px: "Seu código de recuperação continua o mesmo." Sem confete, sem prometer código novo (é a E2-F7-H1). Foco inicial: a faixa; depois Tab em "Baixar cópia da terapia". A faixa fica até ela trancar ou sair da aba. O bloqueio por tempo continua.
 
+**8b. TrocarPinNaoTrocou** (o cofre trancou ANTES de gravar). Nada foi trocado. Tela do PIN com faixa de cadeado: "A terapia foi trancada antes de trocar o PIN. Seu PIN continua o mesmo. Digite-o para entrar." (recado `pin-nao-trocado`).
+
 **8. TrocarPinSucessoTrancou** (aba defasada, cofre trancou no meio ou ela escondeu o app durante "Aguarde..."). O PIN novo valeu. A tela vai à do PIN (TerapiaEntrar) com faixa ✓ `role="status"`: "PIN trocado. Entre com o PIN novo." Foco no campo do PIN. Nunca mostra terapia aberta por trás.
 
 **9. Guarda-voltar** (sem quadro próprio, descrito abaixo).

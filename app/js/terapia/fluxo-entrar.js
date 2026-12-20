@@ -30,6 +30,7 @@
 // O cofre vem de fora (injetado) para o teste poder usar o de verdade ou um de mentira.
 import { validarPin } from './pin-regras.js';
 import { criarBloqueioTempo } from './bloqueio-tempo.js';
+import { ehSegredoErrado } from './erro-cofre.js';
 
 // ---------- Textos fixos ----------
 export const MENSAGENS_ENTRAR = {
@@ -37,6 +38,8 @@ export const MENSAGENS_ENTRAR = {
   inesperado: 'Não foi possível abrir agora. Tente de novo.',
   trancada: 'A terapia foi trancada.',
   'trancada-apoio': 'Ela tranca sozinha depois de um tempo sem usar ou quando você fica um tempo fora do app. Digite o PIN para entrar.',
+  // Trancou antes de gravar a troca do PIN (E2-F2-H4): nada foi trocado.
+  'pin-nao-trocado': 'A terapia foi trancada antes de trocar o PIN. Seu PIN continua o mesmo. Digite-o para entrar.',
   'trancada-sem-salvar': 'A terapia foi trancada. Parte do que você escreveu pode não ter sido salva.',
   'ja-existe':
     'Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos.',
@@ -67,8 +70,9 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
   const bloqueio = criarBloqueioTempo({ ...relogio, aoVencer: () => trancarPorTempo() });
   let estado = 'trancada';
   // Faixa de recado. Na tela do PIN:
-  //   'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | 'copia-escondeu'.
-  // Na terapia aberta: 'pin-novo' (E2-F2-H3) e 'copia-restaurada' (E2-F3-H2).
+  //   'trancada' | 'trancada-sem-salvar' | 'ja-existe' | 'pin-novo-escondeu' | 'copia-escondeu' | 'pin-nao-trocado'.
+  // Na terapia aberta: 'pin-novo' (E2-F2-H3), 'copia-restaurada' (E2-F3-H2) e 'pin-trocado' (E2-F2-H4).
+  // Na tela do PIN também: 'pin-trocado-trancou' (a terapia trancou no meio da troca do PIN).
   let recado = null;
   let ocupado = false;      // uma abertura ou um trancar está em andamento (sem clique duplo)
   let diaRestaurado = null; // AAAA-MM-DD da cópia restaurada (só para a faixa de sucesso; não é segredo)
@@ -157,7 +161,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
         estado = 'trancada';
         // Só o ErroCofre "segredo-errado" é PIN errado. Todo o resto (TypeError, cofre
         // quebrado, falta de memória...) vira a mesma mensagem fixa, sem detalhe.
-        if (erro && erro.name === 'ErroCofre' && erro.codigo === 'segredo-errado') {
+        if (ehSegredoErrado(erro)) {
           if (freio) freio.aoErrar();
           return { ok: false, motivo: 'incorreto' };
         }
@@ -232,6 +236,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       if (!estaAberta()) return;
       if (recado === 'pin-novo') recado = null; // a faixa do PIN novo vale só enquanto está na tela
       if (recado === 'copia-restaurada') recado = null; // idem a da cópia restaurada
+      if (recado === 'pin-trocado') recado = null; // idem a do PIN trocado
       voltouNoMeio = false; // começa limpo: só vale um "voltei" que chegar durante ESTA gravação
       bloqueio.saiu();
       const eraFalha = estado === 'falha-gravacao';
@@ -334,6 +339,25 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       diaRestaurado = dia;
       bloqueio.iniciar(); // começa a contar os 10 minutos parada
       return { ok: true, escondeu: false };
+    },
+
+    // Depois de GRAVAR o PIN novo na terapia ABERTA (E2-F2-H4): o PIN novo já vale e o freio já foi zerado
+    // pelo fluxo. Se o cofre trancou no meio, se ela escondeu o app ou se a terapia já não está aberta
+    // aqui, a terapia NÃO fica aberta por trás: tranca e a tela do PIN diz "PIN trocado. Entre com o PIN novo.".
+    // Senão a terapia continua aberta, com a faixa "PIN trocado. Sua terapia continua aberta.".
+    aposTrocarPin({ escondeu = false, trancou = false } = {}) {
+      if (escondeu || trancou || !estaAberta() || !cofre.estaAberto()) {
+        trancarDeVez('pin-trocado-trancou');
+        return { ok: true, trancou: true };
+      }
+      recado = 'pin-trocado';
+      return { ok: true, trancou: false };
+    },
+
+    // A terapia trancou ANTES de gravar a troca do PIN: nada foi trocado, o PIN antigo continua valendo.
+    aposTrocarNaoGravou() {
+      trancarDeVez('pin-nao-trocado');
+      return { ok: true };
     },
 
     // "Esqueci o PIN": a tela do código e dos passos do PIN novo (fluxo-esqueci.js).

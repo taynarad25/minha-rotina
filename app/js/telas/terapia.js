@@ -16,6 +16,7 @@ import { criarEntrada } from '../terapia/fluxo-entrar.js';
 import { criarFluxoEsqueci } from '../terapia/fluxo-esqueci.js';
 import { criarFluxoApagar, TEXTOS_APAGAR } from '../terapia/fluxo-apagar.js';
 import { criarFluxoCopia, TEXTOS_RESTAURAR } from '../terapia/fluxo-copia.js';
+import { criarFluxoTrocarPin } from '../terapia/fluxo-trocar-pin.js';
 import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
 import { criarFreioDoAparelho } from '../terapia/freio.js';
 import * as cofre from '../terapia/cofre.js';
@@ -26,6 +27,7 @@ import { criarTelasEntrar } from './terapia-entrar.js';
 import { criarTelasApagar } from './terapia-apagar.js';
 import { criarTelasEsqueci } from './terapia-esqueci.js';
 import { criarTelasCopia } from './terapia-copia.js';
+import { criarTelasTrocarPin } from './terapia-trocar-pin.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarVoltar, criarRegiaoAviso, criarCampoPin,
   ICONE_AVISO, ICONE_CHECK, MS_ABRINDO,
@@ -84,9 +86,12 @@ export function criarTela({ irParaDia } = {}) {
     cofre, freio, aoGravar: (o) => entrada.aposRestaurar(o),
     aoExpirar: () => desenhar(document.visibilityState !== 'hidden', true),
   });
+  // "Trocar o PIN" (E2-F2-H4): com a terapia aberta, PIN atual, PIN novo e repetir. Usa o MESMO freio.
+  // Só depois de GRAVAR a entrada decide: terapia aberta com faixa, ou tela do PIN se trancou no meio.
+  const trocar = criarFluxoTrocarPin({ cofre, freio, aoGravar: (o) => entrada.aposTrocarPin(o) });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
-    secao, entrada, apagar, copia, irParaDia,
+    secao, entrada, apagar, copia, trocar, irParaDia,
     redesenhar: (focar) => desenhar(focar),
   });
   const telasEsqueci = criarTelasEsqueci({
@@ -96,6 +101,11 @@ export function criarTela({ irParaDia } = {}) {
   const telasApagar = criarTelasApagar({ secao, apagar, copia, redesenhar: (focar) => desenhar(focar) });
   const telasCopia = criarTelasCopia({
     secao, entrada, copia, criarEspera: telasEntrar.criarEspera,
+    redesenhar: (focar) => desenhar(focar),
+  });
+  const telasTrocar = criarTelasTrocarPin({
+    secao, entrada, trocar, criarEspera: telasEntrar.criarEspera,
+    focarBotaoTrocar: () => telasEntrar.focarBotaoTrocar(),
     redesenhar: (focar) => desenhar(focar),
   });
   // Botão Voltar do Android nos passos do código e da conferência (E2-F2-H2): abre a pergunta.
@@ -413,11 +423,16 @@ export function criarTela({ irParaDia } = {}) {
     // Defesa: com a terapia aberta o apagar nunca fica na tela.
     if (apagar.estaAtivo() && cofre.estaAberto()) apagar.sair();
     if (copia.estaAtivo() && cofre.estaAberto()) copia.cancelar(); // idem para restaurar a cópia
+    // "Trocar o PIN" só existe com a terapia aberta. Se o tempo trancou (ou ela saiu), descarta tudo.
+    // Gravando: o fluxo termina e a entrada decide (aposTrocarPin tranca e mostra a tela do PIN).
+    if (trocar.estaAtivo() && !(entrada.obterEstado() === 'aberta' && cofre.estaAberto())) trocar.aoEsconder();
     const emCopia = copia.estaAtivo(); // fluxo de restaurar uma cópia ativo (vale mais que o apagar por baixo)
     const emApagar = !emCopia && apagar.estaAtivo(); // fluxo de apagar ativo
     // "Esqueci o PIN" também fica sem barra de abas (como o apagar).
     const emEsqueci = !emApagar && entrada.obterEstado() === 'esqueci' && !cofre.estaAberto();
-    const cheia = emCopia || emApagar || emEsqueci || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
+    // "Trocar o PIN" também fica sem barra de abas e usa a MESMA guarda do Voltar do Android (uma só).
+    const emTrocar = !emCopia && !emApagar && trocar.estaAtivo() && entrada.obterEstado() === 'aberta' && cofre.estaAberto();
+    const cheia = emCopia || emApagar || emEsqueci || emTrocar || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
     if (cheia) guarda.ligar(); else guarda.desligar();
@@ -426,6 +441,7 @@ export function criarTela({ irParaDia } = {}) {
     let alvo;
     if (emCopia) alvo = telasCopia.desenhar();
     else if (emApagar) alvo = telasApagar.desenhar();
+    else if (emTrocar) alvo = telasTrocar.desenhar();
     else if (passo === 'explicacao') alvo = desenharExplicacao();
     else if (passo === 'pin') alvo = desenharPin(false);
     else if (passo === 'confirmar') alvo = desenharPin(true);
@@ -452,6 +468,8 @@ export function criarTela({ irParaDia } = {}) {
     if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
     // "Esqueci o PIN": recua um passo (PIN novo volta ao código e o descarta); durante "Aguarde..." nada.
     if (entrada.obterEstado() === 'esqueci') { telasEsqueci.voltarUmPasso(); return; }
+    // "Trocar o PIN": recua um passo (PIN novo volta ao atual e o descarta); durante "Aguarde..." nada.
+    if (trocar.estaAtivo()) { telasTrocar.voltarUmPasso(); return; }
     // Pergunta já aberta + Voltar de novo = fecha a pergunta e continua no passo.
     if (folhaAberta) { folhaAberta.fechar('cancelou'); return; }
     const passo = fluxo.obterPasso();
@@ -470,6 +488,7 @@ export function criarTela({ irParaDia } = {}) {
     if (copia.estaAtivo()) { telasCopia.voltarTeclado(); return; }
     if (apagar.estaAtivo()) { if (apagar.voltar() !== null) desenhar(true); return; }
     if (entrada.obterEstado() === 'esqueci') { telasEsqueci.voltarUmPasso(); return; }
+    if (trocar.estaAtivo()) { telasTrocar.voltarUmPasso(); return; }
     if (!fluxo.estaAtivo()) return;
     const passo = fluxo.obterPasso();
     if (passo === 'explicacao') sairDoFluxo();
@@ -494,6 +513,9 @@ export function criarTela({ irParaDia } = {}) {
     // "Esqueci o PIN": esconder o app descarta código, PIN novo e confirmação e volta ao PIN.
     // Se estiver conferindo ou gravando, o fluxo termina e depois descarta ou tranca sozinho.
     descartarEsqueci();
+    // "Trocar o PIN": esconder o app descarta PIN atual, novo e confirmação e volta à terapia aberta
+    // (que também sai da tela). Se estiver gravando, o fluxo termina, o PIN novo vale e a terapia tranca.
+    if (trocar.estaAtivo() && trocar.aoEsconder() === 'descartou') desenhar(false);
     // Se o cofre está sendo criado (ocupada), não cancela: igual ao aoSair.
     if (ocupada) return;
     // Apagar: o que foi digitado some e volta ao passo 1 (nada fica guardado).
@@ -582,6 +604,7 @@ export function criarTela({ irParaDia } = {}) {
   secao.aoSair = () => {
     if (ocupada) return; // a gravação já começou (o código já foi conferido)
     fluxo.cancelar();
+    trocar.aoEsconder(); // trocar o PIN: descarta PIN atual, novo e confirmação (gravando: termina e tranca)
     copia.sair(); // restaurar a cópia: descarta arquivo, código e PIN novo (conferindo ou gravando: termina e descarta)
     apagar.reiniciar();
     if (entrada.obterEstado() === 'esqueci') {
