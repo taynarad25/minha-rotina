@@ -24,6 +24,7 @@
 // O cofre e o freio vêm de fora (injetados) para o teste usar o de verdade ou um de mentira.
 import { normalizarCodigo, codigoValido } from './recuperacao.js';
 import { validarPin as validarPinPadrao, TAMANHO_PIN } from './pin-regras.js';
+import { ehSegredoErrado } from './erro-cofre.js';
 
 // ---------- Textos fixos (todos aqui, num lugar só; sem culpa e sem susto) ----------
 export const TEXTOS_ESQUECI = {
@@ -65,11 +66,6 @@ export const TEMPO_PARADA_ESQUECI_MS = 2 * 60 * 1000;
 
 // Tamanho máximo digitado no campo do código (folga para os hífens e espaços).
 export const MAXIMO_DIGITADO_CODIGO = 40;
-
-// Só o erro "segredo errado" do cofre é código errado de verdade.
-function ehSegredoErrado(erro) {
-  return !!erro && erro.name === 'ErroCofre' && erro.codigo === 'segredo-errado';
-}
 
 // "cofre" precisa ter: abrirComCodigo, redefinirPinComCodigo, trancar.
 // "freio" (freio.js): podeTentar, aoErrar. Obrigatório (é o freio compartilhado com o PIN).

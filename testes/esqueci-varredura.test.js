@@ -73,7 +73,8 @@ test('o fluxo nunca repassa o erro do cofre, só motivos fixos; o freio vem ante
   assert.ok(trecho.indexOf('codigoValido(normalizado)') < trecho.indexOf('cofre.abrirComCodigo'), 'forma errada nem vai ao cofre');
   // Só segredo-errado conta.
   assert.equal((fluxo.match(/freio\.aoErrar\(\)/g) || []).length, 2, 'conferir e gravar');
-  assert.ok(fluxo.includes("erro.codigo === 'segredo-errado'"));
+  // (E2-F2-H4) a pergunta mora numa função só, em erro-cofre.js; aqui só se usa.
+  assert.ok(fluxo.includes("ehSegredoErrado(erro)") && fluxo.includes("from './erro-cofre.js'"));
   // Tranca logo depois de conferir; grava com a função única do cofre.
   const confere = fluxo.slice(fluxo.indexOf('async conferirCodigo'));
   assert.ok(confere.indexOf('await cofre.abrirComCodigo(') < confere.indexOf('cofre.trancar()'), 'abre e tranca em seguida');

@@ -22,6 +22,7 @@
 import { normalizarCodigo, codigoValido } from './recuperacao.js';
 import { validarPin as validarPinPadrao, TAMANHO_PIN } from './pin-regras.js';
 import { lerArquivoDaCopia } from './ler-copia.js';
+import { ehSegredoErrado } from './erro-cofre.js';
 
 // ---------- Textos fixos (todos aqui, num lugar só; sem culpa e sem susto) ----------
 export const TEXTOS_RESTAURAR = {
@@ -75,7 +76,8 @@ export const TEXTOS_RESTAURAR = {
   apoioConfirmar: 'Só para ter certeza.',
   rotuloConfirmar: 'Repita o PIN novo',
   restaurar: 'Restaurar a terapia',
-  // Falha ao gravar
+  // Falha ao gravar (título próprio, E2-F2-H4: antes reaproveitava o da tela de confirmar o PIN)
+  tituloFalha: 'Não foi possível restaurar a cópia',
   falha: 'Não consegui guardar a terapia. O que estava no aparelho continua como estava. Libere espaço e tente de novo.',
   tentarDeNovo: 'Tentar de novo',
   // Sucesso (faixa na terapia aberta) e variação "escondeu o app"
@@ -90,10 +92,6 @@ export const TEXTOS_RESTAURAR = {
 // Parada do código em diante: depois disso tudo é descartado (decisão do `seguranca`, como no Esqueci).
 export const TEMPO_PARADA_COPIA_MS = 2 * 60 * 1000;
 export const MAXIMO_DIGITADO_CODIGO_COPIA = 40;
-
-function ehSegredoErrado(erro) {
-  return !!erro && erro.name === 'ErroCofre' && erro.codigo === 'segredo-errado';
-}
 
 // "cofre" precisa ter: estaAberto, estadoDoCofre, conferirCopiaComCodigo, restaurarCopia, trancar.
 // "freio" (freio.js): podeTentar, aoErrar. Obrigatório (é o freio compartilhado com o PIN).

@@ -292,7 +292,7 @@ export function criarTelasCopia({ secao, entrada, copia, criarEspera, redesenhar
   // ---------- Falha ao gravar ----------
   function desenharFalha() {
     const topo = criarVoltar(voltarUmPasso);
-    const h1 = criarTitulo(TEXTOS_RESTAURAR.tituloConfirmar);
+    const h1 = criarTitulo(TEXTOS_RESTAURAR.tituloFalha);
     const regiao = criarRegiaoAviso('aviso-copia-falha');
     regiao.tabIndex = -1; // recebe o foco para o leitor de tela ler
     mostrarDepois(regiao, TEXTOS_RESTAURAR.falha, { forte: true });

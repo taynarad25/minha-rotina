@@ -30,6 +30,7 @@
 // O cofre vem de fora (injetado) para o teste poder usar o de verdade ou um de mentira.
 import { validarPin } from './pin-regras.js';
 import { criarBloqueioTempo } from './bloqueio-tempo.js';
+import { ehSegredoErrado } from './erro-cofre.js';
 
 // ---------- Textos fixos ----------
 export const MENSAGENS_ENTRAR = {
@@ -157,7 +158,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
         estado = 'trancada';
         // Só o ErroCofre "segredo-errado" é PIN errado. Todo o resto (TypeError, cofre
         // quebrado, falta de memória...) vira a mesma mensagem fixa, sem detalhe.
-        if (erro && erro.name === 'ErroCofre' && erro.codigo === 'segredo-errado') {
+        if (ehSegredoErrado(erro)) {
           if (freio) freio.aoErrar();
           return { ok: false, motivo: 'incorreto' };
         }
