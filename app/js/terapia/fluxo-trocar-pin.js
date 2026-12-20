@@ -106,6 +106,9 @@ export function criarFluxoTrocarPin({ cofre, freio, validarPin = validarPinPadra
       // Só o PIN atual errado conta no freio e leva a uma mensagem própria.
       if (ehSegredoErrado(erro)) {
         freio.aoErrar();
+        // Ela escondeu o app no meio: o erro conta, mas tudo é descartado e volta à terapia aberta
+        // (não ao passo 1 com recado pendente).
+        if (escondeuNoMeio) { zerar(); return { ok: false, motivo: 'escondido' }; }
         zerar();
         passo = 'atual';
         return { ok: false, motivo: 'incorreto' };

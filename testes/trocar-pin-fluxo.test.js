@@ -462,3 +462,23 @@ test('cofre trancado antes de gravar: a entrada mostra o recado "pin-nao-trocado
   await cofre.abrirComPin(PIN); // o PIN antigo continua valendo
   cofre.trancar();
 });
+
+// ---------- QA (passada do qa, PR 74) ----------
+
+test('QA: app escondido durante "Aguarde..." com PIN atual ERRADO: conta no freio, nada muda e volta à terapia aberta (sem recado pendente)', async () => {
+  const { trocar } = await montar();
+  const antes = falso.getItem('minhaRotina:terapia');
+  trocar.iniciar(); trocar.enviarAtual(OUTRO); trocar.enviarNovo(PIN_NOVO);
+  const p = trocar.enviarConfirmacao(PIN_NOVO);
+  assert.equal(trocar.aoEsconder(), 'ocupado');
+  const r = await p;
+  assert.deepEqual(r, { ok: false, motivo: 'escondido' }, 'volta à terapia aberta, não ao passo 1');
+  assert.equal(JSON.parse(falso.getItem(CHAVE_FREIO)).erros, 1, 'o erro conta no freio mesmo assim');
+  assert.equal(trocar.obterPasso(), 'nenhum');
+  assert.equal(trocar.estaAtivo(), false);
+  assert.equal(falso.getItem('minhaRotina:terapia'), antes, 'nada foi gravado');
+  assert.equal(cofre.estaAberto(), true);
+  cofre.trancar();
+  await cofre.abrirComPin(PIN); // o PIN antigo continua valendo
+  cofre.trancar();
+});
