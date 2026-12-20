@@ -264,6 +264,9 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
       setTimeout(() => {
         if (!faixa.isConnected) return;
         mostrarFaixaPronta(faixa, TEXTOS_TROCAR_PIN.sucesso, [TEXTOS_TROCAR_PIN.sucessoApoio]);
+        // Em tela pequena a página volta rolada para baixo (onde estava o botão "Trocar o PIN"):
+        // traz a faixa para a vista, senão ela fica acima da tela e a usuária não vê a confirmação.
+        faixa.scrollIntoView({ block: 'center' });
       }, 100);
       caixa.append(faixa);
       foco = faixa;

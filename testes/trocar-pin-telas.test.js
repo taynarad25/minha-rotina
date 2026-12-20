@@ -205,3 +205,10 @@ test('tela: trancou antes de gravar usa aposTrocarNaoGravou e a tela do PIN most
   assert.ok(m.includes("'pin-nao-trocado'") && m.includes("MENSAGENS_ENTRAR['pin-nao-trocado']"));
   assert.ok(!/cofre\.estaAberto\(\)/.test(fluxo.replace(/function cofreAberto[\s\S]*?\n}\n/, '')), 'só cofreAberto() pergunta ao cofre');
 });
+
+test('QA: a faixa "PIN trocado" é trazida para a vista (em tela pequena a página volta rolada para baixo)', () => {
+  const d = corpo(entrar, 'desenharDestrancada');
+  const ini = d.indexOf("criarRegiaoAviso('aviso-pin-trocado')");
+  const trecho = d.slice(ini, d.indexOf('caixa.append(faixa)', ini));
+  assert.ok(/faixa\.scrollIntoView\(\{ block: 'center' \}\)/.test(trecho));
+});
