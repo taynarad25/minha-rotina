@@ -125,7 +125,9 @@ export function criarFluxoTrocarPin({ cofre, freio, validarPin = validarPinPadra
     // O PIN novo JÁ foi gravado. Se avisar a terapia lançar erro, não dizemos "falha" (mentiria):
     // trancamos e pedimos para entrar com o PIN novo.
     try {
-      aoGravar({ escondeu, trancou });
+      const retorno = aoGravar({ escondeu, trancou });
+      // A terapia aberta pode decidir trancar por conta própria (ex.: a entrada já estava afastada).
+      if (retorno && retorno.trancou) trancou = true;
     } catch {
       try { cofre.trancar(); } catch { /* nada a fazer */ }
       return { ok: true, trancou: true };

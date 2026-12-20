@@ -9,6 +9,8 @@ const ARQUIVOS = [
   'js/telas/terapia.js', 'js/telas/terapia-ui.js', 'js/telas/terapia-entrar.js',
   'js/terapia/fluxo-criar.js', 'js/terapia/fluxo-entrar.js', 'js/terapia/pin-regras.js', 'js/terapia/guarda-voltar.js',
   'js/terapia/bloqueio-tempo.js',
+  // E2-F2-H4: trocar o PIN
+  'js/telas/terapia-trocar-pin.js', 'js/terapia/fluxo-trocar-pin.js', 'js/terapia/erro-cofre.js',
 ];
 // Só o guarda-voltar.js (Voltar do Android) mexe no histórico do navegador.
 const MEXE_NO_HISTORICO = ['js/terapia/guarda-voltar.js'];
