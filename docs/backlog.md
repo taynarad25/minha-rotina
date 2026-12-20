@@ -923,7 +923,7 @@ Para o `design` desenhar (só desta história):
 #### Voltar, Esc e esconder o app
 
 - [ ] Botão **Voltar do Android** (e o gesto) na tela de troca volta à terapia aberta sem trocar nada; nos passos seguintes recua um passo (PIN novo volta ao atual, **descartando o PIN novo**); durante "Aguarde..." não faz nada. Usa `guarda-voltar.js` sem ligar e desligar em seguida; tem teste. **Esc** faz o mesmo.
-- [ ] Esconder o app ou trocar de aba descarta tudo; como o bloqueio por tempo pode trancar a terapia, ao voltar vale o que o cofre disser (aberta: volta ao início da troca; trancada: tela do PIN).
+- [ ] Esconder o app ou trocar de aba descarta tudo; como o bloqueio por tempo pode trancar a terapia, ao voltar vale o que o cofre disser (aberta: volta à terapia aberta, sem faixa; trancada: tela do PIN).
 
 #### Texto
 

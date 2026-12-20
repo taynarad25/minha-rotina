@@ -52,6 +52,8 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
     } else if (r === 'copia-escondeu') {
       // Escondeu o app enquanto a cópia era gravada: o PIN novo vale, a terapia está trancada.
       regiao.mostrar(TEXTOS_RESTAURAR.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+    } else if (r === 'pin-nao-trocado') {
+      regiao.mostrar(MENSAGENS_ENTRAR['pin-nao-trocado'], { icone: ICONE_CADEADO });
     } else if (r === 'pin-trocado-trancou') {
       // A terapia trancou no meio da troca do PIN: o PIN novo vale, só falta entrar com ele.
       regiao.mostrar(TEXTOS_TROCAR_PIN.sucessoTrancou, { icone: ICONE_CHECK, classe: 'aviso-feito' });

@@ -197,3 +197,11 @@ test('guarda de verdade: os 4 passos da troca usam UMA entrada no histórico e o
   assert.deepEqual(avisos, ['voltou']);
   assert.equal(h.pilha.length, 2, 'a guarda recoloca a entrada, sem sair da aba');
 });
+
+test('tela: trancou antes de gravar usa aposTrocarNaoGravou e a tela do PIN mostra o recado novo', () => {
+  assert.ok(corpo(telaTrocar, 'tratarGravacao').includes('entrada.aposTrocarNaoGravou()'));
+  assert.ok(!/trancarJa/.test(telaTrocar));
+  const m = corpo(entrar, 'mostrarRecado');
+  assert.ok(m.includes("'pin-nao-trocado'") && m.includes("MENSAGENS_ENTRAR['pin-nao-trocado']"));
+  assert.ok(!/cofre\.estaAberto\(\)/.test(fluxo.replace(/function cofreAberto[\s\S]*?\n}\n/, '')), 'só cofreAberto() pergunta ao cofre');
+});

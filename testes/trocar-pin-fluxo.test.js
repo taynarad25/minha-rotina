@@ -447,3 +447,18 @@ test('uma cópia baixada ANTES da troca continua restaurando com o código (e cr
   cofre.trancar();
   await assert.rejects(() => cofre.abrirComPin(PIN_NOVO), { codigo: 'segredo-errado' });
 });
+
+test('cofre trancado antes de gravar: a entrada mostra o recado "pin-nao-trocado" (não "trancada-sem-salvar")', async () => {
+  const { entrada, trocar } = await montar();
+  trocar.iniciar(); trocar.enviarAtual(PIN); trocar.enviarNovo(PIN_NOVO);
+  cofre.trancar();
+  const r = await trocar.enviarConfirmacao(PIN_NOVO);
+  assert.equal(r.motivo, 'trancada');
+  entrada.aposTrocarNaoGravou(); // o que a tela faz
+  assert.equal(entrada.obterEstado(), 'trancada');
+  assert.equal(entrada.obterRecado(), 'pin-nao-trocado');
+  const { MENSAGENS_ENTRAR } = await import('../app/js/terapia/fluxo-entrar.js');
+  assert.equal(MENSAGENS_ENTRAR['pin-nao-trocado'], 'A terapia foi trancada antes de trocar o PIN. Seu PIN continua o mesmo. Digite-o para entrar.');
+  await cofre.abrirComPin(PIN); // o PIN antigo continua valendo
+  cofre.trancar();
+});

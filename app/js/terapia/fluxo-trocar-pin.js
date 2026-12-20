@@ -60,6 +60,11 @@ export const TEXTOS_TROCAR_PIN = {
   sucessoTrancou: 'PIN trocado. Entre com o PIN novo.',
 };
 
+// Pergunta se o cofre está aberto; se a pergunta falhar, vale "fechado" (o lado seguro).
+function cofreAberto(cofre) {
+  try { return !!cofre.estaAberto(); } catch { return false; }
+}
+
 // "cofre" precisa ter: estaAberto, tipoDoPin, trocarPin, trancar.
 // "freio" (freio.js): podeTentar, aoErrar, aoAcertar. Obrigatório (é o freio compartilhado).
 // "validarPin": a regra de PIN da criação (pin-regras.js), para não duplicar nada.
@@ -93,7 +98,7 @@ export function criarFluxoTrocarPin({ cofre, freio, validarPin = validarPinPadra
     const barrado = barradoPeloFreio();
     if (barrado) { zerar(); passo = 'atual'; return barrado; }
     // O cofre trancou antes de gravar (outra aba, tempo): nada foi gravado; a terapia não está mais aberta.
-    if (!cofre.estaAberto()) { zerar(); return { ok: false, motivo: 'trancada' }; }
+    if (!cofreAberto(cofre)) { zerar(); return { ok: false, motivo: 'trancada' }; }
     passo = 'salvando';
     try {
       await cofre.trocarPin(pinAtual, pinNovo, 'pin6');
@@ -108,9 +113,7 @@ export function criarFluxoTrocarPin({ cofre, freio, validarPin = validarPinPadra
       // Qualquer outra falha: nada ficou pela metade. O erro original nunca sai daqui.
       if (escondeuNoMeio) { zerar(); return { ok: false, motivo: 'escondido' }; }
       // O cofre trancou no meio (outra aba, tempo): não faz sentido "tentar de novo" com a terapia fechada.
-      let aberto = false;
-      try { aberto = cofre.estaAberto(); } catch { aberto = false; }
-      if (!aberto) { zerar(); return { ok: false, motivo: 'trancada' }; }
+      if (!cofreAberto(cofre)) { zerar(); return { ok: false, motivo: 'trancada' }; }
       passo = 'falha';
       return { ok: false, motivo: 'falha' };
     }
@@ -120,7 +123,7 @@ export function criarFluxoTrocarPin({ cofre, freio, validarPin = validarPinPadra
     // A tela CONFERE o cofre depois da troca: se trancou no meio (ou ela escondeu o app), o PIN novo
     // valeu, mas nunca mostramos a terapia aberta por trás.
     let trancou = escondeu;
-    try { if (!cofre.estaAberto()) trancou = true; } catch { trancou = true; }
+    if (!cofreAberto(cofre)) trancou = true;
     zerar();
     // O PIN novo JÁ foi gravado. Se avisar a terapia lançar erro, não dizemos "falha" (mentiria):
     // trancamos e pedimos para entrar com o PIN novo.
@@ -144,7 +147,7 @@ export function criarFluxoTrocarPin({ cofre, freio, validarPin = validarPinPadra
     // Se a fechadura não for de 6 números (ou não der para saber), o passo vira 'indisponivel'.
     iniciar() {
       if (ocupado()) return { ok: false, motivo: 'ocupado' };
-      if (!cofre.estaAberto()) return { ok: false, motivo: 'trancada' };
+      if (!cofreAberto(cofre)) return { ok: false, motivo: 'trancada' };
       zerar();
       let tipo = null;
       try { tipo = cofre.tipoDoPin(); } catch { tipo = null; }

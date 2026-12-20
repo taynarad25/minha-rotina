@@ -49,7 +49,7 @@ export function criarTelasTrocarPin({ secao, entrada, trocar, criarEspera, redes
     if (r.motivo === 'ocupado') return;
     if (r.motivo === 'incorreto') recado = 'incorreto'; // PIN atual errado: volta ao passo 1 (conta no freio)
     // A terapia trancou antes de gravar: nada foi gravado, mas ela não pode ficar aberta por trás.
-    if (r.motivo === 'trancada') entrada.trancarJa();
+    if (r.motivo === 'trancada') entrada.aposTrocarNaoGravou();
     // ok: terapia aberta com a faixa (ou tela do PIN, se trancou); 'espera': espera; 'falha': a falha.
     redesenhar(true);
   }
