@@ -13,6 +13,7 @@ import { formatarEspera, falarEspera } from '../terapia/freio.js';
 import { TEXTOS_ESQUECI } from '../terapia/fluxo-esqueci.js';
 import { MENSAGENS_PIN, TAMANHO_PIN } from '../terapia/pin-regras.js';
 import { TEXTOS_RESTAURAR } from '../terapia/fluxo-copia.js';
+import { TEXTOS_TROCAR_PIN } from '../terapia/fluxo-trocar-pin.js';
 import { baixarCopiaDaTerapia } from '../terapia/baixar-copia.js';
 import { diaParaExibir } from '../terapia/copia.js';
 import { criarIcone } from './icone.js';
@@ -26,7 +27,12 @@ import {
 // "redesenhar(focar)" pede à terapia.js para desenhar de novo o estado atual.
 // "apagar" é o fluxo de apagar (fluxo-apagar.js): os links só chamam apagar.iniciar().
 // "copia" é o fluxo de restaurar uma cópia (fluxo-copia.js): o link só chama copia.iniciar().
-export function criarTelasEntrar({ secao, entrada, apagar, copia, redesenhar, irParaDia }) {
+// "trocar" é o fluxo de trocar o PIN (fluxo-trocar-pin.js): o botão da terapia aberta só chama trocar.iniciar().
+export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redesenhar, irParaDia }) {
+  // Ao voltar da troca do PIN para a terapia aberta, o foco fica no botão "Trocar o PIN" (uma vez só).
+  let focoNoBotaoTrocar = false;
+  function focarBotaoTrocar() { focoNoBotaoTrocar = true; }
+
   // Para a contagem da tela de espera (se houver uma rodando). Chamada ao trocar de tela.
   let pararContagem = null;
   function limpar() {
@@ -46,6 +52,9 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, redesenhar, ir
     } else if (r === 'copia-escondeu') {
       // Escondeu o app enquanto a cópia era gravada: o PIN novo vale, a terapia está trancada.
       regiao.mostrar(TEXTOS_RESTAURAR.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+    } else if (r === 'pin-trocado-trancou') {
+      // A terapia trancou no meio da troca do PIN: o PIN novo vale, só falta entrar com ele.
+      regiao.mostrar(TEXTOS_TROCAR_PIN.sucessoTrancou, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     } else if (r === 'ja-existe') {
       regiao.mostrar(MENSAGENS_ENTRAR['ja-existe'], { forte: true });
     }
@@ -210,8 +219,11 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, redesenhar, ir
     const texto = el('p', 'texto-apoio', 'Você entrou. Registrar o dia chega nas próximas etapas.');
     // Aviso de limpar o navegador (E2-F3-H1): sempre visível, depois da faixa "PIN novo criado".
     const avisoNavegador = criarAvisoNavegador('aviso-navegador');
+    const trocarPin = botao(TEXTOS_TROCAR_PIN.botao, 'botao-secundario botao-largo'); // sem ícone, rótulo fixo
     const trancar = botao('Trancar agora', 'botao-salvar botao-largo');
     const ir = botao('Ir para o Dia', 'botao-secundario botao-largo');
+    // Abre o passo 1 da troca. Se a terapia já não estiver aberta, o redesenho mostra a tela certa.
+    trocarPin.addEventListener('click', () => { trocar.iniciar(); redesenhar(true); });
     trancar.addEventListener('click', async () => {
       trancar.disabled = true;
       await entrada.trancarAgora();
@@ -243,11 +255,31 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, redesenhar, ir
       }, 100);
       caixa.append(faixa);
       foco = faixa;
+    } else if (entrada.obterRecado() === 'pin-trocado') {
+      // PIN trocado (E2-F2-H4): faixa lida pelo leitor de tela, com o foco nela.
+      const faixa = criarRegiaoAviso('aviso-pin-trocado');
+      faixa.tabIndex = -1;
+      setTimeout(() => {
+        if (!faixa.isConnected) return;
+        mostrarFaixaPronta(faixa, TEXTOS_TROCAR_PIN.sucesso, [TEXTOS_TROCAR_PIN.sucessoApoio]);
+      }, 100);
+      caixa.append(faixa);
+      foco = faixa;
     }
-    // Baixar a cópia da terapia (E2-F3-H2): só com a terapia aberta, logo acima de "Trancar agora".
+    // Baixar a cópia da terapia (E2-F3-H2): só com a terapia aberta, logo acima de "Trocar o PIN".
     const baixar = criarBaixarCopia(baixarCopiaDaTerapia);
-    caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trancar, ir);
+    // Só uma faixa de recado por vez: se ela baixar a cópia, a do PIN trocado sai e fica a da cópia.
+    baixar.botao.addEventListener('click', () => {
+      if (entrada.obterRecado() === 'pin-trocado') {
+        entrada.limparRecado();
+        const faixaPin = caixa.querySelector('#aviso-pin-trocado');
+        if (faixaPin) faixaPin.replaceChildren();
+      }
+    });
+    caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trocarPin, trancar, ir);
     secao.append(caixa);
+    // Voltou da troca do PIN sem trocar: o foco fica no botão "Trocar o PIN".
+    if (focoNoBotaoTrocar) { focoNoBotaoTrocar = false; if (foco === h1) foco = trocarPin; }
     return foco;
   }
 
@@ -273,5 +305,5 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, redesenhar, ir
   }
 
   // criarEspera é compartilhada com a tela "Esqueci o PIN" (mesma caixa de contagem e mesmo limpar).
-  return { desenharEntrar, desenharDestrancada, desenharFalhaGravacao, criarEspera, limpar };
+  return { desenharEntrar, desenharDestrancada, desenharFalhaGravacao, criarEspera, limpar, focarBotaoTrocar };
 }

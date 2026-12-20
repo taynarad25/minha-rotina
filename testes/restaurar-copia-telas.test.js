@@ -202,7 +202,7 @@ test('a faixa de sucesso: foco, role=status, data da cópia, só na terapia aber
   assert.ok(entrar.includes("r === 'copia-escondeu'") && entrar.includes('TEXTOS_RESTAURAR.sucessoEscondeu'));
   assert.ok(ui.includes('export function mostrarFaixaPronta') && ui.includes("el('span', 'titulo-aviso', titulo)"));
   // a faixa de baixar continua depois do aviso do navegador; botão "Baixar" segue acima de "Trancar agora"
-  assert.ok(d.includes('caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trancar, ir)'));
+  assert.ok(d.includes('caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trocarPin, trancar, ir)'));
 });
 
 // ---------- A entrada: aposRestaurar ----------

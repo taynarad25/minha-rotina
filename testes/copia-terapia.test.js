@@ -154,7 +154,7 @@ test('telas: botão na terapia aberta (e NÃO na "protegida" trancada), acima de
   assert.match(T.sucesso2, /fora do celular/);
   assert.match(T.sucesso3, /Cópias antigas continuam abrindo com o código antigo/);
   // ordem: aviso, faixa da cópia, botão da cópia, Trancar agora, Ir para o Dia
-  assert.ok(entrar.includes('caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trancar, ir)'));
+  assert.ok(entrar.includes('caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trocarPin, trancar, ir)'));
   // Terapia protegida (logo após criar) está TRANCADA: sem botão (D63).
   const pronta = tela.slice(tela.indexOf('function desenharPronta'), tela.indexOf('// ---------- Folhas'));
   assert.ok(!/criarBaixarCopia|baixarCopiaDaTerapia|copia\.botao/.test(pronta), 'desenharPronta não pode ter o botão');
