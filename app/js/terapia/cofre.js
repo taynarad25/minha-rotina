@@ -112,6 +112,28 @@ export function trancar() {
   aberto = null;
 }
 
+// Trancar a aba na hora quando OUTRA aba mudar o cofre (E2-F2-H7, D77).
+// O navegador dispara o evento "storage" só nas OUTRAS abas (nunca na que gravou). Reagimos quando:
+//   - e.key === null (alguém limpou todo o armazenamento), ou
+//   - e.key é a chave do envelope da terapia.
+// Qualquer outra chave (o freio, as tarefas...) é ignorada: o freio mudando NÃO tranca.
+// Depois conferimos o disco: só se o cofre virou OUTRO (apagado, restaurado, PIN ou código trocado,
+// ilegível) esta aba tranca (só joga a chave fora, sem apagar nada) e chama "callback" para a tela
+// redesenhar. Se só os dados mudaram com a mesma chave ('dados'), fica como está (D69).
+// Devolve uma função que remove o ouvinte. Nada é lido em voz alta nem registrado: só o texto cru
+// é comparado, e ele nunca sai daqui.
+export function aoMudarPorFora(callback) {
+  function ouvinte(e) {
+    if (!e || (e.key !== null && e.key !== CHAVE_TERAPIA)) return;
+    if (aberto === null) return; // esta aba nem estava aberta: nada a trancar
+    if (situacaoDoAberto() !== 'outro') return;
+    trancar();
+    callback();
+  }
+  globalThis.addEventListener('storage', ouvinte);
+  return () => globalThis.removeEventListener('storage', ouvinte);
+}
+
 // "Identidade" de um envelope: as duas fechaduras. Se só os dados mudaram, é igual.
 function fechadurasDe(env) {
   return JSON.stringify([env.pin, env.recuperacao]);

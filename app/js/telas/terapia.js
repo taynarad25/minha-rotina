@@ -586,6 +586,14 @@ export function criarTela({ irParaDia } = {}) {
     desenhar(false);
   });
 
+  // Outra aba mudou o cofre (E2-F2-H7): o cofre já trancou, a entrada vai para a tela do PIN e a
+  // tela redesenha sozinha, sem esperar clique. O desenhar() descarta o "trocar o PIN" em andamento
+  // (PIN atual, novo e confirmação saem da memória) e nada da terapia fica na tela.
+  cofre.aoMudarPorFora(() => {
+    trocar.aoEsconder(); // descarta PIN atual, novo e confirmação da troca em andamento (gravando: termina)
+    if (entrada.trancarPorFora()) desenhar(document.visibilityState !== 'hidden', true);
+  });
+
   // Toque ou tecla em qualquer lugar do app reinicia a contagem dos 10 minutos parada.
   // Só olhamos que algo aconteceu; nada do que foi digitado é lido aqui.
   for (const evento of ['pointerdown', 'keydown', 'touchstart']) {
