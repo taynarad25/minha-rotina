@@ -49,7 +49,9 @@ export function criarTela({ irParaDia } = {}) {
   // Os passos moram aqui; a tela só liga o cofre de verdade.
   // Depois de criar o cofre, o freio também esquece o que tinha na memória (A1: nada de terapia anterior).
   const fluxo = criarFluxo({
-    criarCofre: async (...a) => { await cofre.criarCofre(...a); freio.zerar(); },
+    criarCofre: async (...a) => { await cofre.criarCofre(...a); freio.zerar();
+      entrada.limparRecado(); // cofre novo do zero: nenhum recado antigo (ex.: 'trancada-outra-aba') sobra
+    },,
     trancar: cofre.trancar,
   });
   // Apagar e recomeçar (E2-F3-H3): as regras moram em fluxo-apagar.js. Depois de apagar, a entrada

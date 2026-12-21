@@ -41,7 +41,7 @@ export const MENSAGENS_ENTRAR = {
   // Trancou antes de gravar a troca do PIN (E2-F2-H4): nada foi trocado.
   'pin-nao-trocado': 'A terapia foi trancada antes de trocar o PIN. Seu PIN continua o mesmo. Digite-o para entrar.',
   // Outra aba mudou o cofre (apagou, restaurou, trocou o PIN): esta aba trancou na hora (E2-F2-H7).
-  'trancada-outra-aba': 'A terapia foi trancada porque foi mudada em outra aba. Digite o PIN para entrar.',
+  'trancada-outra-aba': 'Por segurança, a terapia foi trancada porque foi mudada em outra aba. Entre de novo com o PIN (se você trocou o PIN lá, use o PIN novo).',
   'trancada-sem-salvar': 'A terapia foi trancada. Parte do que você escreveu pode não ter sido salva.',
   'ja-existe':
     'Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos.',

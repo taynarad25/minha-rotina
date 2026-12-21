@@ -17,6 +17,7 @@ const dispara = (key) => [...ouvintes].forEach((f) => f({ key }));
 const A = await import('../app/js/terapia/cofre.js?aba=A');
 const B = await import('../app/js/terapia/cofre.js?aba=B');
 const { CHAVE_FREIO } = await import('../app/js/terapia/freio.js');
+const { montarCopiaDaTerapia } = await import('../app/js/terapia/copia.js');
 const { criarEntrada } = await import('../app/js/terapia/fluxo-entrar.js');
 
 A.definirIteracoesSoParaTestes({ padrao: 1000, minimo: 500 });
@@ -113,7 +114,8 @@ test('a tela liga o aviso, tranca a troca do PIN e redesenha sem clique (leitura
   const tela = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
   const i = tela.indexOf('cofre.aoMudarPorFora(');
   assert.ok(i > 0, 'a tela escuta o evento');
-  const bloco = tela.slice(i, i + 400);
+  const fim = tela.indexOf('});', i); // fim da chamada: não quebra à toa com comentário longo
+  const bloco = tela.slice(i, fim);
   assert.ok(bloco.includes('trocar.aoEsconder()'), 'descarta o PIN da troca em andamento');
   assert.ok(bloco.includes('entrada.trancarPorFora()'));
   assert.ok(bloco.includes('desenhar('), 'redesenha sozinha');
@@ -122,4 +124,63 @@ test('a tela liga o aviso, tranca a troca do PIN e redesenha sem clique (leitura
   const cofre = readFileSync(new URL('../app/js/terapia/cofre.js', import.meta.url), 'utf8');
   const f = cofre.slice(cofre.indexOf('export function aoMudarPorFora'), cofre.indexOf('// "Identidade" de um envelope'));
   assert.ok(!/console|localStorage\.(set|remove)Item|innerHTML/.test(f), 'sem console, sem gravar, sem innerHTML');
+});
+
+test('restaurar a cópia por fora (outra aba) tranca a aba aberta', async () => {
+  const avisos = await preparar();
+  // A aba A baixa a cópia, apaga tudo e restaura (envelope novo, outras fechaduras).
+  // copia.js usa a instância PADRÃO do cofre: abre nela só para montar a cópia, e depois tranca.
+  const padrao = await import('../app/js/terapia/cofre.js');
+  padrao.definirIteracoesSoParaTestes({ padrao: 1000, minimo: 500 });
+  await padrao.abrirComPin(PIN);
+  const copia = JSON.parse(JSON.stringify(montarCopiaDaTerapia('2026-12-19')));
+  padrao.trancar();
+  A.trancar(); // restaurar só com o cofre trancado
+  falso.memoria.clear();
+  await A.restaurarCopia(copia, CODIGO, PIN2);
+  dispara(TERAPIA);
+  assert.equal(B.estaAberto(), false);
+  assert.equal(avisos.n, 1);
+});
+
+test('trancarPorFora: false em esqueci e abrindo (nada muda); true em afastada e falha-gravacao', async () => {
+  // esqueci: a entrada vai para "esqueci" e fica como está
+  let e = criarEntrada({ cofre: B });
+  e.irParaEsqueci();
+  assert.equal(e.trancarPorFora(), false);
+  assert.equal(e.obterEstado(), 'esqueci');
+  assert.equal(e.obterRecado(), null);
+  // abrindo: PIN sendo conferido (promessa ainda não resolvida)
+  await preparar();
+  B.trancar();
+  e = criarEntrada({ cofre: B });
+  const p = e.entrar(PIN);
+  assert.equal(e.obterEstado(), 'abrindo');
+  assert.equal(e.trancarPorFora(), false);
+  assert.equal(e.obterEstado(), 'abrindo');
+  assert.equal(e.obterRecado(), null);
+  await p;
+  // afastada: escondeu o app com a terapia aberta
+  await e.afastar();
+  assert.equal(e.obterEstado(), 'afastada');
+  assert.equal(e.trancarPorFora(), true);
+  assert.equal(e.obterEstado(), 'trancada');
+  assert.equal(e.obterRecado(), 'trancada-outra-aba');
+  // falha-gravacao: gravar o pendente falha e a terapia segue aberta
+  await preparar();
+  B.trancar();
+  const f = criarEntrada({ cofre: B, obterPendente: () => ({ nota: 'x' }) });
+  await f.entrar(PIN);
+  falso.falharAoGravar = true;
+  await f.trancarAgora();
+  falso.falharAoGravar = false;
+  assert.equal(f.obterEstado(), 'falha-gravacao');
+  assert.equal(f.trancarPorFora(), true);
+  assert.equal(f.obterRecado(), 'trancada-outra-aba');
+});
+
+test('criar o cofre do zero limpa o recado antigo (leitura do código da tela)', () => {
+  const tela = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
+  const i = tela.indexOf('criarCofre: async');
+  assert.ok(i > 0 && tela.slice(i, i + 400).includes('entrada.limparRecado()'));
 });
