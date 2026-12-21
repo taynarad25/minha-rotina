@@ -521,17 +521,25 @@ export async function gravarDados(dados) {
   if (situacao === 'outro') { trancar(); throw new ErroCofre('cofre-mudou'); }
   // Outra aba gravou dados no meio: não sobrescreve em silêncio; quem chama precisa ler de novo com lerDados antes de gravar.
   if (situacao === 'dados') throw new ErroCofre('conflito-gravacao');
-  const env = envelopeDoTexto(sessao.texto);
+  // Duas gravações ao mesmo tempo NESTA aba: a segunda dá conflito na hora. Sem isto, quem chegasse
+  // depois de a primeira terminar usaria o texto já atualizado como base e sobrescreveria a primeira
+  // em silêncio (corrida que aparecia em ~2% das rodadas de testes/cofre-duas-abas.test.js).
+  if (sessao.gravando) throw new ErroCofre('conflito-gravacao');
+  const base = sessao.texto; // a base é fixada AGORA, antes de qualquer espera
+  const env = envelopeDoTexto(base);
   if (env === null) { trancar(); throw new ErroCofre('cofre-mudou'); }
+  sessao.gravando = true;
   try {
     const novo = { ...env, dados: await cifrar(sessao.chave, JSON.stringify(dados)) };
     const gravado = await gravarEnvelope(novo, async (e) => {
       await conferirDados(e, sessao.chave); // confirma que o novo abre antes de trocar
       return sessao.chave;
-    }, sessao.texto);
+    }, base);
     if (aberto === sessao) sessao.texto = gravado.texto;
   } catch (erro) {
     throw tratarConflito(erro, sessao);
+  } finally {
+    sessao.gravando = false;
   }
 }
 
