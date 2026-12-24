@@ -112,6 +112,28 @@ export function trancar() {
   aberto = null;
 }
 
+// Trancar a aba na hora quando OUTRA aba mudar o cofre (E2-F2-H7, D77).
+// O navegador dispara o evento "storage" só nas OUTRAS abas (nunca na que gravou). Reagimos quando:
+//   - e.key === null (alguém limpou todo o armazenamento), ou
+//   - e.key é a chave do envelope da terapia.
+// Qualquer outra chave (o freio, as tarefas...) é ignorada: o freio mudando NÃO tranca.
+// Depois conferimos o disco: só se o cofre virou OUTRO (apagado, restaurado, PIN ou código trocado,
+// ilegível) esta aba tranca (só joga a chave fora, sem apagar nada) e chama "callback" para a tela
+// redesenhar. Se só os dados mudaram com a mesma chave ('dados'), fica como está (D69).
+// Devolve uma função que remove o ouvinte. Nada é lido em voz alta nem registrado: só o texto cru
+// é comparado, e ele nunca sai daqui.
+export function aoMudarPorFora(callback) {
+  function ouvinte(e) {
+    if (!e || (e.key !== null && e.key !== CHAVE_TERAPIA)) return;
+    if (aberto === null) return; // esta aba nem estava aberta: nada a trancar
+    if (situacaoDoAberto() !== 'outro') return;
+    trancar();
+    callback();
+  }
+  globalThis.addEventListener('storage', ouvinte);
+  return () => globalThis.removeEventListener('storage', ouvinte);
+}
+
 // "Identidade" de um envelope: as duas fechaduras. Se só os dados mudaram, é igual.
 function fechadurasDe(env) {
   return JSON.stringify([env.pin, env.recuperacao]);
@@ -499,17 +521,25 @@ export async function gravarDados(dados) {
   if (situacao === 'outro') { trancar(); throw new ErroCofre('cofre-mudou'); }
   // Outra aba gravou dados no meio: não sobrescreve em silêncio; quem chama precisa ler de novo com lerDados antes de gravar.
   if (situacao === 'dados') throw new ErroCofre('conflito-gravacao');
-  const env = envelopeDoTexto(sessao.texto);
+  // Duas gravações ao mesmo tempo NESTA aba: a segunda dá conflito na hora. Sem isto, quem chegasse
+  // depois de a primeira terminar usaria o texto já atualizado como base e sobrescreveria a primeira
+  // em silêncio (corrida que aparecia em ~2% das rodadas de testes/cofre-duas-abas.test.js).
+  if (sessao.gravando) throw new ErroCofre('conflito-gravacao');
+  const base = sessao.texto; // a base é fixada AGORA, antes de qualquer espera
+  const env = envelopeDoTexto(base);
   if (env === null) { trancar(); throw new ErroCofre('cofre-mudou'); }
+  sessao.gravando = true;
   try {
     const novo = { ...env, dados: await cifrar(sessao.chave, JSON.stringify(dados)) };
     const gravado = await gravarEnvelope(novo, async (e) => {
       await conferirDados(e, sessao.chave); // confirma que o novo abre antes de trocar
       return sessao.chave;
-    }, sessao.texto);
+    }, base);
     if (aberto === sessao) sessao.texto = gravado.texto;
   } catch (erro) {
     throw tratarConflito(erro, sessao);
+  } finally {
+    sessao.gravando = false;
   }
 }
 

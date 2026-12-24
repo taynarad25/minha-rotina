@@ -40,6 +40,8 @@ export const MENSAGENS_ENTRAR = {
   'trancada-apoio': 'Ela tranca sozinha depois de um tempo sem usar ou quando você fica um tempo fora do app. Digite o PIN para entrar.',
   // Trancou antes de gravar a troca do PIN (E2-F2-H4): nada foi trocado.
   'pin-nao-trocado': 'A terapia foi trancada antes de trocar o PIN. Seu PIN continua o mesmo. Digite-o para entrar.',
+  // Outra aba mudou o cofre (apagou, restaurou, trocou o PIN): esta aba trancou na hora (E2-F2-H7).
+  'trancada-outra-aba': 'Por segurança, a terapia foi trancada porque foi mudada em outra aba. Entre de novo com o PIN (se você trocou o PIN lá, use o PIN novo).',
   'trancada-sem-salvar': 'A terapia foi trancada. Parte do que você escreveu pode não ter sido salva.',
   'ja-existe':
     'Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos.',
@@ -281,6 +283,16 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       // Abrindo: o entrar() ainda vai terminar e poria 'aberta'. Deixa ele trancar ao acabar.
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
       trancarDeVez('trancada-sem-salvar');
+    },
+
+    // Outra aba mudou o cofre (evento "storage", E2-F2-H7): o cofre já foi trancado por quem avisou.
+    // Aqui só voltamos à tela do PIN, sem apagar nada e sem gravar (a chave antiga não vale mais).
+    // Não mexe em 'trancada' (nada a fazer), em 'esqueci' (esse fluxo já se protege) nem em 'abrindo'
+    // (o entrar() ainda vai terminar e o cofre conferir). Devolve true se a tela precisa redesenhar.
+    trancarPorFora() {
+      if (estado === 'trancada' || estado === 'esqueci' || estado === 'abrindo') return false;
+      trancarDeVez('trancada-outra-aba');
+      return true;
     },
 
     // Cofre criado em outra aba: o que ela acabou de anotar não vale.

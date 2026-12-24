@@ -49,7 +49,11 @@ export function criarTela({ irParaDia } = {}) {
   // Os passos moram aqui; a tela só liga o cofre de verdade.
   // Depois de criar o cofre, o freio também esquece o que tinha na memória (A1: nada de terapia anterior).
   const fluxo = criarFluxo({
-    criarCofre: async (...a) => { await cofre.criarCofre(...a); freio.zerar(); },
+    criarCofre: async (...a) => {
+      await cofre.criarCofre(...a);
+      freio.zerar();
+      entrada.limparRecado(); // cofre novo do zero: nenhum recado antigo (ex.: 'trancada-outra-aba') sobra
+    },
     trancar: cofre.trancar,
   });
   // Apagar e recomeçar (E2-F3-H3): as regras moram em fluxo-apagar.js. Depois de apagar, a entrada
@@ -584,6 +588,14 @@ export function criarTela({ irParaDia } = {}) {
     paginaEscondida = false;
     estavaFora = abaSaiu;
     desenhar(false);
+  });
+
+  // Outra aba mudou o cofre (E2-F2-H7): o cofre já trancou, a entrada vai para a tela do PIN e a
+  // tela redesenha sozinha, sem esperar clique. O desenhar() descarta o "trocar o PIN" em andamento
+  // (PIN atual, novo e confirmação saem da memória) e nada da terapia fica na tela.
+  cofre.aoMudarPorFora(() => {
+    trocar.aoEsconder(); // descarta PIN atual, novo e confirmação da troca em andamento (gravando: termina)
+    if (entrada.trancarPorFora()) desenhar(document.visibilityState !== 'hidden', true);
   });
 
   // Toque ou tecla em qualquer lugar do app reinicia a contagem dos 10 minutos parada.

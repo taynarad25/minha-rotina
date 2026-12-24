@@ -318,7 +318,9 @@ test('13. mensagens do cofre nunca carregam texto da terapia; cofre.js não usa 
   await pegar(() => B.lerDados());
   assert.ok(erros.length >= 2);
   for (const e of erros) assert.ok(!/SEGREDO|viagem/.test(e.message + e.codigo));
-  assert.ok(!/SEGREDO-DA-TERAPIA|"chave"|jwk/i.test(tudoNoStorage().replace(/"dados":\{[^}]*\}/, '')));
+  // "jwk" solto e sem aspas casava, por acaso, com trechos do base64 aleatório do envelope (~5% das
+  // rodadas): a chave extraída em JWK sempre apareceria como nome de campo, entre aspas ("jwk", "kty").
+  assert.ok(!/SEGREDO-DA-TERAPIA|"chave"\s*:|"jwk"|"kty"/i.test(tudoNoStorage().replace(/"dados":\{[^}]*\}/, '')));
   const fonte = readFileSync(new URL('../app/js/terapia/cofre.js', import.meta.url), 'utf8')
     .split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.ok(!/console\s*\./.test(fonte));

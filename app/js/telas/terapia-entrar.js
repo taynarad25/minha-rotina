@@ -46,6 +46,8 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
       regiao.mostrar(MENSAGENS_ENTRAR.trancada, { apoio: MENSAGENS_ENTRAR['trancada-apoio'], icone: ICONE_CADEADO });
     } else if (r === 'trancada-sem-salvar') {
       regiao.mostrar(MENSAGENS_ENTRAR['trancada-sem-salvar'], { icone: ICONE_CADEADO });
+    } else if (r === 'trancada-outra-aba') {
+      regiao.mostrar(MENSAGENS_ENTRAR['trancada-outra-aba'], { icone: ICONE_CADEADO });
     } else if (r === 'pin-novo-escondeu') {
       // Ela escondeu o app enquanto o PIN novo era gravado: o PIN novo vale, a terapia está trancada.
       regiao.mostrar(TEXTOS_ESQUECI.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
