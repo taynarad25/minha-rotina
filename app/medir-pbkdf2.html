@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Página DESCARTÁVEL (E2-F2-H8, D78): mede quanto tempo o PBKDF2 leva neste aparelho.
+     Não tem link no app; some na parte 2 da história. Nada é enviado nem guardado. -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Medir tempo do PIN</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/medir-pbkdf2.css">
+</head>
+<body>
+  <main class="medir">
+    <h1>Medir o tempo do PIN</h1>
+    <p>Esta página só mede quanto tempo o seu aparelho leva para fazer a conta do PIN.
+       Usa um PIN inventado e dados inventados. Nada é guardado e nada sai do aparelho.</p>
+    <p>Toque em "Medir agora" e espere, sem sair da página. Pode levar um minuto.</p>
+    <p><button id="medir" type="button">Medir agora</button></p>
+    <p id="estado" role="status"></p>
+    <label for="resultado">Resultado (copie e envie):</label>
+    <textarea id="resultado" readonly rows="14"></textarea>
+  </main>
+  <script type="module" src="js/medir-pbkdf2.js"></script>
+</body>
+</html>

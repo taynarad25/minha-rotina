@@ -1,0 +1,4 @@
+/* Estilo da página descartável medir-pbkdf2.html (sem style inline por causa da CSP). */
+.medir { padding: 16px; max-width: 40rem; margin: 0 auto; font-size: 1.25rem; line-height: 1.5; }
+.medir button { font-size: 1.25rem; padding: 12px 20px; }
+.medir textarea { width: 100%; font-size: 1.1rem; box-sizing: border-box; }
