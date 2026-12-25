@@ -581,3 +581,25 @@ test('outra aba criou terapia DURANTE a gravação (conflito): nada é trocado e
   assert.equal(cofre.estaAberto(), false);
   assert.deepEqual(fluxo.confirmarSubstituicao(), { ok: true }); // precisa confirmar de novo
 });
+
+test('restaurar cópia cuja fechadura do código tem 600.000 voltas: PIN novo sai em 1.200.000 e o código segue em 600.000 (D79)', async () => {
+  falso.memoria.clear(); falso.falharAoGravar = false; cofre.trancar();
+  cofre.definirIteracoesSoParaTestes({ padrao: 600000, minimo: 300000 }); // "app antigo"
+  await cofre.criarCofre({ pin: PIN, codigo: CODIGO, dados: SEGREDO });
+  const copia = copiaMod.montarCopiaDaTerapia('2026-12-25');
+  cofre.trancar();
+  apagarAparelho();
+  cofre.definirIteracoesSoParaTestes({ padrao: 1200000, minimo: 300000 }); // "app novo"
+  try {
+    await cofre.restaurarCopia(copia, CODIGO, PIN_NOVO);
+    const env = JSON.parse(falso.getItem(cofre.CHAVE_TERAPIA));
+    assert.equal(env.pin.iteracoes, 1200000);
+    assert.equal(env.recuperacao.iteracoes, 600000);
+    cofre.trancar();
+    await cofre.abrirComPin(PIN_NOVO);
+    assert.deepEqual(await cofre.lerDados(), SEGREDO);
+  } finally {
+    cofre.trancar();
+    cofre.definirIteracoesSoParaTestes({ padrao: 1000, minimo: 500 });
+  }
+});

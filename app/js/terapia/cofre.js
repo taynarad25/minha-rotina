@@ -54,7 +54,7 @@ export function ehChaveDaTerapia(chave) {
 const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 // Só para testes: baixa o número de iterações para a suíte rodar rápido.
-// O app NUNCA chama isto; o padrão é 1.200.000 e o piso é 300.000 (D79).
+// O app NUNCA chama isto; o padrão é 1.200.000, o piso é 300.000 e o teto não muda (D79).
 export function definirIteracoesSoParaTestes({ padrao, minimo }) {
   // Trava 1: no navegador (onde existe "document") isto nunca pode rodar.
   if (typeof document !== 'undefined') throw new Error('so para testes');
@@ -194,7 +194,9 @@ function base64Com(texto, tamanho) {
   return bytes !== null && bytes.length === tamanho;
 }
 
-export function fechaduraValida(f, comTipo) {
+// papel: 'pin' (leva o campo "tipo") ou 'recuperacao' (código, sem "tipo").
+export function fechaduraValida(f, papel) {
+  const comTipo = papel === 'pin';
   if (!objetoSimples(f)) return false;
   const campos = ['iteracoes', 'sal', 'iv', 'chaveEmbrulhada'];
   if (comTipo) campos.push('tipo');
@@ -214,8 +216,8 @@ export function fechaduraValida(f, comTipo) {
 
 // Os dois nomes que as outras partes usam (dívida do arquiteto da E2-F3-H2): a fechadura do PIN
 // leva o campo "tipo"; a do código de recuperação não.
-export const fechaduraDoPinValida = (f) => fechaduraValida(f, true);
-export const fechaduraDoCodigoValida = (f) => fechaduraValida(f, false);
+export const fechaduraDoPinValida = (f) => fechaduraValida(f, 'pin');
+export const fechaduraDoCodigoValida = (f) => fechaduraValida(f, 'recuperacao');
 
 // Os dados cifrados ({ iv, texto }) têm a forma certa? (usado também pela cópia da terapia)
 export function dadosCifradosValidos(d) {
