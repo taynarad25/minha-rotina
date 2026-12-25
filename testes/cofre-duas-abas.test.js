@@ -270,9 +270,10 @@ test('11. cofre feito com número velho de voltas abre depois de subir o padrão
   assert.equal(env.recuperacao.iteracoes, 1000, 'a fechadura do código segue como era');
   A.trancar();
   await A.abrirComCodigo(CODIGO);
-  // Decisão desta história: o padrão real NÃO mudou (a medição é outra história, E2-F2-H8).
-  assert.equal(LIMITES_REAIS.padrao, 600000);
-  assert.equal(LIMITES_REAIS.minimo, 300000);
+  // D79: padrão real 1.200.000 (medido no celular, E2-F2-H8); pisos por papel e teto não mudaram.
+  assert.equal(LIMITES_REAIS.padrao, 1200000);
+  assert.equal(LIMITES_REAIS.minimoPin, 300000);
+  assert.equal(LIMITES_REAIS.minimoCodigo, 300000);
   assert.equal(LIMITES_REAIS.maximo, 2000000);
   assert.ok(LIMITES.maximo === 2000000);
   zerar();

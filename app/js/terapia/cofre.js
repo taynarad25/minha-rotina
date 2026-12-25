@@ -54,7 +54,7 @@ export function ehChaveDaTerapia(chave) {
 const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 // Só para testes: baixa o número de iterações para a suíte rodar rápido.
-// O app NUNCA chama isto; o padrão é 600.000 e o piso é 300.000.
+// O app NUNCA chama isto; o padrão é 1.200.000 e o piso é 300.000 (D79).
 export function definirIteracoesSoParaTestes({ padrao, minimo }) {
   // Trava 1: no navegador (onde existe "document") isto nunca pode rodar.
   if (typeof document !== 'undefined') throw new Error('so para testes');
@@ -64,7 +64,8 @@ export function definirIteracoesSoParaTestes({ padrao, minimo }) {
     throw new Error('iteracoes invalidas');
   }
   LIMITES.padrao = padrao;
-  LIMITES.minimo = minimo;
+  LIMITES.minimoPin = minimo;
+  LIMITES.minimoCodigo = minimo;
 }
 
 // ---------- Erros com mensagens FIXAS ----------
@@ -199,9 +200,11 @@ export function fechaduraValida(f, comTipo) {
   if (comTipo) campos.push('tipo');
   if (!camposExatos(f, campos)) return false;
   if (comTipo && f.tipo !== 'pin6' && f.tipo !== 'senha') return false;
+  // Cada papel tem o seu piso: a fechadura do PIN leva "tipo"; a do código não.
+  const piso = comTipo ? LIMITES.minimoPin : LIMITES.minimoCodigo;
   return (
     Number.isInteger(f.iteracoes) &&
-    f.iteracoes >= LIMITES.minimo &&
+    f.iteracoes >= piso &&
     f.iteracoes <= LIMITES.maximo &&
     base64Com(f.sal, TAM_SAL) &&
     base64Com(f.iv, TAM_IV) &&

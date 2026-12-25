@@ -12,7 +12,7 @@ const cripto = await import('../app/js/terapia/cripto.js');
 const { gerarCodigo } = await import('../app/js/terapia/recuperacao.js');
 
 const RAPIDO = { padrao: 1000, minimo: 500 };
-const REAL = { padrao: 600000, minimo: 300000 };
+const REAL = { padrao: 1200000, minimo: 300000 };
 const PIN = '482916';
 const TEXTO = 'Falei sobre a viagem de ontem e do medo do exame';
 
@@ -32,16 +32,17 @@ async function novoCofre(dados = { nota: TEXTO }) {
 
 const envelope = () => JSON.parse(falso.getItem(TERAPIA));
 
-test('padrao do app ao importar: 600.000 iteracoes, piso 300.000, teto 2.000.000', async () => {
+test('padrao do app ao importar: 1.200.000 iteracoes, piso 300.000 por papel, teto 2.000.000', async () => {
   // Importa uma copia NOVA do modulo (o "?novo" evita o cache), sem os ajustes dos testes.
   const novo = await import('../app/js/terapia/cripto.js?novo');
   for (const L of [novo.LIMITES, novo.LIMITES_REAIS]) {
-    assert.equal(L.padrao, 600000);
-    assert.equal(L.minimo, 300000);
+    assert.equal(L.padrao, 1200000);
+    assert.equal(L.minimoPin, 300000);
+    assert.equal(L.minimoCodigo, 300000);
     assert.equal(L.maximo, 2000000);
   }
   assert.ok(Object.isFrozen(novo.LIMITES_REAIS));
-  assert.throws(() => { 'use strict'; novo.LIMITES_REAIS.minimo = 1; });
+  assert.throws(() => { 'use strict'; novo.LIMITES_REAIS.minimoPin = 1; });
 });
 
 test('definirIteracoesSoParaTestes so aparece em cofre.js dentro de app/', async () => {
@@ -266,30 +267,33 @@ test('texto cifrado alterado (bit trocado) e recusado pelo GCM', async () => {
   assert.equal(cofre.estaAberto(), false);
 });
 
-test('iteracoes: 299.999 recusado e 300.000 aceito com os limites reais', async () => {
+test('iteracoes: 299.999 recusado e 300.000 aceito, em CADA papel (PIN e codigo), com os limites reais', async () => {
   limpar();
   await novoCofre();
   const env = envelope();
   cofre.definirIteracoesSoParaTestes(REAL);
   try {
-    for (const [n, esperado] of [[299999, false], [300000, true], [2000000, true], [2000001, false]]) {
-      const c = structuredClone(env);
-      c.pin.iteracoes = n;
-      c.recuperacao.iteracoes = 600000;
-      assert.equal(cofre.envelopeValido(c), esperado, `iteracoes ${n}`);
+    for (const papel of ['pin', 'recuperacao']) {
+      const outro = papel === 'pin' ? 'recuperacao' : 'pin';
+      for (const [n, esperado] of [[299999, false], [300000, true], [2000000, true], [2000001, false]]) {
+        const c = structuredClone(env);
+        c[papel].iteracoes = n;
+        c[outro].iteracoes = 600000; // cofre antigo continua valido
+        assert.equal(cofre.envelopeValido(c), esperado, `${papel} com ${n} iteracoes`);
+      }
     }
   } finally {
     cofre.definirIteracoesSoParaTestes(RAPIDO);
   }
 });
 
-test('com os valores reais do app o envelope sai com 600.000 iteracoes e abre', async () => {
+test('com os valores reais do app o envelope novo sai com 1.200.000 iteracoes e abre', async () => {
   limpar();
   cofre.definirIteracoesSoParaTestes(REAL);
   try {
     await cofre.criarCofre({ pin: PIN, codigo: gerarCodigo(), dados: { a: 1 } });
-    assert.equal(envelope().pin.iteracoes, 600000);
-    assert.equal(envelope().recuperacao.iteracoes, 600000);
+    assert.equal(envelope().pin.iteracoes, 1200000);
+    assert.equal(envelope().recuperacao.iteracoes, 1200000);
     cofre.trancar();
     await cofre.abrirComPin(PIN);
     assert.deepEqual(await cofre.lerDados(), { a: 1 });
@@ -479,4 +483,23 @@ test('definirIteracoesSoParaTestes: recusa rodar no navegador e valores invalido
     assert.throws(() => cofre.definirIteracoesSoParaTestes(ruim), undefined, JSON.stringify(ruim));
   }
   cofre.definirIteracoesSoParaTestes(RAPIDO); // valores bons continuam funcionando
+});
+
+test('cofre antigo com 600.000 voltas continua abrindo e, ao trocar o PIN, so a fechadura do PIN passa ao padrao novo (D79)', async () => {
+  limpar();
+  cofre.definirIteracoesSoParaTestes({ padrao: 600000, minimo: 300000 }); // "app antigo"
+  const codigo = gerarCodigo();
+  await cofre.criarCofre({ pin: PIN, codigo, dados: { a: 1 } });
+  assert.equal(envelope().pin.iteracoes, 600000);
+  cofre.trancar();
+  cofre.definirIteracoesSoParaTestes(REAL); // "app novo": padrao 1.200.000
+  try {
+    await cofre.abrirComPin(PIN);
+    assert.deepEqual(await cofre.lerDados(), { a: 1 });
+    await cofre.trocarPin(PIN, '135790');
+    assert.equal(envelope().pin.iteracoes, 1200000, 'fechadura regravada usa o padrao novo');
+    assert.equal(envelope().recuperacao.iteracoes, 600000, 'a outra segue como era');
+  } finally {
+    cofre.definirIteracoesSoParaTestes(RAPIDO);
+  }
 });
