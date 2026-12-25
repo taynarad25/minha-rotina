@@ -603,3 +603,42 @@ test('restaurar cópia cuja fechadura do código tem 600.000 voltas: PIN novo sa
     cofre.definirIteracoesSoParaTestes({ padrao: 1000, minimo: 500 });
   }
 });
+
+// Voltas fora da faixa na fechadura do CÓDIGO da cópia: recusa o arquivo ANTES de derivar a chave
+// (sem gastar a conta lenta do PBKDF2 e sem tocar no armazenamento). A prova de "não derivou" é:
+// o erro é 'dados-invalidos' (o formato falhou), e não 'segredo-errado' (que só vem depois da
+// derivação), e a recusa é imediata mesmo com o código certo.
+for (const [nome, voltas] of [
+  ['acima do teto (2.000.001)', 2000001],
+  ['abaixo do piso do código', 499], // piso ativo nos testes: 500
+  ['zero', 0],
+]) {
+  test(`restaurar cópia com fechadura do código ${nome}: recusa antes de derivar e não grava (D79)`, async () => {
+    const texto = await fazerCopia();
+    const copia = JSON.parse(texto);
+    copia.recuperacao.iteracoes = voltas;
+    apagarAparelho();
+    falso.setItem('marca-qa', 'intacta');
+    const antes = JSON.stringify([...falso.memoria.entries()]);
+    const t0 = Date.now();
+    await assert.rejects(
+      () => cofre.conferirCopiaComCodigo(copia, CODIGO),
+      (e) => e.codigo === 'dados-invalidos' || e.message === 'dados-invalidos' || /dados-invalidos/.test(String(e.codigo ?? e.message)),
+    );
+    await assert.rejects(
+      () => cofre.restaurarCopia(copia, CODIGO, PIN_NOVO),
+      (e) => /dados-invalidos/.test(String(e.codigo ?? e.message)),
+    );
+    assert.ok(Date.now() - t0 < 200, 'a recusa deve ser imediata (sem derivar)');
+    assert.equal(JSON.stringify([...falso.memoria.entries()]), antes, 'nada muda no armazenamento');
+    assert.equal(cofre.estaAberto(), false);
+  });
+}
+
+test('controle: a mesma cópia com voltas válidas restaura (garante que a recusa acima vem das voltas)', async () => {
+  const texto = await fazerCopia();
+  apagarAparelho();
+  await cofre.restaurarCopia(JSON.parse(texto), CODIGO, PIN_NOVO);
+  assert.equal(cofre.estaAberto(), true);
+  cofre.trancar();
+});

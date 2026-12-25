@@ -154,7 +154,7 @@ PBKDF2 600 mil (aceitar 300 mil mínimo?); AAD e IV novos; CD não extraível em
 12. Testes: vetores conhecidos; IV diferente a cada gravação; PIN errado falha; trocar o PIN não perde dados; envelope adulterado ou com iterações fora da faixa é recusado; varredura de localStorage e sessionStorage sem PIN, código nem texto da terapia; nenhuma saída de console nos fluxos da terapia; a fechadura do PIN tem campo `tipo` (pin6 ou senha), para trocar por senha longa sem recifrar. Linguagem do app: "protegida por PIN e criptografia no aparelho"; dizer que o PIN de 6 dígitos protege contra quem mexe no app, não contra quem copia os arquivos do navegador.
 
 ### Aceitável como está
-- PBKDF2-SHA-256 com 600 mil iterações (cerca de 0,5 a 2 s em celular modesto; mostrar "Abrindo..."); o piso de 300 mil só com aval do `seguranca` depois de medir no celular da PO.
+- PBKDF2-SHA-256 com 600 mil iterações (padrão 1.200.000 desde a D79) (cerca de 0,5 a 2 s em celular modesto; mostrar "Abrindo..."); o piso de 300 mil só com aval do `seguranca` depois de medir no celular da PO.
 - Código de recuperação usando a mesma função PBKDF2; AES-256-GCM; chave dos dados embrulhada pelas duas fechaduras; sem hash do PIN.
 - Freio de tentativas só na tela; não apagar a terapia após N erros. A barreira real contra cópia dos arquivos é só o custo do PBKDF2, que não é forte (minutos de GPU para 10^6 PINs); aceito porque o que sai do aparelho usa só o código.
 - Exportação só com a fechadura do código (sugestão, baixa prioridade: nome neutro `minha-rotina-cofre-AAAA-MM-DD.json`).
