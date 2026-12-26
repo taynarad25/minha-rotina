@@ -14,8 +14,12 @@ export const VERSAO = 1;
 // No app de verdade, ninguém muda isso.
 // Valores REAIS do app: congelados, ninguém consegue alterar.
 export const LIMITES_REAIS = Object.freeze({
-  padrao: 600000, // usado ao criar ou reembrulhar uma fechadura
-  minimo: 300000, // abaixo disso o arquivo é recusado (veto 4)
+  // D79: padrão dos cofres NOVOS (e de toda fechadura regravada: trocar PIN, trocar código,
+  // restaurar cópia). Para mudar depois, basta mudar este número. Cofres antigos seguem
+  // abrindo com o número gravado na própria fechadura (ex.: 600.000).
+  padrao: 1200000,
+  minimoPin: 300000, // piso da fechadura do PIN: abaixo disso o arquivo é recusado (veto 4)
+  minimoCodigo: 300000, // piso da fechadura do código (cada papel tem o seu)
   maximo: 2000000, // acima disso também (evita travar o aparelho de propósito)
 });
 
