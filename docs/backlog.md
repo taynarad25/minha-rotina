@@ -469,7 +469,7 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F3-H4 | Lembrar da cópia: "última cópia há X dias" e pedir armazenamento persistente (`navigator.storage.persist()`); ideia da seção 5 de `docs/terapia-seguranca.md`; não bloqueia o fim do aviso (D57) | 1 PR | dev e frontend / médio | a fazer (criado em 19/12, sai da E2-F3-H2) | E2-F3-H2 | completo (grava uma data no aparelho) |
 | E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | feita (PR 64, 18/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
-| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | frontend / médio | a fazer (nenhum registro real antes da E2-F2-H6 mergeada, D67) | E2-F3-H2, E2-F2-H6 | completo |
+| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | arquiteto / forte (formato dos dados, antes); design / médio (tela, antes); frontend e dev / médio; qa / médio | a fazer (detalhada em 26/12; critérios abaixo; espera as 4 respostas da usuária; H6, H7 e H8 já mergeadas) | E2-F3-H2, E2-F2-H6, E2-F2-H7, E2-F2-H8 | completo |
 | E2-F4-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
 | E2-F4-H3 | Escrever um texto livre no dia (opcional) | 1 PR | frontend / leve | a fazer | E2-F4-H1 | completo |
 | E2-F4-H4 | Ver o registro de dias anteriores | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
@@ -501,7 +501,7 @@ Ciclo fechado (conferência do `produto`): criar PIN e código, entrar, esquecer
 | E2-F3-H3 apagar e recomeçar | 1h30 |
 | E2-F3-H1 aviso de limpar o navegador | 1h30 |
 | E2-F3-H2 cópia da terapia | 3h |
-| E2-F4-H1 humor | 2h |
+| E2-F4-H1 humor (revisada em 26/12: era 2h; sobe para 3h por causa das condições de pendente, conflito e cópia) | 3h |
 | E2-F4-H2 perguntas fixas | 2h |
 | E2-F4-H3 texto livre | 1h30 |
 | E2-F4-H4 ver dias anteriores | 2h |
@@ -1137,6 +1137,50 @@ Desenhar só desta história (colocar no artefato antes da construção, D23): (
 - A cópia protege só o que já foi escrito até o dia dela; a tela de restauração diz a data para ela não restaurar uma cópia velha sem querer.
 - Código perdido = cópia inútil (exigência: o papel é parte do uso, D16). O aviso na exportação lembra que o arquivo só abre com o código.
 - Nuvem (E3-F4) usa o mesmo formato (só a fechadura do código); o `arquiteto` deve pensar nisso ao fixar o formato.
+
+### Critérios de aceite: E2-F4-H1 "Registrar o humor do dia (1 a 5)" (detalhada pelo `produto`, 26/12)
+
+Como usuária, quero registrar como me senti hoje, com uma nota de 1 a 5, para acompanhar meu humor e levar isso para a terapia.
+
+**Fluxo completo** (dados de terapia, cofre, PIN). **1 PR**, cerca de 3h. É o PRIMEIRO REGISTRO REAL de terapia: lembrar à equipe que o conteúdo é sensível, nunca vai para console, log, URL, nome de arquivo ou texto aberto (só dentro do cofre, via `gravarDados`). Ordem: `arquiteto` (formato dos dados) e `design` (tela, no artefato D23) ANTES do `frontend`; depois revisões `arquiteto`, `seguranca`, `qa`.
+
+**Pendente de respostas da usuária (4 perguntas, ver comentário do PR/conversa):** (1) escala e aparência; (2) mais de um registro por dia e editar; (3) apagar o do dia; (4) frase junto da nota. Os critérios abaixo valem para a RECOMENDAÇÃO; se ela escolher outra opção, o `produto` ajusta antes de começar.
+
+Decidido pelo `produto` (pequeno e fácil de desfazer; sem custo):
+- **Onde fica:** um cartão "Como você se sentiu hoje?" no topo da terapia aberta (a tela "Você entrou"), antes dos botões de cópia e de trocar PIN. Nada aparece na tela do Dia nem fora do cofre (D44: só a data da sessão fica aberta).
+- **Um registro por dia, por data.** O dia é a data do relógio do aparelho (`hoje()` de `app/js/dados/datas.js`), como no resto do app (decisão da PO de 16/12: segue o relógio do aparelho; fuso e idioma por pessoa ficam para a pergunta 6, E3-F0-H1). O dia vira à meia-noite local. Se a tela ficou aberta de um dia para o outro, o registro vai para o dia que está escrito na tela (a data por extenso aparece no cartão); ao reabrir, mostra o dia novo. Relógio do aparelho errado = dia errado: risco aceito (só registrado aqui, sem aviso na tela).
+- **Escolher e guardar são dois passos:** tocar na nota só marca; o botão "Guardar" grava. (Dá para corrigir antes de guardar e existe de verdade um "pendente" para as regras de trancar, D43.) O `design` pode propor 1 toque se achar melhor, mas aí o pendente só existe durante a gravação e os testes de pendente continuam valendo.
+- **Gravar:** `lerDados()` (objeto atual) e `gravarDados()` com o objeto inteiro, trocando só o dia escolhido; nunca sobrescrever os outros dias. Cofre novo tem `dados = {}`: tratar objeto vazio como "sem registros".
+- **`conflito-gravacao` (D69, "fusão por dia"):** relê com `lerDados()`, troca só o dia do humor na versão nova e grava de novo, UMA vez. Os outros dias que a outra aba gravou ficam. Se a outra aba tinha outro humor para o MESMO dia, vale o escolhido agora e a tela avisa "Em outra aba este dia estava como X; ficou o que você escolheu agora." Se falhar de novo, a escolha continua na tela, nada se perde, e a mensagem diz "não foi guardado, tente de novo".
+- **`cofre-mudou` / `cofre-trancado`:** a terapia tranca, a escolha pendente NÃO é guardada e a tela de entrar mostra recado honesto "O humor que você marcou não foi guardado" (texto do `design`; é o achado (b) do `qa` e a condição do `arquiteto` sobre `trancada-outra-aba`). Nunca diz "foi guardado" nem "a terapia continua aberta".
+- **Trancar com pendente (botão, esconder o app ou tempo):** se o cofre ainda é o mesmo, grava a escolha antes de trancar (D43, "salvar antes de trancar") e o recado diz que guardou; se a gravação falhar, o recado diz que NÃO guardou. Sem pendente, tranca direto.
+- **`obterPendente` síncrono** (condição do `arquiteto`): lê de uma variável em memória (`{ dia, humor }` ou `null`), nunca de `await`, porque a tela é esvaziada logo depois de `afastar()`. Zera ao guardar com sucesso e ao trancar.
+- **Depois de salvar:** o cartão mostra, sem sair da terapia, "Humor de hoje: 4 (Bem)" com a data por extenso e uma confirmação curta "Guardado só neste aparelho". Mostra o botão para trocar (se a pergunta 2 for A ou B-com-troca). Não mostra lista de dias (isso é a E2-F4-H4) nem gráfico (E2-F6-H1).
+- **Formato dos dados:** o `arquiteto` define (sugestão: `{ versao: 1, dias: { "AAAA-MM-DD": { humor: 1..5 } } }`, preparado para a H2 e a H3 acrescentarem perguntas e texto no mesmo dia, e para a E3-F4-H1 migrar para um registro por dia). Sem migração agora: cofre sem esse campo = sem registros. Sem datas fora do cofre.
+- **Cópia (E2-F3-H2):** `montarCopiaDaTerapia` já leva `env.dados` inteiro, então o humor entra na cópia sem mudar o arquivo; `VERSAO_COPIA` NÃO sobe (D62: só sobe se o formato do arquivo mudar). O `arquiteto` confirma. Cópia antiga (`dados = {}`) continua restaurando.
+- **Limite de tamanho:** um humor é minúsculo; o aviso de 1,4 MB é das H2 e H3 (linha das condições de texto livre).
+
+**Critérios de aceite (checklist, testável):**
+- [ ] No cartão da terapia aberta aparecem as 5 opções da escala escolhida pela usuária (nota 1 a 5, cada uma com palavra visível; nunca só cor nem só imagem), e a data de hoje por extenso.
+- [ ] Marcar uma nota e tocar em "Guardar" grava o humor do dia dentro do cofre cifrado (via `gravarDados`); depois de trancar, entrar com o PIN e abrir a terapia, o humor do dia continua marcado.
+- [ ] Nada do humor aparece em texto aberto no armazenamento do navegador (teste varre todo o `localStorage` e as demais chaves e não acha a nota nem a data do registro) nem em console.
+- [ ] Um registro por dia: guardar de novo no mesmo dia troca o anterior, sem criar um segundo (conforme a resposta da pergunta 2).
+- [ ] Guardar o humor de hoje não apaga nem muda registros de outros dias já gravados (teste com 2 dias).
+- [ ] `conflito-gravacao`: se outra aba gravou outro dia no meio, os dois dias ficam; se gravou o mesmo dia, vale o escolhido agora e a tela avisa; teste com duas abas.
+- [ ] `cofre-mudou`: se o cofre mudou por fora (outra aba apagou, restaurou ou trocou o PIN) ao guardar, a aba tranca, nada é gravado no cofre novo, e o recado diz que o humor NÃO foi guardado; teste automatizado. O cofre novo continua legível.
+- [ ] Trancar com escolha pendente: pelo botão, ao esconder o app e por tempo, grava antes se der e diz que guardou; se não der, diz que NÃO guardou. Teste dos três caminhos e da falha na gravação, com pendente de verdade (condição do `seguranca`/`arquiteto`).
+- [ ] Terapia trancada POR FORA (recado `trancada-outra-aba`) com escolha pendente: a tela avisa que o que estava marcado não foi guardado; teste desse caminho.
+- [ ] A tela confere `estaAberto()` depois de qualquer troca de PIN ou código e, se a aba está defasada, tranca (condição D69).
+- [ ] Depois de guardar, a tela mostra o humor do dia e "Guardado só neste aparelho", sem sair da terapia; trocar (se permitido) funciona sem recarregar.
+- [ ] A cópia da terapia baixada depois de guardar o humor, restaurada em um aparelho limpo com o código e um PIN novo, abre com o humor do dia; cópia antiga sem humor ainda restaura; teste automatizado do ciclo (guardar, copiar, apagar, restaurar, ler).
+- [ ] O texto da tela não promete mais do que o app faz (continua dizendo que o dado fica só neste aparelho e que limpar o navegador apaga sem a cópia, D57 e E2-F3-H1).
+- [ ] Todas as exigências 1 a 12 do `seguranca` (D47) que cabem estão cumpridas; revisões do `arquiteto`, `seguranca` e `qa` publicadas no PR.
+- [ ] **Tem teste automatizado** (D37) e a suíte inteira passa; `dev` e `frontend` rodam os testes antes de abrir o PR.
+- [ ] Roteiro no celular dela (D61): marcar, guardar, trancar, entrar, ver o humor, baixar a cópia. A usuária faz antes do merge.
+
+**Fora desta história:** perguntas fixas (H2), texto livre (H3), ver dias anteriores e editar dias passados (H4), resumo da semana (F6), lembrete diário de registrar (ideia nova, não decidida).
+
+**Condições de entrada ainda abertas:** roteiro D61 no celular dela (condição 2 acima); `design` define o texto do recado `trancada-outra-aba` e da mensagem "não foi guardado" (achado (b)); `design` define a tela e a sessão principal a coloca no artefato Design (D23) ANTES do `frontend`; `arquiteto` define o formato dos dados e confirma que a versão da cópia não sobe.
 
 ## E3 Entrar com Google e guardar na nuvem (histórias listadas em 17/12; sem critérios de aceite ainda)
 
