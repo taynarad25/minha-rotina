@@ -1,0 +1,29 @@
+# Testes automáticos: o GitHub roda "npm test" sozinho e mostra no PR se passou.
+# Não usa segredos, não instala dependências e não publica nada.
+name: Testes
+
+# Quando roda: em todo PR e a cada atualização da main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# O robô só pode LER o código; não altera nada no repositório.
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # trava de segurança: não fica rodando para sempre
+    steps:
+      # 1) Baixa o código (sem deixar a chave de acesso guardada na máquina).
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # 2) Instala o Node 22, a versão que o projeto usa.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # 3) Roda a suíte inteira.
+      - run: npm test
