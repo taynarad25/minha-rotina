@@ -53,7 +53,7 @@ export const TEXTOS_HUMOR = {
   tirando: 'Tirando...',
   tirado: 'O humor de hoje foi tirado.',
   falhaTirar: 'Não foi possível tirar o humor. Ele continua guardado.',
-  // Sem texto no design: frases curtas no mesmo tom (dívida registrada para o design conferir).
+  // Estado "bloqueado" (registrados em docs/design.md, HumorBloqueado).
   ilegivel: 'Não foi possível ler o humor guardado neste aparelho. Nada foi apagado.',
   falhaAbrir: 'Não foi possível abrir o humor de hoje agora.',
 };
