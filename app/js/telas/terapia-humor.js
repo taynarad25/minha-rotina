@@ -326,8 +326,7 @@ export function criarCartaoHumor({ humor, aoAbrirFolha = () => {}, aoFecharFolha
         folha = null;
         aoFecharFolha();
         if (!vivo) return;
-        if (resultado === 'tirou') { faixaTirado = true; falha = null; atualizar(); estado.focus(); }
-        else if (resultado === 'falhou') { falha = 'tirar'; atualizar(); faixa.focus(); }
+        if (resultado === 'tirou' || resultado === 'falhou') mostrarFimDeTirar(resultado === 'tirou');
         // 'cancelou' (Manter, Esc, toque no fundo): nada muda; o foco já voltou ao link.
       },
     });
@@ -349,7 +348,10 @@ export function criarCartaoHumor({ humor, aoAbrirFolha = () => {}, aoFecharFolha
       const r = await humor.tirar();
       if (!vivo) return; // trancou: limpar() já fechou a folha
       ocupado = null;
-      f.fechar(r.ok ? 'tirou' : 'falhou');
+      // O Voltar do Android pode ter fechado a folha durante o "Tirando...": aí o fechar() não avisa
+      // mais ninguém, e o cartão precisa ser acertado aqui.
+      if (folha !== f) mostrarFimDeTirar(r.ok);
+      else f.fechar(r.ok ? 'tirou' : 'falhou');
     });
     const par = el('div', 'botoes-folha botoes-empilham');
     par.append(manter, tirar);
@@ -357,6 +359,14 @@ export function criarCartaoHumor({ humor, aoAbrirFolha = () => {}, aoFecharFolha
     f.folha.append(h2, texto, par);
     aoAbrirFolha(f);
     f.abrir(manter);
+  }
+
+  // Cartão depois de tentar tirar: "foi tirado" ou a caixa de falha, com o foco nela.
+  function mostrarFimDeTirar(deuCerto) {
+    faixaTirado = deuCerto;
+    falha = deuCerto ? null : 'tirar';
+    atualizar();
+    if (deuCerto) estado.focus(); else faixa.focus();
   }
 
   // Lê o cofre e desenha. Se já sabemos o dia certo, desenha na hora (sem "Carregando...") e

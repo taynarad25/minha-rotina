@@ -33,6 +33,7 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 ## O que tem aqui
 
 - `auxiliar.js`: um "localStorage falso" (memória do navegador de mentira) para testar o código que guarda dados.
+- `auxiliar-dom.js`: um DOM de mentira pequeno, para testar telas sem navegador (usado em `humor-voltar-tirando.test.js`).
 - `datas.test.js`: datas por extenso, datas impossíveis (31/02), limites de 2020 até 10 anos à frente e `feitaEm`.
 - `copia.test.js`: conferência da cópia dos dados (válida, quebrada, hostil, versão nova, vazia) e a ida e volta exportar, conferir e restaurar.
 - `cartao-data.test.js`: cartão sem data em Hoje e Amanhã e com data nos demais lugares (usa um DOM de mentira mínimo).
