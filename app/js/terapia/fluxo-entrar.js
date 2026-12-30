@@ -148,7 +148,12 @@ export function criarEntrada({
   function conferirVolta() {
     // "!estaAtivo()": o cronômetro já venceu e desligou o bloqueio, então não há o que conferir: tranca.
     if (bloqueio.voltou() || !bloqueio.estaAtivo()) trancarDeVez('trancada');
-    else estado = 'aberta';
+    else {
+      // Voltou a tempo: o "gravou ao afastar" já cumpriu o papel. Sem zerar, um trancar
+      // posterior diria "foi guardado" sobre uma marcação nova que não foi.
+      gravouNoAfastar = false;
+      estado = 'aberta';
+    }
   }
 
   // Chamado pelo bloqueio quando o tempo venceu (1 min fora ou 10 min parada).

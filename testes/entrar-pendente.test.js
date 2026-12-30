@@ -263,3 +263,20 @@ test('com o cofre de verdade: outra aba apaga e recria, "Trancar agora" com pend
   assert.equal(entrada.obterAvisoHumor(), 'nao-guardado');
   assert.equal(entrada.obterEstado(), 'trancada');
 });
+
+test('voltar antes de 1 min: trancar depois com marcação nova diz "nao-guardado" (não herda o "gravou" do afastar)', async () => {
+  const { entrada, estado } = await aberta({});
+  await entrada.afastar();
+  entrada.voltar();
+  estado.pendente = { dia: '2026-12-26', nota: 2 }; // marca outra nota e não guarda
+  entrada.trancarMesmoAssim();
+  assert.equal(entrada.obterAvisoHumor(), 'nao-guardado');
+});
+
+test('voltar antes de 1 min e trancar por fora sem nada marcado: nenhuma frase sobre humor', async () => {
+  const { entrada } = await aberta();
+  await entrada.afastar();
+  entrada.voltar();
+  entrada.trancarPorFora();
+  assert.equal(entrada.obterAvisoHumor(), null);
+});
