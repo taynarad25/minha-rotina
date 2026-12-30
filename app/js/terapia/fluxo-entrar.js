@@ -281,6 +281,9 @@ export function criarEntrada({
       } catch {
         salvou = false;
       }
+      // Outra coisa já trancou no meio (ex.: o "Guardar" em andamento viu o cofre mudado): o recado
+      // e o aviso dela valem. Trancar de novo diria "foi guardado" sem ter sido.
+      if (estado !== 'trancando') return;
       // Se já estava na tela de falha, o que não foi salvo continua sem salvar.
       trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar', { gravou });
     },

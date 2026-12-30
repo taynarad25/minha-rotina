@@ -280,3 +280,23 @@ test('voltar antes de 1 min e trancar por fora sem nada marcado: nenhuma frase s
   entrada.trancarPorFora();
   assert.equal(entrada.obterAvisoHumor(), null);
 });
+
+test('cofre muda durante o esconder: o "nao-guardado" e o recado não são trocados quando a gravação termina', async () => {
+  let soltar;
+  const m = montar();
+  // A gravação do esconder espera a do "Guardar" e termina SEM erro (o pendente já foi descartado).
+  const entrada = criarEntrada({
+    cofre: m.cofre,
+    obterPendente: () => m.estado.pendente,
+    gravarPendente: () => new Promise((ok) => { soltar = ok; }),
+    aoDescartar: () => { m.estado.descartes++; m.estado.pendente = null; },
+  });
+  await entrada.entrar(PIN);
+  const saindo = entrada.aoEsconder();
+  entrada.trancarPorFora(); // o "Guardar" falhou com cofre-mudou
+  soltar();
+  await saindo;
+  assert.equal(entrada.obterAvisoHumor(), 'nao-guardado');
+  assert.equal(entrada.obterRecado(), 'trancada-outra-aba');
+  assert.equal(m.estado.descartes, 1);
+});
