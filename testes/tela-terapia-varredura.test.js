@@ -92,7 +92,7 @@ test('a tela de entrar: só textContent, textos exatos e sem a frase provisória
   assert.ok(!/Entrar com o PIN chega em breve/.test(entrar + tela + ui));
   assert.ok(!/em breve|guarde nada de verdade/i.test(entrar + tela + ui));
   for (const trecho of ['Entrar', 'Esqueci o PIN', 'Aguarde...', 'Abrindo...', 'Trancar agora', 'Ir para o Dia',
-    'Tentar salvar de novo', 'Trancar mesmo assim', 'Digite seu PIN para entrar.', 'PIN de 6 números']) {
+    'Tentar guardar de novo', 'Trancar mesmo assim', 'Digite seu PIN para entrar.', 'PIN de 6 números']) {
     assert.ok(entrar.includes(trecho), trecho);
   }
   // O campo de PIN da tela de entrar usa o mesmo componente da criação (um lugar só).

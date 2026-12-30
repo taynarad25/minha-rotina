@@ -17,6 +17,8 @@ import { criarFluxoEsqueci } from '../terapia/fluxo-esqueci.js';
 import { criarFluxoApagar, TEXTOS_APAGAR } from '../terapia/fluxo-apagar.js';
 import { criarFluxoCopia, TEXTOS_RESTAURAR } from '../terapia/fluxo-copia.js';
 import { criarFluxoTrocarPin } from '../terapia/fluxo-trocar-pin.js';
+import { criarFluxoHumor } from '../terapia/fluxo-humor.js';
+import { hoje } from '../dados/datas.js';
 import { criarGuardaVoltar } from '../terapia/guarda-voltar.js';
 import { criarFreioDoAparelho } from '../terapia/freio.js';
 import * as cofre from '../terapia/cofre.js';
@@ -61,12 +63,19 @@ export function criarTela({ irParaDia } = {}) {
   const freio = criarFreioDoAparelho();
   // 'entrada' é declarada mais abaixo, mas a chamada é tardia (só depois de apagar).
   const apagar = criarFluxoApagar({ cofre, freio, aoApagado: () => entrada.aposApagar() });
-  // Entrar e trancar. Ainda não há texto da terapia para salvar (a E2-F4 liga aqui o
-  // "obterPendente"). O freio guarda a espera no aparelho; quando o TEMPO tranca sozinho
+  // Humor do dia (E2-F4-H1): guardar, tirar e o que está marcado e ainda não guardado (só em memória).
+  // Se o cofre mudar ou trancar no meio de guardar/tirar, a terapia tranca por fora (aoCofreMudou).
+  const humor = criarFluxoHumor({ cofre, hoje, aoCofreMudou: () => aoCofreMudouPorFora() });
+  // Entrar e trancar. Ao trancar, o humor marcado e não guardado é gravado ANTES de a chave sumir
+  // (obterPendente/gravarPendente) e o pendente é esquecido junto com a chave (aoDescartar).
+  // O freio guarda a espera no aparelho; quando o TEMPO tranca sozinho
   // (ninguém tocou em nada), a tela é redesenhada aqui.
   const entrada = criarEntrada({
     cofre,
     freio,
+    obterPendente: humor.obterPendente,
+    gravarPendente: humor.gravarPendente,
+    aoDescartar: humor.descartar,
     aoTrancarSozinha: () => {
       // Trancou pelo tempo: se a página está visível, leva o foco ao campo do PIN.
       desenhar(document.visibilityState !== 'hidden', true);
@@ -95,7 +104,11 @@ export function criarTela({ irParaDia } = {}) {
   const trocar = criarFluxoTrocarPin({ cofre, freio, aoGravar: (o) => entrada.aposTrocarPin(o) });
   let folhaAberta = null; // a pergunta ("Sair sem proteger?") que está na tela, se houver
   const telasEntrar = criarTelasEntrar({
-    secao, entrada, apagar, copia, trocar, irParaDia,
+    secao, entrada, apagar, copia, trocar, irParaDia, humor,
+    // A pergunta do humor também responde ao Voltar do Android (liga a guarda enquanto está aberta).
+    aoAbrirFolha: (f) => { folhaAberta = f; usarGuarda(true); },
+    // (se a próxima tela é "cheia", ela mesma usa a guarda: não desligar)
+    aoFecharFolha: () => { folhaAberta = null; if (!secao.classList.contains('tela-cheia')) usarGuarda(false); },
     redesenhar: (focar) => desenhar(focar),
   });
   const telasEsqueci = criarTelasEsqueci({
@@ -395,6 +408,12 @@ export function criarTela({ irParaDia } = {}) {
 
   // ---------- Desenho geral ----------
 
+  // Liga ou desliga a guarda do Voltar do Android (o ÚNICO lugar que a liga). Fica ligada nas telas
+  // "cheias" e enquanto a pergunta "Tirar o humor de hoje?" está aberta.
+  function usarGuarda(ligada) {
+    if (ligada) guarda.ligar(); else guarda.desligar();
+  }
+
   // Tela cheia (passos do código): cobre a barra de abas e trava o que está por trás.
   function travarFundo(travar) {
     secao.classList.toggle('tela-cheia', travar);
@@ -439,7 +458,7 @@ export function criarTela({ irParaDia } = {}) {
     const cheia = emCopia || emApagar || emEsqueci || emTrocar || ['codigo', 'conferir', 'criando', 'falha'].includes(passo);
     travarFundo(cheia);
     // Nessas telas o Voltar do Android pergunta antes de sair; nas outras a guarda é desligada.
-    if (cheia) guarda.ligar(); else guarda.desligar();
+    usarGuarda(cheia);
     telasEntrar.limpar(); // para a contagem da espera, se estava rodando
     secao.replaceChildren(); // o código, se estava na tela, sai do DOM aqui
     let alvo;
@@ -593,10 +612,13 @@ export function criarTela({ irParaDia } = {}) {
   // Outra aba mudou o cofre (E2-F2-H7): o cofre já trancou, a entrada vai para a tela do PIN e a
   // tela redesenha sozinha, sem esperar clique. O desenhar() descarta o "trocar o PIN" em andamento
   // (PIN atual, novo e confirmação saem da memória) e nada da terapia fica na tela.
-  cofre.aoMudarPorFora(() => {
+  // O mesmo caminho serve quando o humor percebe que o cofre mudou ao guardar ou tirar (E2-F4-H1).
+  // O humor marcado e não guardado vira o aviso "não foi guardado" (R4) dentro da entrada.
+  function aoCofreMudouPorFora() {
     trocar.aoEsconder(); // descarta PIN atual, novo e confirmação da troca em andamento (gravando: termina)
     if (entrada.trancarPorFora()) desenhar(document.visibilityState !== 'hidden', true);
-  });
+  }
+  cofre.aoMudarPorFora(aoCofreMudouPorFora);
 
   // Toque ou tecla em qualquer lugar do app reinicia a contagem dos 10 minutos parada.
   // Só olhamos que algo aconteceu; nada do que foi digitado é lido aqui.

@@ -45,8 +45,17 @@ export const MENSAGENS_ENTRAR = {
   'trancada-sem-salvar': 'A terapia foi trancada. Parte do que você escreveu pode não ter sido salva.',
   'ja-existe':
     'Já havia uma terapia protegida neste aparelho. O código que você acabou de anotar não vale; use o PIN e o código antigos.',
-  'gravacao-falhou': 'Não foi possível salvar o que você escreveu. A terapia continua aberta.',
-  'gravacao-falhou-apoio': 'Se trancar agora, o que não foi salvo pode se perder.',
+  // Humor marcado e não guardado (E2-F4-H1): textos do design. Nunca dizem qual foi a nota.
+  'gravacao-falhou': 'Não foi possível guardar o humor que você marcou. A terapia continua aberta.',
+  'gravacao-falhou-apoio': 'Se trancar agora, o humor marcado não será guardado.',
+  // R1 (tempo ou esconder, gravou), R2 (botão "Trancar agora", gravou), R3 (não gravou), R4 (trancada por fora).
+  'humor-r1': 'A terapia foi trancada. O humor que você tinha marcado foi guardado.',
+  'humor-r2': 'A terapia foi trancada. O humor que você marcou foi guardado.',
+  'humor-r3': 'A terapia foi trancada. O humor que você marcou não foi guardado. Depois de entrar, marque de novo.',
+  'humor-r4': 'Por segurança, a terapia foi trancada porque foi mudada em outra aba. O humor que você marcou não foi guardado. Entre de novo com o PIN (se você trocou o PIN lá, use o PIN novo) e marque de novo.',
+  // Quando outro recado já ocupa a faixa (ex.: PIN trocado), o humor entra como segunda linha.
+  'humor-extra-guardado': 'O humor que você marcou foi guardado.',
+  'humor-extra-nao-guardado': 'O humor que você marcou não foi guardado. Depois de entrar, marque de novo.',
   // Parte 2: espera depois de erros seguidos (textos do docs/design.md).
   'espera-apoio': 'Isso é só uma pausa. Sua terapia está protegida e nada foi apagado.',
   'espera-fim': 'Pode tentar de novo.',
@@ -216,7 +225,7 @@ export function criarEntrada({
       return { ok: true };
     },
 
-    // "Trancar agora" (e "Tentar salvar de novo"): grava antes; se falhar, NÃO tranca e avisa.
+    // "Trancar agora" (e "Tentar guardar de novo"): grava antes; se falhar, NÃO tranca e avisa.
     async trancarAgora() {
       if (!estaAberta() || ocupado) return { ok: false, motivo: 'ocupado' };
       ocupado = true;
@@ -234,7 +243,7 @@ export function criarEntrada({
           trancarDeVez('trancada-outra-aba');
           return { ok: false, motivo: 'trancou' };
         }
-        estado = 'falha-gravacao'; // continua aberta; a tela mostra "Tentar salvar de novo"
+        estado = 'falha-gravacao'; // continua aberta; a tela mostra "Tentar guardar de novo"
         return { ok: false, motivo: 'gravacao' };
       }
       ocupado = false;

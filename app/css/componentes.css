@@ -494,3 +494,55 @@ body.tela-cheia-aberta { overflow: hidden; }
 #aviso-esqueci-falha:focus, #aviso-pin-novo:focus { outline: none; }
 /* Campo do código com erro: borda âmbar até a próxima tecla (mesma ideia do campo do PIN) */
 .campo .entrada-codigo.com-erro { border-color: var(--cor-aviso-icone); }
+
+/* ---- Aba Terapia: cartão do humor do dia (E2-F4-H1) ---- */
+/* Cartão branco com borda; fica verde-claro quando o humor do dia está guardado. */
+.cartao-humor { box-sizing: border-box; margin: 0 0 16px; padding: 16px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; }
+.cartao-humor.cartao-guardado { background: var(--cartao-feito); }
+.humor-pergunta { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+.humor-data { margin: 0 0 8px; color: var(--texto-secundario); }
+.humor-estado { margin: 0 0 12px; }
+.humor-estado:focus, .regiao-aviso:focus { outline: none; }
+.humor-estado-visual { display: inline-flex; align-items: center; gap: 8px; }
+.humor-estado-forte { font-size: 18px; font-weight: 700; }
+.humor-estado-visual .icone { flex: none; }
+.rosto-mini { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.humor-so-aparelho { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.humor-so-aparelho .icone { color: var(--feito); }
+.humor-trocar { margin: 0 0 8px; color: var(--texto-secundario); }
+.humor-dica { margin: 0 0 8px; color: var(--texto-secundario); }
+.humor-botoes .botao-largo:first-child { margin-top: 0; }
+/* Link "Tirar o humor de hoje": discreto, sem cor de alerta */
+.botao-link-tirar-humor { margin-top: 0; }
+/* Caixa de informação (outra aba): azulada, não é erro */
+.aviso-info { background: #E8EEF4; }
+.aviso-info .icone { color: var(--acao); }
+
+/* As 5 carinhas lado a lado, sem rolagem lateral */
+.humor-carinhas { display: flex; gap: 4px; margin: 0 0 12px; }
+.carinha {
+  position: relative; flex: 1; min-width: 0; min-height: 96px; box-sizing: border-box; padding: 8px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  font: inherit; color: var(--texto); background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; cursor: pointer;
+}
+.carinha .rosto { width: 32px; height: 32px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.carinha-numero { font-size: 16px; font-weight: 700; }
+.carinha-palavra { font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: break-word; }
+/* Marcada, ainda não guardada: borda TRACEJADA azul e fundo azulado (o tracejado e o texto dizem "ainda não") */
+.carinha-pendente { padding: 6px 0; border: 3px dashed var(--acao); background: #E8EEF4; }
+/* Guardada: borda contínua verde + selo ✓. Na troca (carinha-so-selo) fica só o selo. */
+.carinha-guardada { padding: 6px 0; border: 3px solid var(--feito); background: var(--cartao-feito); }
+.carinha-pendente .carinha-palavra, .carinha-guardada .carinha-palavra { font-weight: 700; }
+.carinha-selo { position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; fill: none; stroke: var(--feito); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.carinha-selo[hidden] { display: none; }
+.carinha:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+.carinha:disabled { color: var(--texto-secundario); border-color: var(--texto-secundario); cursor: default; }
+/* Telas estreitas: o cartão e a caixa da terapia cedem espaço para caberem 5 carinhas de 48 px */
+@media (max-width: 380px) { .caixa-com-humor { padding: 8px; } }
+@media (max-width: 340px) { .cartao-humor { padding: 8px; } }
+/* Notebook: carinhas maiores e mais espaço */
+@media (min-width: 700px) {
+  .humor-carinhas { gap: 12px; }
+  .carinha .rosto { width: 40px; height: 40px; }
+  .carinha-palavra { font-size: 16px; }
+}
