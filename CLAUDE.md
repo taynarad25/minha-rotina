@@ -46,7 +46,7 @@ O agente `kindle` ainda não está ativo: fica em `extras/kindle.md` e só entra
 
 O PR é aberto pelo `dev`, com a descrição dividida em "Para o negócio" (linguagem simples, o que muda para a usuária) e "Detalhes técnicos". O título do PR leva o código e o nome do item do backlog (Épico, Funcionalidade ou História), indicando se a entrega é parcial. PR que só define ou registra (backlog, roadmap, decisões) usa `[Definição] Nome`, sem o código da história, PR de organização usa `[Infra]`, e PR que conserta um erro de uma entrega já feita (bug, correção urgente, incidente) usa `[Correção] Nome do que foi consertado`, sem o código da história, citando na descrição qual entrega ou decisão estava errada. Veja `.claude/agents/dev.md`.
 
-**PR cedo, revisões no PR**: o PR é aberto logo depois do primeiro commit de implementação (pode ser rascunho), e não no fim. As revisões (`arquiteto`, `seguranca`, `qa`) acontecem uma depois da outra, nessa ordem, como comentários no PR, e cada ajuste entra como commit novo, para o histórico mostrar o que mudou entre uma revisão e outra. Não reescrever o histórico (sem rebase nem squash local); o merge é da usuária.
+**PR cedo, revisões no PR**: o PR é aberto logo depois do primeiro commit de implementação (pode ser rascunho), e não no fim. As revisões (`arquiteto`, `seguranca`, `qa`) acontecem uma depois da outra, nessa ordem, como comentários no PR, e cada ajuste entra como commit novo, para o histórico mostrar o que mudou entre uma revisão e outra. Não reescrever o histórico (sem rebase nem squash local); o merge é da usuária, salvo a autorização de D90 (a sessão principal pode mergear PR que cumpriu todas as condições de D90).
 
 **Aceite do `produto` também no PR**: depois da revisão do `qa`, o `produto` confere os critérios e a sessão principal publica a recomendação de aceite como comentário no PR (critérios atendidos, o que muda para a usuária, dívidas e o que vem a seguir). Só depois disso a usuária é avisada de que o PR está pronto, e o PR sai do rascunho. A usuária decide e faz o merge. O objetivo dessa revisão é validar duas coisas: (1) tudo o que a usuária pediu foi cumprido; (2) não ficou ponta solta que ninguém validou no início, isto é, se ela consegue fechar o ciclo do que a entrega permite (exemplo real: dava para exportar a cópia dos dados, mas não restaurá-la). O `produto` deve ter esse senso crítico de negócio por conta própria: ele mesmo responde a pergunta do ciclo fechado e aponta o que encontrar, sem perguntar à usuária. Cada ponta solta achada vira história no backlog ou decisão registrada por ele (o que for de negócio grande, com impacto no que ela vê e faz, vai como recomendação no comentário), e vai no comentário. Na revisão do PR a usuária diz se falta algo, e o `produto` também pode apontar mais coisas. Se algo que a usuária pediu não foi cumprido, a entrega volta a quem implementou e a correção entra como commit novo no mesmo PR (sem reescrever o histórico); depois o `produto` confere de novo e atualiza o comentário de aceite. Só ponta solta nova, que não era critério, vira história separada.
 
@@ -67,10 +67,10 @@ Cada item do backlog vira um issue (modelo "História do backlog"). Quem tem a v
 | 5. Revisão técnica | Revisão no PR | `arquiteto` |
 | 6. Segurança e privacidade | Revisão no PR | `seguranca` |
 | 7. Testes e critérios de aceite | Comentário no PR | `qa` |
-| 8. Aceite de negócio | Comentário no PR, depois merge | `produto` recomenda; **a usuária decide e faz o merge** |
+| 8. Aceite de negócio | Comentário no PR, depois merge | `produto` recomenda; **a sessão principal faz o merge se todas as condições da D90 forem cumpridas** (a usuária autorizou em 30/12/2026); senão a usuária decide e faz |
 
 - Cada passo atualiza os rótulos `agente:` e `status:` ao terminar e diz quem é o próximo.
-- Nenhum agente aprova ou faz merge. O merge é sempre da usuária.
+- Nenhum agente (nem os subagentes) aprova ou faz merge. Desde a D90 (30/12/2026, a usuária autorizou), só a sessão principal pode fazer o merge, e só com TODAS as condições da D90 cumpridas; fora delas o merge continua sendo da usuária.
 - Segredos e credenciais do GitHub são criados pela usuária; nunca são escritos no código.
 
 ## Primeira conversa
