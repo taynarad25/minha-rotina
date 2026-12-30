@@ -86,3 +86,21 @@ test('versão mais nova: restaurar uma cópia também não passa por cima', asyn
   assert.equal(r.ok, false);
   assert.equal(falso.getItem(CHAVE), original);
 });
+
+test('leitura do armazenamento falha: nada é gravado por cima', async () => {
+  const original = JSON.stringify({ versao: 1, areas: [], tarefas: [], rotinas: [] });
+  falso.setItem(CHAVE, original);
+  const lerNormal = falso.getItem;
+  falso.getItem = () => { throw new Error('bloqueado'); };
+  await assert.rejects(repo.criarTarefa({ titulo: 'Nova', data: '2026-12-30', feita: false }));
+  falso.getItem = lerNormal;
+  assert.equal(falso.getItem(CHAVE), original);
+});
+
+test('sem espaço para o backup: restaurar uma cópia continua permitido (D91)', async () => {
+  falso.setItem(CHAVE, '{quebrado');
+  semEspacoParaBackup();
+  const r = await repo.restaurarCopia(await copiaConferida());
+  assert.equal(r.ok, true);
+  assert.equal(JSON.parse(falso.getItem(CHAVE)).tarefas[0].titulo, 'Da cópia');
+});

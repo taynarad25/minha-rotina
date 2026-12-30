@@ -98,7 +98,8 @@ function lerTudo() {
     texto = localStorage.getItem(CHAVE);
   } catch (erro) {
     console.error('Não foi possível acessar o armazenamento.');
-    return dadosIniciais(); // ex.: navegador bloqueou o localStorage
+    // Não sabemos o que está guardado, então não gravamos por cima (D91).
+    return dadosSemGravar(); // ex.: navegador bloqueou o localStorage
   }
 
   if (texto === null) {
