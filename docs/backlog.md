@@ -147,6 +147,26 @@ História H5 (nome: "Criar os testes automatizados"): Como usuária, quero que o
 | E1-F2-H5 | Exportar uma cópia dos dados (ver D22) | 1 PR | frontend / médio | em revisão | E1-F2-H4 e pelo menos uma tela que crie tarefas (E1-F2-H1) | completo (lê e gera arquivo com todos os dados) | médio |
 | E1-F2-H6 | Restaurar uma cópia dos dados (pedido da PO, 16/12) | 1 PR | arquiteto / forte (validação e troca "tudo ou nada"), depois frontend / médio; `seguranca` revisa | em revisão | E1-F2-H5 (usa o mesmo formato de arquivo, D33) | completo (grava dados e lê arquivo externo não confiável) | médio |
 
+#### Histórias novas: dados que o app não conseguiu abrir (D91; criadas no aceite de 30/12)
+
+| Código | Nome | PR | Agente / modelo | Status | Precisa de | Fluxo | Custo |
+|---|---|---|---|---|---|---|---|
+| E1-F2-H7 | Avisar na tela por que o app abriu vazio | 1 PR | design / médio (texto e quadro no artefato, antes), depois frontend / médio | a fazer (obrigatória antes de qualquer mudança para `versao: 2`, D91) | E1-F2-H4 | completo (dados) | baixo a médio |
+| E1-F2-H8 | Baixar os dados que o app não conseguiu abrir | 1 PR | arquiteto / forte (formato do arquivo), depois frontend / médio; `seguranca` revisa | a fazer (logo após a H7) | E1-F2-H7 | completo (dados e arquivo) | médio |
+
+História H7: Como usuária, quero saber por que o app abriu vazio, para não achar que perdi tudo.
+- [ ] Dados ilegíveis, dados de versão mais nova e falha de leitura mostram, cada um, um aviso em linguagem simples, dizendo se o original foi preservado (sem prometer o que não aconteceu).
+- [ ] Nesses casos não aparecem "Ainda não há tarefas" nem "Libere espaço no aparelho" como explicação.
+- [ ] Com os dados normais, nenhum aviso aparece; o aviso não grava nem apaga nada.
+- [ ] Tem teste automatizado.
+
+História H8: Como usuária, quero baixar os dados que o app não conseguiu abrir, para poder recuperá-los depois.
+- [ ] No aviso da H7 há um botão (48px) que baixa o texto original, sem alterá-lo, com a data no nome.
+- [ ] Baixar não grava, não apaga e não envia nada para a internet.
+- [ ] O arquivo não inclui nada da terapia.
+- [ ] A tela diz com honestidade o que dá para fazer com o arquivo (ele pode não servir para "Restaurar cópia").
+- [ ] Tem teste automatizado.
+
 História H4: Como usuária, quero que meus dados fiquem salvos, para não perder ao fechar a página.
 - [ ] Dados permanecem após fechar e reabrir.
 - [ ] Aviso curto na tela: os dados ficam só neste aparelho nesta etapa.
@@ -469,12 +489,12 @@ Mapa dos códigos antigos para os novos: E2-F5-H1 = E2-F1-H1; E2-F1-H1 e H4 = E2
 | E2-F3-H4 | Lembrar da cópia: "última cópia há X dias" e pedir armazenamento persistente (`navigator.storage.persist()`); ideia da seção 5 de `docs/terapia-seguranca.md`; não bloqueia o fim do aviso (D57) | 1 PR | dev e frontend / médio | a fazer (criado em 19/12, sai da E2-F3-H2) | E2-F3-H2 | completo (grava uma data no aparelho) |
 | E2-F3-H3 | Apagar a terapia deste aparelho e recomeçar (saída para cofre quebrado ou PIN e código perdidos; confirma duas vezes, apaga também a cópia `terapia-quebrada`; sugere antes restaurar uma cópia) | 1 PR | dev e frontend / forte (função de apagar e testes), médio (telas) | feita (PR 64, 18/12; aguardando merge) | E2-F2-H2 | completo |
 | E2-F4 | Registrar como foi o dia (D13: só o humor é obrigatório; o resto é opcional) | | | | | |
-| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | arquiteto / forte (formato dos dados, antes); design / médio (tela, antes); frontend e dev / médio; qa / médio | a fazer (detalhada em 26/12; critérios abaixo; espera as 4 respostas da usuária; H6, H7 e H8 já mergeadas) | E2-F3-H2, E2-F2-H6, E2-F2-H7, E2-F2-H8 | completo |
+| E2-F4-H1 | Registrar o humor do dia (1 a 5) | 1 PR | arquiteto / forte (formato dos dados, antes); design / médio (tela, antes); frontend e dev / médio; qa / médio | em revisão (PR 80; respostas dadas, D80; aceite do `produto` recomendado em 30/12; merge espera a parte A do roteiro) | E2-F3-H2, E2-F2-H6, E2-F2-H7, E2-F2-H8 | completo |
 | E2-F4-H2 | Responder às perguntas fixas do dia (opcional) | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
 | E2-F4-H3 | Escrever um texto livre no dia (opcional) | 1 PR | frontend / leve | a fazer | E2-F4-H1 | completo |
 | E2-F4-H4 | Ver o registro de dias anteriores | 1 PR | frontend / médio | a fazer | E2-F4-H1 | completo |
 | E2-F5 | Preparar a sessão | | | | | |
-| E2-F5-H1 | Anotar a pauta da próxima sessão como lista de itens e riscar com um toque (D14) | 1 PR | frontend / médio | a fazer | E2-F3-H2 | completo |
+| E2-F5-H1 | Anotar a pauta da próxima sessão como lista de itens e riscar com um toque (D14) | 1 PR | frontend / médio | a fazer (**próxima, logo após a E2-F4-H1**; ordem aprovada pelo `produto`, 30/12; dado de terapia, sensível) | E2-F3-H2 | completo |
 | E2-F5-H2 | Marcar a data da próxima sessão (fica fora do cofre, em texto aberto, só a data: D44) | 1 PR | frontend / leve | a fazer | E2-F5-H1 | completo |
 | E2-F5-H3 | Ver "Hoje tem sessão" na tela do Dia, mesmo com a terapia trancada (D44: só isso, sem pauta nem humor; "o que levar" completo só com a terapia aberta) | 1 PR | frontend / médio | a fazer | E2-F5-H2 | completo |
 | E2-F6 | Rever a semana | | | | | |
@@ -1176,7 +1196,15 @@ Decidido pelo `produto` (pequeno e fácil de desfazer; sem custo):
 - [ ] O texto da tela não promete mais do que o app faz (continua dizendo que o dado fica só neste aparelho e que limpar o navegador apaga sem a cópia, D57 e E2-F3-H1).
 - [ ] Todas as exigências 1 a 12 do `seguranca` (D47) que cabem estão cumpridas; revisões do `arquiteto`, `seguranca` e `qa` publicadas no PR.
 - [ ] **Tem teste automatizado** (D37) e a suíte inteira passa; `dev` e `frontend` rodam os testes antes de abrir o PR.
-- [ ] Roteiro no celular dela (D61): marcar, guardar, trancar, entrar, ver o humor, baixar a cópia. A usuária faz antes do merge.
+- [ ] Roteiro no celular dela (D61, `docs/roteiro-celular.md`), em duas partes (ajuste do aceite, 30/12: o humor só se testa depois de publicado):
+  - [ ] **Parte A, antes do merge** (D90, condição 4): a usuária confirma que fez, com todas as linhas "ok". Um "não" em PIN, cópia ou restauração segura o merge.
+  - [ ] **Parte B, depois de publicado** (marcar, guardar, trocar, tirar, trancar, copiar e restaurar com o humor): até ela dar ok na parte B, usar só humor de teste; um "não" vira correção em PR novo. Não segura o merge, mas segura o uso com dado real e o início da E2-F5-H1.
+
+**Dívidas do aceite da E2-F4-H1 (30/12; baixas, não seguram o merge; pagar junto da E2-F4-H2, que mexe no mesmo cartão):**
+- [ ] As carinhas continuam ligadas durante o "Trancar agora" (`seguranca`). Dono: `frontend`.
+- [ ] Recados contraditórios quando uma gravação falha e a seguinte dá certo (`seguranca`). Dono: `frontend`, texto com o `design`.
+- [ ] "Tirar o humor de hoje" apaga sem avisar um valor novo gravado por outra aba (`seguranca`). Dono: `dev`.
+- [ ] Com a tela aberta depois da meia-noite, o cartão ainda diz "hoje" para o dia anterior; a data por extenso está certa (ressalva do `qa`). Dono: `design` e `frontend`.
 
 **Fora desta história:** perguntas fixas (H2), texto livre (H3), ver dias anteriores e editar dias passados (H4), resumo da semana (F6), lembrete diário de registrar (ideia nova, não decidida).
 
