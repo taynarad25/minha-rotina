@@ -29,6 +29,7 @@ function cofreFalso(abrir) {
     chamadas,
     abrirComPin: async (pin) => { chamadas.abrir++; return abrir(pin); },
     trancar: () => { chamadas.trancar++; },
+    estaAberto: () => true, // o cofre de mentira continua aberto (o de verdade responde isso)
     gravarDados: async (d) => { chamadas.gravar.push(d); },
   };
 }

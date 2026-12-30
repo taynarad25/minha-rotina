@@ -66,9 +66,20 @@ export function textoEspera(contagem) {
 // "freio" (freio.js): podeTentar, aoErrar, aoAcertar, tentativasRestantes. A tela sempre passa um.
 // "relogio": { agora, agendar, cancelar } opcionais, só para o teste controlar o tempo.
 // "aoTrancarSozinha": a tela redesenha quando o TEMPO tranca (ninguém tocou em nada).
-// "obterPendente" devolve o objeto que ainda não foi salvo (ou null). Hoje não há campo de
-// texto, então não há pendente; a E2-F4 liga os campos reais aqui (gancho "salvar antes de trancar").
-export function criarEntrada({ cofre, obterPendente = () => null, freio = null, relogio = {}, aoTrancarSozinha = () => {} }) {
+// "obterPendente" devolve o que ainda não foi salvo (ou null). É SÍNCRONO: só lê uma variável em memória.
+// "gravarPendente(pendente)" grava esse pendente (padrão: cofre.gravarDados, que serve para quem
+// pendura o objeto de dados inteiro). O humor (E2-F4-H1) passa o seu: o pendente dele é só
+// { dia, nota }, e gravar exige ler, juntar e gravar.
+// "aoDescartar()" é chamado sempre que a chave é descartada: o pendente nunca sobrevive a ela.
+export function criarEntrada({
+  cofre,
+  obterPendente = () => null,
+  gravarPendente = (pendente) => cofre.gravarDados(pendente),
+  aoDescartar = () => {},
+  freio = null,
+  relogio = {},
+  aoTrancarSozinha = () => {},
+}) {
   const bloqueio = criarBloqueioTempo({ ...relogio, aoVencer: () => trancarPorTempo() });
   let estado = 'trancada';
   // Faixa de recado. Na tela do PIN:
@@ -80,25 +91,44 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
   let diaRestaurado = null; // AAAA-MM-DD da cópia restaurada (só para a faixa de sucesso; não é segredo)
   let esconderNoMeio = false; // o app foi escondido enquanto o PIN era conferido
   let voltouNoMeio = false;   // voltou ao app enquanto ainda gravava para sair
+  // Aviso sobre o humor marcado, SEPARADO do recado (para não apagar "PIN trocado" etc.), só na tela do PIN:
+  //   'guardado' | 'nao-guardado' | null (nada pendente: nenhuma frase sobre humor).
+  let avisoHumor = null;
+  let gravouNoAfastar = false; // gravou o pendente ao se afastar (a chave ainda vive): vale para o aviso depois
   const estaAberta = () => estado === 'aberta' || estado === 'falha-gravacao';
 
   // Zera os avisos "no meio" para uma flag velha nunca vazar para a próxima saída.
   function reiniciarFlags() {
     esconderNoMeio = false;
     voltouNoMeio = false;
+    gravouNoAfastar = false;
   }
 
   // Grava o que estiver pendente enquanto a chave ainda está viva (exigência 6).
+  // Devolve true se havia pendente e gravou, false se não havia nada.
   // Lança erro se não conseguir; quem chama decide o que fazer.
   async function gravarAntesDeTrancar() {
     const pendente = obterPendente();
-    if (pendente === null || pendente === undefined) return;
-    await cofre.gravarDados(pendente);
+    if (pendente === null || pendente === undefined) return false;
+    await gravarPendente(pendente);
+    return true;
+  }
+
+  // Decide o aviso do humor e joga o pendente fora. Lê o pendente ANTES de descartar.
+  // "gravou": o pendente foi gravado antes de trancar. Sem isso, pendente que ainda existe = não guardado.
+  function descartarPendente(gravou) {
+    const havia = obterPendente() !== null && obterPendente() !== undefined;
+    if (gravou) avisoHumor = 'guardado';
+    else if (havia) avisoHumor = 'nao-guardado';
+    else if (estado !== 'trancada') avisoHumor = null; // (já trancada: mantém o aviso que um trancar anterior deixou)
+    aoDescartar();
   }
 
   // Descarta a chave e vai para a tela do PIN.
-  function trancarDeVez(novoRecado) {
+  function trancarDeVez(novoRecado, { gravou = false } = {}) {
     bloqueio.parar(); // o cronômetro não fica vivo depois de trancar
+    const gravouAntes = gravou || gravouNoAfastar;
+    descartarPendente(gravouAntes);
     reiniciarFlags();
     cofre.trancar();
     estado = 'trancada';
@@ -119,13 +149,14 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     const eraFalha = estado === 'falha-gravacao';
     estado = 'trancando';
     let salvou = true;
+    let gravou = false;
     try {
-      await gravarAntesDeTrancar();
+      gravou = await gravarAntesDeTrancar();
     } catch {
       salvou = false;
     }
     if (estado !== 'trancando') return;
-    trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar');
+    trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar', { gravou });
     aoTrancarSozinha();
   }
 
@@ -134,7 +165,9 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     obterRecado: () => recado,
     obterDiaRestaurado: () => diaRestaurado,
     // A faixa some quando ela começa a digitar ou entra.
-    limparRecado() { recado = null; },
+    limparRecado() { recado = null; avisoHumor = null; },
+    // 'guardado' | 'nao-guardado' | null: o aviso do humor na tela do PIN (separado do recado).
+    obterAvisoHumor: () => avisoHumor,
     estaAberta,
     estaOcupada: () => ocupado,
 
@@ -178,6 +211,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       }
       estado = 'aberta';
       recado = null;
+      avisoHumor = null;
       bloqueio.iniciar(); // começa a contar os 10 minutos parada
       return { ok: true };
     },
@@ -186,19 +220,26 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     async trancarAgora() {
       if (!estaAberta() || ocupado) return { ok: false, motivo: 'ocupado' };
       ocupado = true;
+      let gravou;
       try {
-        await gravarAntesDeTrancar();
+        gravou = await gravarAntesDeTrancar();
       } catch {
         ocupado = false;
         // Se o app foi escondido durante a gravação, o aoEsconder() já cuidou de tudo
         // (estado 'trancando'/'trancada' e o recado): não sobrescrever.
         if (!estaAberta()) return { ok: false, motivo: 'ocupado' };
+        // Conserto (E2-F4-H1): se o cofre se trancou sozinho (cofre-mudou: outra aba apagou, restaurou
+        // ou trocou o PIN), a terapia NÃO continua aberta. Tranca de vez, com o aviso de não guardado.
+        if (!cofre.estaAberto()) {
+          trancarDeVez('trancada-outra-aba');
+          return { ok: false, motivo: 'trancou' };
+        }
         estado = 'falha-gravacao'; // continua aberta; a tela mostra "Tentar salvar de novo"
         return { ok: false, motivo: 'gravacao' };
       }
       ocupado = false;
       if (!estaAberta()) return { ok: false, motivo: 'ocupado' }; // idem: já foi trancada por fora
-      trancarDeVez(null); // ela mesma trancou: sem faixa de recado
+      trancarDeVez(null, { gravou }); // ela mesma trancou: sem faixa de recado (o aviso do humor é à parte)
       return { ok: true };
     },
 
@@ -218,15 +259,16 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       if (!estaAberta()) return;
       // A tela já pode redesenhar como trancada: mudamos o estado ANTES de salvar.
       let salvou = true;
+      let gravou = false;
       const eraFalha = estado === 'falha-gravacao';
       estado = 'trancando';
       try {
-        await gravarAntesDeTrancar();
+        gravou = await gravarAntesDeTrancar();
       } catch {
         salvou = false;
       }
       // Se já estava na tela de falha, o que não foi salvo continua sem salvar.
-      trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar');
+      trancarDeVez(salvou && !eraFalha ? 'trancada' : 'trancada-sem-salvar', { gravou });
     },
 
     // O app foi escondido ou ela saiu da aba Terapia, MAS a regra de tempo ainda vale (D43, D55):
@@ -244,15 +286,18 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       const eraFalha = estado === 'falha-gravacao';
       estado = 'trancando';
       let salvou = true;
+      let gravou = false;
       try {
-        await gravarAntesDeTrancar();
+        gravou = await gravarAntesDeTrancar();
       } catch {
         salvou = false;
       }
       if (estado !== 'trancando') return; // algo já trancou no meio (trancarJa)
       const bom = salvou && !eraFalha;
       // O tempo venceu enquanto gravava, ou não salvou: tranca agora.
-      if (!bom || !bloqueio.estaAtivo()) { trancarDeVez(bom ? 'trancada' : 'trancada-sem-salvar'); return; }
+      if (!bom || !bloqueio.estaAtivo()) { trancarDeVez(bom ? 'trancada' : 'trancada-sem-salvar', { gravou }); return; }
+      // A chave fica: o pendente já está gravado; o aviso "guardado" só aparece quando trancar de vez.
+      gravouNoAfastar = gravou;
       estado = 'afastada';
       if (voltouNoMeio) { voltouNoMeio = false; conferirVolta(); }
     },
@@ -279,7 +324,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
       if (estado === 'trancada') return;
       // "Esqueci o PIN" em andamento: o fluxo (fluxo-esqueci.js) descarta o que é dele; aqui só
       // garantimos que nenhuma chave fique aberta por trás.
-      if (estado === 'esqueci') { cofre.trancar(); return; }
+      if (estado === 'esqueci') { aoDescartar(); cofre.trancar(); return; }
       // Abrindo: o entrar() ainda vai terminar e poria 'aberta'. Deixa ele trancar ao acabar.
       if (estado === 'abrindo') { esconderNoMeio = true; return; }
       trancarDeVez('trancada-sem-salvar');
@@ -298,6 +343,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     // Cofre criado em outra aba: o que ela acabou de anotar não vale.
     avisarJaExiste() {
       bloqueio.parar();
+      descartarPendente(false);
       reiniciarFlags();
       cofre.trancar();
       estado = 'trancada';
@@ -307,6 +353,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     // Depois de apagar a terapia (E2-F3-H3): volta ao repouso, sem recado, sem cronômetro vivo.
     aposApagar() {
       bloqueio.parar();
+      descartarPendente(false);
       reiniciarFlags();
       cofre.trancar();
       estado = 'trancada';
@@ -320,7 +367,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     // seguida e a tela do PIN mostra "PIN novo criado. Entre com ele.".
     // Só vale vindo do estado 'esqueci'; fora dele, por segurança, só tranca.
     aposRedefinir({ escondeu = false } = {}) {
-      if (estado !== 'esqueci') { cofre.trancar(); return { ok: false, motivo: 'passo' }; }
+      if (estado !== 'esqueci') { aoDescartar(); cofre.trancar(); return { ok: false, motivo: 'passo' }; }
       if (freio) freio.aoAcertar();
       reiniciarFlags();
       ocupado = false;
@@ -339,7 +386,7 @@ export function criarEntrada({ cofre, obterPendente = () => null, freio = null, 
     // "escondeu": o app foi escondido enquanto gravava; o PIN novo vale, a terapia tranca e a tela do
     // PIN mostra "Terapia restaurada. Entre com o PIN novo.".
     aposRestaurar({ escondeu = false, dia = null } = {}) {
-      if (estado !== 'trancada' || ocupado) { cofre.trancar(); return { ok: false, motivo: 'passo' }; }
+      if (estado !== 'trancada' || ocupado) { aoDescartar(); cofre.trancar(); return { ok: false, motivo: 'passo' }; }
       if (freio) freio.aoAcertar();
       reiniciarFlags();
       if (escondeu) {
