@@ -371,6 +371,7 @@ export function criarEntrada({
     aposApagar() {
       bloqueio.parar();
       descartarPendente(false);
+      avisoHumor = null; // a terapia foi apagada: não há o que avisar sobre o humor
       reiniciarFlags();
       cofre.trancar();
       estado = 'trancada';

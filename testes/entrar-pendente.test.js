@@ -300,3 +300,9 @@ test('cofre muda durante o esconder: o "nao-guardado" e o recado não são troca
   assert.equal(entrada.obterRecado(), 'trancada-outra-aba');
   assert.equal(m.estado.descartes, 1);
 });
+
+test('aposApagar não deixa aviso de humor para a tela do PIN', async () => {
+  const { entrada } = await aberta();
+  entrada.aposApagar();
+  assert.equal(entrada.obterAvisoHumor(), null);
+});
