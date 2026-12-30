@@ -33,6 +33,7 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 ## O que tem aqui
 
 - `auxiliar.js`: um "localStorage falso" (memória do navegador de mentira) para testar o código que guarda dados.
+- `auxiliar-dom.js`: um DOM de mentira pequeno, para testar telas sem navegador (usado em `humor-voltar-tirando.test.js`).
 - `datas.test.js`: datas por extenso, datas impossíveis (31/02), limites de 2020 até 10 anos à frente e `feitaEm`.
 - `copia.test.js`: conferência da cópia dos dados (válida, quebrada, hostil, versão nova, vazia) e a ida e volta exportar, conferir e restaurar.
 - `cartao-data.test.js`: cartão sem data em Hoje e Amanhã e com data nos demais lugares (usa um DOM de mentira mínimo).
@@ -52,4 +53,5 @@ Se algo falhar, procure a linha `fail`: ela mostra o nome do teste e o que era e
 - `trocar-pin-telas.test.js`: as telas da troca do PIN lidas no código: textos exatos, ordem dos botões, guarda do Voltar única, Esc, esconder o app e a função única `ehSegredoErrado`.
 - `erro-cofre.test.js`: `ehSegredoErrado` e o freio contando só `segredo-errado` na entrada e no "esqueci o PIN".
 - `esqueci-varredura.test.js`: as telas do "Esqueci o PIN": atributos do campo do código, ordem da tela, Voltar/Esc, esconder o app e nada de console, storage ou innerHTML.
+- `humor-virada-qa.test.js`: humor na virada de mês, de ano e em 29/02, e trancar depois da meia-noite com a carinha marcada.
 - Os demais casos de teste são escritos pelo `qa` (D37). Cada arquivo novo termina em `.test.js`.

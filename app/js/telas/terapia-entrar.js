@@ -17,6 +17,7 @@ import { TEXTOS_TROCAR_PIN } from '../terapia/fluxo-trocar-pin.js';
 import { baixarCopiaDaTerapia } from '../terapia/baixar-copia.js';
 import { diaParaExibir } from '../terapia/copia.js';
 import { criarIcone } from './icone.js';
+import { criarCartaoHumor } from './terapia-humor.js';
 import {
   el, botao, criarTitulo, criarTituloComIcone, criarRegiaoAviso, criarCampoPin, criarLinkApagar, criarLinkRestaurar,
   ICONE_CADEADO, ICONE_CADEADO_ABERTO, ICONE_RELOGIO, ICONE_CHECK, MS_ABRINDO, criarAvisoNavegador, criarBaixarCopia,
@@ -28,7 +29,11 @@ import {
 // "apagar" é o fluxo de apagar (fluxo-apagar.js): os links só chamam apagar.iniciar().
 // "copia" é o fluxo de restaurar uma cópia (fluxo-copia.js): o link só chama copia.iniciar().
 // "trocar" é o fluxo de trocar o PIN (fluxo-trocar-pin.js): o botão da terapia aberta só chama trocar.iniciar().
-export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redesenhar, irParaDia }) {
+// "humor" é o fluxo do humor do dia (fluxo-humor.js); "aoAbrirFolha" e "aoFecharFolha" avisam a tela da
+// terapia quando a pergunta "Tirar o humor de hoje?" abre ou fecha (para o Voltar do Android fechá-la).
+export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, humor, aoAbrirFolha, aoFecharFolha, redesenhar, irParaDia }) {
+  // O cartão do humor que está na tela agora (só existe na terapia aberta).
+  let cartaoHumor = null;
   // Ao voltar da troca do PIN para a terapia aberta, o foco fica no botão "Trocar o PIN" (uma vez só).
   let focoNoBotaoTrocar = false;
   function focarBotaoTrocar() { focoNoBotaoTrocar = true; }
@@ -37,31 +42,65 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
   let pararContagem = null;
   function limpar() {
     if (pararContagem) { pararContagem(); pararContagem = null; }
+    // A tela vai ser trocada: o cartão fecha a pergunta e para de mexer na tela (o pendente fica no fluxo).
+    if (cartaoHumor) { cartaoHumor.limpar(); cartaoHumor = null; }
   }
 
   // Mostra na região o recado guardado (trancada, ja-existe...) ou nada.
+  // Se havia humor marcado, o aviso dele (R1 a R4, E2-F4-H1) vem junto, SEM nunca dizer a nota.
   function mostrarRecado(regiao) {
     const r = entrada.obterRecado();
+    const aviso = entrada.obterAvisoHumor(); // 'guardado' | 'nao-guardado' | null
+    if (mostrarRecadoDoHumor(regiao, r, aviso)) return;
+    // Outro recado já está na faixa: o humor (se houver) entra como segunda linha.
+    const extra = aviso === 'guardado' ? MENSAGENS_ENTRAR['humor-extra-guardado']
+      : aviso === 'nao-guardado' ? MENSAGENS_ENTRAR['humor-extra-nao-guardado'] : null;
+    const mostrar = (texto, opcoes = {}) => {
+      regiao.mostrar(texto, extra && !opcoes.apoio ? { ...opcoes, apoio: extra } : opcoes);
+    };
     if (r === 'trancada') {
-      regiao.mostrar(MENSAGENS_ENTRAR.trancada, { apoio: MENSAGENS_ENTRAR['trancada-apoio'], icone: ICONE_CADEADO });
+      mostrar(MENSAGENS_ENTRAR.trancada, { apoio: MENSAGENS_ENTRAR['trancada-apoio'], icone: ICONE_CADEADO });
     } else if (r === 'trancada-sem-salvar') {
-      regiao.mostrar(MENSAGENS_ENTRAR['trancada-sem-salvar'], { icone: ICONE_CADEADO });
+      mostrar(MENSAGENS_ENTRAR['trancada-sem-salvar'], { icone: ICONE_CADEADO });
     } else if (r === 'trancada-outra-aba') {
-      regiao.mostrar(MENSAGENS_ENTRAR['trancada-outra-aba'], { icone: ICONE_CADEADO });
+      mostrar(MENSAGENS_ENTRAR['trancada-outra-aba'], { icone: ICONE_CADEADO });
     } else if (r === 'pin-novo-escondeu') {
       // Ela escondeu o app enquanto o PIN novo era gravado: o PIN novo vale, a terapia está trancada.
-      regiao.mostrar(TEXTOS_ESQUECI.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+      mostrar(TEXTOS_ESQUECI.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     } else if (r === 'copia-escondeu') {
       // Escondeu o app enquanto a cópia era gravada: o PIN novo vale, a terapia está trancada.
-      regiao.mostrar(TEXTOS_RESTAURAR.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+      mostrar(TEXTOS_RESTAURAR.sucessoEscondeu, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     } else if (r === 'pin-nao-trocado') {
-      regiao.mostrar(MENSAGENS_ENTRAR['pin-nao-trocado'], { icone: ICONE_CADEADO });
+      mostrar(MENSAGENS_ENTRAR['pin-nao-trocado'], { icone: ICONE_CADEADO });
     } else if (r === 'pin-trocado-trancou') {
       // A terapia trancou no meio da troca do PIN: o PIN novo vale, só falta entrar com ele.
-      regiao.mostrar(TEXTOS_TROCAR_PIN.sucessoTrancou, { icone: ICONE_CHECK, classe: 'aviso-feito' });
+      mostrar(TEXTOS_TROCAR_PIN.sucessoTrancou, { icone: ICONE_CHECK, classe: 'aviso-feito' });
     } else if (r === 'ja-existe') {
-      regiao.mostrar(MENSAGENS_ENTRAR['ja-existe'], { forte: true });
+      mostrar(MENSAGENS_ENTRAR['ja-existe'], { forte: true });
     }
+  }
+
+  // Os 4 recados do humor (docs/design.md, "Trancar com humor ainda não guardado"). Devolve true se mostrou.
+  //   R1 (✓): trancou sozinha e guardou        R2 (✓): "Trancar agora" e guardou
+  //   R3 (⚠): trancou e NÃO guardou            R4 (⚠): mudada em outra aba e NÃO guardou
+  function mostrarRecadoDoHumor(regiao, recado, aviso) {
+    if (aviso === 'guardado' && recado === 'trancada') {
+      regiao.mostrar(MENSAGENS_ENTRAR['humor-r1'], { apoio: MENSAGENS_ENTRAR['trancada-apoio'], icone: ICONE_CHECK, classe: 'aviso-feito' });
+      return true;
+    }
+    if (aviso === 'guardado' && recado === null) {
+      regiao.mostrar(MENSAGENS_ENTRAR['humor-r2'], { icone: ICONE_CHECK, classe: 'aviso-feito' });
+      return true;
+    }
+    if (aviso === 'nao-guardado' && recado === 'trancada-outra-aba') {
+      regiao.mostrar(MENSAGENS_ENTRAR['humor-r4']); // ⚠ (ícone padrão da faixa)
+      return true;
+    }
+    if (aviso === 'nao-guardado' && (recado === 'trancada' || recado === 'trancada-sem-salvar' || recado === null)) {
+      regiao.mostrar(MENSAGENS_ENTRAR['humor-r3']); // ⚠
+      return true;
+    }
+    return false;
   }
 
   // O recado entra um instante DEPOIS de a região já estar na tela: só assim o leitor de tela
@@ -220,7 +259,10 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
   function desenharDestrancada() {
     const caixa = el('div', 'caixa-pronta');
     const h1 = criarTituloComIcone(ICONE_CADEADO_ABERTO, 'Terapia protegida');
-    const texto = el('p', 'texto-apoio', 'Você entrou. Registrar o dia chega nas próximas etapas.');
+    const texto = el('p', 'texto-apoio', 'Você entrou.');
+    caixa.className = 'caixa-pronta caixa-com-humor'; // em tela estreita cede espaço para as 5 carinhas
+    // Cartão do humor do dia (E2-F4-H1): logo depois de "Você entrou." e antes do aviso do navegador.
+    cartaoHumor = criarCartaoHumor({ humor, aoAbrirFolha, aoFecharFolha });
     // Aviso de limpar o navegador (E2-F3-H1): sempre visível, depois da faixa "PIN novo criado".
     const avisoNavegador = criarAvisoNavegador('aviso-navegador');
     const trocarPin = botao(TEXTOS_TROCAR_PIN.botao, 'botao-secundario botao-largo'); // sem ícone, rótulo fixo
@@ -283,8 +325,9 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
         if (faixaPin) faixaPin.replaceChildren();
       }
     });
-    caixa.append(h1, texto, avisoNavegador, baixar.faixa, baixar.botao, trocarPin, trancar, ir);
+    caixa.append(h1, texto, cartaoHumor.cartao, avisoNavegador, baixar.faixa, baixar.botao, trocarPin, trancar, ir);
     secao.append(caixa);
+    cartaoHumor.iniciar(); // lê o cofre e desenha o cartão (já com o cartão na tela)
     // Voltou da troca do PIN sem trocar: o foco fica no botão "Trocar o PIN".
     if (focoNoBotaoTrocar) { focoNoBotaoTrocar = false; if (foco === h1) foco = trocarPin; }
     return foco;
@@ -297,7 +340,7 @@ export function criarTelasEntrar({ secao, entrada, apagar, copia, trocar, redese
     const aviso = criarRegiaoAviso('aviso-gravacao');
     aviso.mostrar(MENSAGENS_ENTRAR['gravacao-falhou'], { forte: true });
     const apoio = el('p', 'texto-apoio', MENSAGENS_ENTRAR['gravacao-falhou-apoio']);
-    const tentar = botao('Tentar salvar de novo', 'botao-salvar botao-largo');
+    const tentar = botao('Tentar guardar de novo', 'botao-salvar botao-largo');
     const assim = botao('Trancar mesmo assim', 'botao-secundario botao-largo');
     tentar.addEventListener('click', async () => {
       tentar.disabled = true;

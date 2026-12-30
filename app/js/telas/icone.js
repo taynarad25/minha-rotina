@@ -1,9 +1,10 @@
 // Ícone SVG decorativo, usado por várias telas.
 // "desenho" é sempre um texto FIXO nosso (nunca digitado pela usuária), por isso innerHTML é seguro.
 // Cria um <svg> decorativo (o texto ao lado já diz o que é).
-export function criarIcone(desenho, classe) {
+// "caixa" é o tamanho da área do desenho (padrão 24 x 24; as carinhas do humor usam 32 x 32).
+export function criarIcone(desenho, classe, caixa = '0 0 24 24') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('viewBox', caixa);
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('class', classe);
   svg.innerHTML = desenho;

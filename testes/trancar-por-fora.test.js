@@ -112,9 +112,11 @@ test('a entrada vai para a tela do PIN com recado proprio, sem gravar nada', asy
 
 test('a tela liga o aviso, tranca a troca do PIN e redesenha sem clique (leitura do código, D61)', () => {
   const tela = readFileSync(new URL('../app/js/telas/terapia.js', import.meta.url), 'utf8');
-  const i = tela.indexOf('cofre.aoMudarPorFora(');
-  assert.ok(i > 0, 'a tela escuta o evento');
-  const fim = tela.indexOf('});', i); // fim da chamada: não quebra à toa com comentário longo
+  // E2-F4-H1: o corpo virou a função aoCofreMudouPorFora, usada pelo evento e também pelo humor.
+  assert.ok(tela.includes('cofre.aoMudarPorFora(aoCofreMudouPorFora)'), 'a tela escuta o evento');
+  const i = tela.indexOf('function aoCofreMudouPorFora(');
+  assert.ok(i > 0);
+  const fim = tela.indexOf('\n  }', i); // fim da função
   const bloco = tela.slice(i, fim);
   assert.ok(bloco.includes('trocar.aoEsconder()'), 'descarta o PIN da troca em andamento');
   assert.ok(bloco.includes('entrada.trancarPorFora()'));

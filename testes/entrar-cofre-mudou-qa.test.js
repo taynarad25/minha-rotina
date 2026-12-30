@@ -33,12 +33,10 @@ test('aba A aberta, B apaga e recria: trancar com texto pendente NAO sobrescreve
   const r = await entrada.trancarAgora();
   assert.equal(falso.getItem(TERAPIA), textoNovo, 'o disco do cofre novo ficou intacto');
   assert.equal(A.estaAberto(), false, 'a chave da aba A foi descartada');
-  // Comportamento de hoje (ACHADO do qa, para a E2-F2-H7 / E2-F4-H1): a entrada cai em
-  // 'falha-gravacao' (a tela diz "a terapia continua aberta", mas o cofre ja esta trancado).
-  // Nada se perde e ha saida: "Trancar mesmo assim" leva a tela do PIN.
-  assert.deepEqual(r, { ok: false, motivo: 'gravacao' });
-  assert.equal(entrada.obterEstado(), 'falha-gravacao');
-  entrada.trancarMesmoAssim();
+  // Conserto da E2-F4-H1: o cofre se trancou sozinho (cofre-mudou), entao a terapia NAO continua
+  // aberta: a entrada tranca de vez, com o recado de "outra aba".
+  assert.deepEqual(r, { ok: false, motivo: 'trancou' });
   assert.equal(entrada.obterEstado(), 'trancada');
+  assert.equal(entrada.obterRecado(), 'trancada-outra-aba');
   assert.equal(falso.getItem(TERAPIA), textoNovo);
 });
