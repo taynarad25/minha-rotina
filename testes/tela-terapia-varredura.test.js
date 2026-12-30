@@ -11,6 +11,8 @@ const ARQUIVOS = [
   'js/terapia/bloqueio-tempo.js',
   // E2-F2-H4: trocar o PIN
   'js/telas/terapia-trocar-pin.js', 'js/terapia/fluxo-trocar-pin.js', 'js/terapia/erro-cofre.js',
+  // E2-F4-H1: humor do dia (o humor nunca vai para console, storage, URL nem título)
+  'js/telas/terapia-humor.js', 'js/terapia/fluxo-humor.js', 'js/terapia/humor.js',
 ];
 // Só o guarda-voltar.js (Voltar do Android) mexe no histórico do navegador.
 const MEXE_NO_HISTORICO = ['js/terapia/guarda-voltar.js'];
