@@ -51,6 +51,13 @@ export function dataValida(texto) {
   return formatarData(lerData(texto)) === texto;
 }
 
+// "AAAA-MM-DD" de um dia que existe no calendário (2026-02-31 não vale).
+export function diaValido(dia) {
+  if (typeof dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
+  const d = new Date(dia + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia;
+}
+
 // Única forma de mostrar uma data na tela (D32). Recebe "AAAA-MM-DD" e devolve por extenso:
 // "17 de dezembro" (com " de 2027" só se o ano não for o de hoje).
 // Com { comDiaDaSemana: true }: "Quinta-feira, 17 de dezembro" (primeira letra maiúscula).

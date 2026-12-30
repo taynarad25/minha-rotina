@@ -7,7 +7,7 @@
 // O que NUNCA vai: a fechadura do PIN (6 números seriam testados um a um por quem achasse o
 // arquivo), texto aberto da terapia, chave, PIN ou código.
 import { lerEnvelopeParaCopia, fechaduraDoCodigoValida, dadosCifradosValidos } from './cofre.js';
-import { hoje } from '../dados/datas.js';
+import { hoje, diaValido } from '../dados/datas.js';
 
 // Versão do FORMATO DO ARQUIVO (D62): independente da versão do cofre. Só sobe quando o formato
 // do arquivo mudar; nesse caso copiaValida deve aceitar também as versões anteriores, pois
@@ -53,13 +53,6 @@ export function copiaValida(c) {
     fechaduraDoCodigoValida(c.recuperacao) &&
     dadosCifradosValidos(c.dados)
   );
-}
-
-// "AAAA-MM-DD" de um dia que existe no calendário (2026-02-31 não vale).
-function diaValido(dia) {
-  if (typeof dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
-  const d = new Date(dia + 'T00:00:00Z');
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia;
 }
 
 // "AAAA-MM-DD" -> "DD/MM/AAAA" (a data da cópia nas telas). Só chamar com um dia já conferido.
