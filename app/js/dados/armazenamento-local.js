@@ -35,10 +35,30 @@ function dadosIniciais() {
   return { versao: VERSAO, areas: areasIniciais(), tarefas: [], rotinas: [] };
 }
 
+// Dados que NÃO podem ser gravados (D91): são só "de mentirinha", na memória, para a
+// tela não quebrar enquanto o que está guardado no aparelho precisa ser preservado.
+const somenteLeitura = new WeakSet();
+
+function dadosSemGravar() {
+  const dados = dadosIniciais();
+  somenteLeitura.add(dados);
+  return dados;
+}
+
+// O texto guardado foi escrito por uma versão MAIS NOVA do app? (D91)
+// Texto que nem é JSON responde false (aí é corrupção de verdade).
+function ehDeVersaoNova(texto) {
+  try {
+    const versao = JSON.parse(texto)?.versao;
+    return typeof versao === 'number' && versao > VERSAO;
+  } catch (_) {
+    return false;
+  }
+}
+
 // Confere se o objeto lido tem a forma esperada.
-// Obs.: hoje só existe a versao 1. Um JSON com versao maior é tratado como
-// corrompido (o backup preserva o texto). Quando a versao mudar, a migração
-// por versão entra aqui.
+// Obs.: hoje só existe a versao 1. Versao maior NÃO é corrupção (veja ehDeVersaoNova).
+// Quando a versao mudar, a migração por versão entra aqui.
 function formatoValido(dados) {
   return (
     dados !== null &&
@@ -70,6 +90,8 @@ function tentarGravar(dados) {
 // Lê tudo e não lança erro: mesmo com armazenamento cheio ou bloqueado devolve
 // dados iniciais. Se o JSON estiver corrompido, guarda uma cópia
 // do texto quebrado (para não perder de vez) e recomeça com dados iniciais.
+// Se a cópia NÃO puder ser guardada, ou se os dados forem de uma versão mais nova do
+// app, o que está no aparelho não é tocado: nem agora, nem pelas gravações seguintes (D91).
 function lerTudo() {
   let texto;
   try {
@@ -86,6 +108,11 @@ function lerTudo() {
     return novos;
   }
 
+  if (ehDeVersaoNova(texto)) {
+    console.error('Dados de uma versão mais nova do app; nada será gravado.');
+    return dadosSemGravar();
+  }
+
   try {
     const dados = JSON.parse(texto);
     if (!formatoValido(dados)) throw new Error('formato inesperado');
@@ -98,7 +125,10 @@ function lerTudo() {
     try {
       localStorage.setItem(CHAVE_BACKUP, texto);
     } catch (_) {
-      // sem espaço para o backup: segue assim mesmo
+      // Sem espaço para o backup: o texto original é a única cópia, então fica como está.
+      // A próxima leitura tenta o backup de novo.
+      console.error('Não foi possível guardar a cópia dos dados corrompidos; nada será gravado.');
+      return dadosSemGravar();
     }
     const novos = dadosIniciais();
     tentarGravar(novos);
@@ -108,6 +138,9 @@ function lerTudo() {
 
 // Grava tudo de uma vez.
 function gravarTudo(dados) {
+  if (somenteLeitura.has(dados)) {
+    throw new Error('Não foi possível salvar os dados neste aparelho.');
+  }
   try {
     localStorage.setItem(CHAVE, JSON.stringify(dados));
   } catch (erro) {
@@ -207,6 +240,11 @@ export function substituirTudo(novos) {
     anterior = localStorage.getItem(CHAVE);
   } catch (_) {
     throw new Error('Não foi possível acessar o armazenamento.');
+  }
+
+  // Dados de uma versão mais nova do app: nem a cópia restaurada passa por cima (D91).
+  if (anterior !== null && ehDeVersaoNova(anterior)) {
+    throw new Error('Não foi possível salvar os dados neste aparelho.');
   }
 
   // (b) grava tudo de uma vez
